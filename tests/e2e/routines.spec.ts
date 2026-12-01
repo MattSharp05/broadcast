@@ -76,3 +76,20 @@ test("a routine that posts automatically schedules its due videos and shows past
   await page.getByRole("button", { name: "Pause" }).click();
   await expect(status(page)).toHaveText("Paused");
 });
+
+test("switching a running routine to post automatically schedules what waits", async ({
+  page,
+  loadScenario,
+}) => {
+  await loadScenario("routine-planned", { path: routinePage("routine-planned") });
+  await page.getByRole("button", { name: "Approve plan and start" }).click();
+  await expect(slots(page).filter({ hasText: "Waiting for you" })).toHaveCount(2);
+  await expect(page.getByRole("button", { name: "Approve all waiting (2)" })).toBeVisible();
+
+  await page.getByRole("radio", { name: /Post automatically/ }).check();
+  await expect(page.getByTestId("toast")).toHaveText(
+    "Posting automatically. Scheduled 2 waiting videos.",
+  );
+  await expect(page.locator('[data-slot-status="scheduled"]')).toHaveCount(2);
+  await expect(page.getByRole("button", { name: /Approve all waiting/ })).toHaveCount(0);
+});

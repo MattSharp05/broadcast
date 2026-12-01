@@ -1,6 +1,7 @@
 import "server-only";
 import { FactoryError, getProduction, getSteps, type Db } from "@/lib/db/factory";
 import type { Json } from "@/lib/db/types";
+import { ContentError } from "@/lib/db/posts";
 import { VIDEOS_BUCKET } from "@/lib/db/videos";
 import { workspaceKindOf } from "@/lib/db/workspaces";
 import { spendOf } from "@/lib/domain/factory/budget";
@@ -13,6 +14,7 @@ import {
   nextForBuild,
   parseConfig,
   parseReview,
+  isLate,
   postTimeFor,
   routineFinished,
   slotsToStart,
@@ -281,13 +283,15 @@ async function advanceBuild(
     const credits = await videoCredits(ctx.db, ws, p);
     const caption = withCredits(extras.caption ?? p.caption ?? p.title, credits);
     await savePack(ctx, p.id, version.id, { caption, hashtags: extras.hashtags });
-    if (!(await placeCover(ctx, p.id, version.id, extras.cover)))
-      throw new FactoryError(
-        "not_ready",
-        "The render sent no cover (output.cover, a JPEG from /assets).",
-      );
-    await saveCover(ctx, p.id, version.id, extras.coverTs);
-    await markReady(ctx, p.id, version.id, { actor: "system" });
+    // No usable cover is no reason to hold the video back: Instagram then picks a frame.
+    const covered = await placeCover(ctx, p.id, version.id, extras.cover);
+    if (covered) await saveCover(ctx, p.id, version.id, extras.coverTs);
+    else
+      await logEvent(ctx, p.id, {
+        actor: "system",
+        intent: "No cover came with the render: Instagram will pick the frame.",
+      });
+    await markReady(ctx, p.id, version.id, { actor: "system", coverOptional: !covered });
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
     if (e instanceof FactoryError && slot.retries < 1) {
@@ -308,7 +312,9 @@ async function advanceBuild(
   if (r.approval === "review") {
     await updateSlot(ctx.db, ws, slot.id, {
       status: "review",
-      message: `${versionLabel(version.number)} is ready. Approve it to post ${whenLabel(slot.postAt, ctx.now, ctx.timezone)}.`,
+      message: isLate(slot.postAt, ctx.now)
+        ? `${versionLabel(version.number)} is ready, after its slot. Approve it to post now.`
+        : `${versionLabel(version.number)} is ready. Approve it to post ${whenLabel(slot.postAt, ctx.now, ctx.timezone)}.`,
     });
     bump(counts, "review");
     return;
@@ -316,38 +322,57 @@ async function advanceBuild(
   await scheduleSlot(ctx, slot, p.id, version.id, counts);
 }
 
-/** Pins a finished video to its slot (or now, inside the grace time). Too late: missed. */
+/**
+ * Pins a finished video to its slot, or to now when it was ready after its slot. A refusal
+ * fails the slot with the reason (the video stays in the Content Factory), so it never sits in
+ * "Building"; a video someone else just scheduled counts as scheduled.
+ */
 async function scheduleSlot(
   ctx: BuilderCtx,
-  slot: Slot,
+  slot: Pick<Slot, "id" | "accountId" | "postAt">,
   productionId: string,
   versionId: string,
   counts: Counts,
   actor: "matthew" | "system" = "system",
-): Promise<void> {
-  const at = postTimeFor(slot.postAt, ctx.now);
-  if (!at) {
-    await updateSlot(ctx.db, ctx.workspaceId, slot.id, {
-      status: "missed",
-      message: "Ready after its time. The video is still in the Content Factory to post later.",
+): Promise<string> {
+  const ws = ctx.workspaceId;
+  const late = isLate(slot.postAt, ctx.now);
+  try {
+    const done = await scheduleVersion(ctx, {
+      productionId,
+      versionId,
+      accountId: slot.accountId,
+      timing: { kind: "pinned", at: postTimeFor(slot.postAt, ctx.now) },
+      timezone: ctx.timezone,
+      actor,
     });
-    bump(counts, "missed");
-    return;
+    const message = late ? `Ready after its slot, so it posts now. ${done.message}` : done.message;
+    await updateSlot(ctx.db, ws, slot.id, { status: "scheduled", post_id: done.postId, message });
+    bump(counts, "scheduled");
+    return message;
+  } catch (e) {
+    if (!(e instanceof FactoryError) && !(e instanceof ContentError)) throw e;
+    if (e instanceof FactoryError && e.code === "scheduled") {
+      const p = await getProduction(ctx.db, ws, productionId);
+      await updateSlot(ctx.db, ws, slot.id, {
+        status: "scheduled",
+        post_id: p.post_id,
+        message: null,
+      });
+      bump(counts, "scheduled");
+      return "Already scheduled.";
+    }
+    await updateSlot(ctx.db, ws, slot.id, {
+      status: "failed",
+      message:
+        `Couldn't schedule it: ${e.message} The video is ready in the Content Factory.`.slice(
+          0,
+          1000,
+        ),
+    });
+    bump(counts, "failed");
+    return e.message;
   }
-  const done = await scheduleVersion(ctx, {
-    productionId,
-    versionId,
-    accountId: slot.accountId,
-    timing: { kind: "pinned", at },
-    timezone: ctx.timezone,
-    actor,
-  });
-  await updateSlot(ctx.db, ctx.workspaceId, slot.id, {
-    status: "scheduled",
-    post_id: done.postId,
-    message: done.message,
-  });
-  bump(counts, "scheduled");
 }
 
 /** Scheduled slots follow their post: posted, or failed if the post failed or was removed. */
@@ -406,10 +431,7 @@ export async function advanceRoutine(
   for (const s of missedSlots(slots, ctx.now)) {
     await updateSlot(ctx.db, ws, s.id, {
       status: "missed",
-      message:
-        s.status === "planned"
-          ? "Its time passed before the video was started."
-          : "Not ready in time. The video stays in the Content Factory.",
+      message: "Its time passed before the video was started (the routine was paused or full).",
     });
     bump(counts, "missed");
   }
@@ -447,7 +469,7 @@ export async function advanceRoutine(
   return counts;
 }
 
-/** Matthew approves a finished video ("review" routines): it is scheduled at its slot. */
+/** Matthew approves a finished video ("review" routines): it posts at its slot, or now if late. */
 export async function approveSlot(ctx: BuilderCtx, slotId: string): Promise<string> {
   const ws = ctx.workspaceId;
   const { data, error } = await ctx.db
@@ -463,22 +485,67 @@ export async function approveSlot(ctx: BuilderCtx, slotId: string): Promise<stri
   const versions = await listVersions(ctx.db, ws, p.id);
   const version = versions.find((v) => v.media_id && v.media_id === p.media_id);
   if (!version) throw new FactoryError("no_media", "The video has no version to post.");
-  const slot = { ...data, postAt: new Date(data.post_at) };
-  const at = postTimeFor(slot.postAt, ctx.now);
-  // Approved after its time: it goes out at the account's next free slot instead.
-  const done = await scheduleVersion(ctx, {
-    productionId: p.id,
-    versionId: version.id,
-    accountId: data.account_id,
-    timing: at ? { kind: "pinned", at } : { kind: "next" },
-    timezone: ctx.timezone,
-  });
-  await updateSlot(ctx.db, ws, slotId, {
-    status: "scheduled",
-    post_id: done.postId,
-    message: done.message,
-  });
-  return done.message;
+  const counts: Counts = {};
+  const message = await scheduleSlot(
+    ctx,
+    { id: data.id, accountId: data.account_id, postAt: new Date(data.post_at) },
+    p.id,
+    version.id,
+    counts,
+    "matthew",
+  );
+  if (counts.failed) throw new FactoryError("not_scheduled", message);
+  return message;
+}
+
+/** Approves every video of the routine waiting for approval. Returns how many were scheduled. */
+export async function approveAllWaiting(ctx: BuilderCtx, routineId: string): Promise<number> {
+  const slots = await getSlots(ctx.db, ctx.workspaceId, routineId);
+  let n = 0;
+  for (const s of slots.filter((x) => x.status === "review")) {
+    try {
+      await approveSlot(ctx, s.id);
+      n++;
+    } catch (e) {
+      if (!(e instanceof FactoryError)) throw e;
+    }
+  }
+  return n;
+}
+
+/**
+ * Switch a routine between posting automatically and waiting for approval while it runs.
+ * Switching to automatic also schedules every video already waiting.
+ */
+export async function setApproval(
+  ctx: BuilderCtx,
+  routineId: string,
+  approval: "auto" | "review",
+): Promise<number> {
+  const r = await getRoutine(ctx.db, ctx.workspaceId, routineId);
+  if (r.status === "done" || r.status === "cancelled")
+    throw new FactoryError("final", "This routine has finished.");
+  await updateRoutine(ctx.db, ctx.workspaceId, routineId, { approval });
+  return approval === "auto" ? approveAllWaiting(ctx, routineId) : 0;
+}
+
+/**
+ * Called when a routine's video changes state (a checkpoint or a failed step arrived): finish,
+ * retry or schedule it now instead of at the next tick. Never throws: the tick catches up.
+ */
+export async function nudgeRoutine(ctx: EngineContext, productionId: string): Promise<void> {
+  try {
+    const p = await getProduction(ctx.db, ctx.workspaceId, productionId);
+    if (!p.routine_id) return;
+    const settings = await loadSettings(ctx.db, [ctx.workspaceId]);
+    const ws = settings.get(ctx.workspaceId);
+    await advanceRoutine(
+      { ...ctx, now: ws?.now() ?? ctx.now, timezone: ws?.timezone ?? "UTC" },
+      p.routine_id,
+    );
+  } catch (err) {
+    console.error(`routines: nudging after video ${productionId} failed:`, err);
+  }
 }
 
 /** Skip a slot that hasn't been scheduled yet (its video, if any, stays in the factory). */

@@ -5,6 +5,7 @@ import {
   fakePlan,
   genreSequence,
   layoutSlots,
+  isLate,
   missedSlots,
   mixCounts,
   nextForBuild,
@@ -215,20 +216,25 @@ describe("running", () => {
     expect(slotsToStart({ slots, now, maxParallel: 2 }).map((s) => s.id)).toEqual(["a"]);
     expect(slotsToStart({ slots, now, maxParallel: 3 }).map((s) => s.id)).toEqual(["a", "b"]);
   });
-  it("misses slots past their grace time", () => {
+  it("misses only slots never started; a video still building or waiting is never dropped", () => {
     const slots = [
-      slot("late", "building", "2026-11-26T11:40:00Z", "2026-11-26T08:40:00Z"),
-      slot("grace", "building", "2026-11-26T11:50:00Z", "2026-11-26T08:50:00Z"),
+      slot("unstarted", "planned", "2026-11-26T11:40:00Z", "2026-11-26T08:40:00Z"),
+      slot("grace", "planned", "2026-11-26T11:50:00Z", "2026-11-26T08:50:00Z"),
+      slot("slow", "building", "2026-11-26T09:00:00Z", "2026-11-26T06:00:00Z"),
+      slot("waiting", "review", "2026-11-26T09:00:00Z", "2026-11-26T06:00:00Z"),
       slot("done", "posted", "2026-11-26T10:00:00Z", "2026-11-26T07:00:00Z"),
     ];
-    expect(missedSlots(slots, now).map((s) => s.id)).toEqual(["late"]);
+    expect(missedSlots(slots, now).map((s) => s.id)).toEqual(["unstarted"]);
   });
-  it("posts at the slot, now within the grace time, or not at all", () => {
-    expect(postTimeFor(new Date("2026-11-26T13:00:00Z"), now)?.toISOString()).toBe(
+  it("posts at the slot, or a minute from now when the video was ready late", () => {
+    const soon = new Date(now.getTime() + 60_000);
+    expect(postTimeFor(new Date("2026-11-26T13:00:00Z"), now).toISOString()).toBe(
       "2026-11-26T13:00:00.000Z",
     );
-    expect(postTimeFor(new Date("2026-11-26T11:50:00Z"), now)).toEqual(now);
-    expect(postTimeFor(new Date("2026-11-26T11:00:00Z"), now)).toBeNull();
+    expect(postTimeFor(new Date("2026-11-26T11:50:00Z"), now)).toEqual(soon);
+    expect(postTimeFor(new Date("2026-11-26T06:00:00Z"), now)).toEqual(soon);
+    expect(isLate(new Date("2026-11-26T11:50:00Z"), now)).toBe(false);
+    expect(isLate(new Date("2026-11-26T11:00:00Z"), now)).toBe(true);
   });
   it("is finished once every slot is final", () => {
     expect(routineFinished([{ status: "posted" }, { status: "missed" }])).toBe(true);

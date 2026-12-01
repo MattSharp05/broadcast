@@ -528,14 +528,13 @@ export interface SlotState {
   buildAt: Date;
 }
 
-/** Slots whose time passed before their video was scheduled. */
+/**
+ * Slots whose time passed before their video was even started. A video already building (or
+ * waiting for approval) is never dropped: it posts as soon as it is ready (postTimeFor).
+ */
 export function missedSlots<T extends SlotState>(slots: readonly T[], now: Date): T[] {
   const cutoff = now.getTime() - GRACE_MINUTES * 60_000;
-  return slots.filter(
-    (s) =>
-      (s.status === "planned" || s.status === "building" || s.status === "review") &&
-      s.postAt.getTime() < cutoff,
-  );
+  return slots.filter((s) => s.status === "planned" && s.postAt.getTime() < cutoff);
 }
 
 /**
@@ -563,11 +562,18 @@ export function routineFinished(slots: readonly { status: SlotStatus }[]): boole
   return slots.length > 0 && slots.every((s) => FINAL_SLOT_STATUSES.includes(s.status));
 }
 
-/** Where a finished video goes: at its slot, now (inside the grace time), or nowhere (missed). */
-export function postTimeFor(postAt: Date, now: Date): Date | null {
-  if (postAt > now) return postAt;
-  if (now.getTime() - postAt.getTime() <= GRACE_MINUTES * 60_000) return now;
-  return null;
+/** How far ahead a video ready after its slot is pinned (a pinned time must be in the future). */
+export const LATE_POST_DELAY_MS = 60_000;
+
+/** When a finished video posts: at its slot, or a minute from now when it was ready after it. */
+export function postTimeFor(postAt: Date, now: Date): Date {
+  const soonest = now.getTime() + LATE_POST_DELAY_MS;
+  return postAt.getTime() >= soonest ? postAt : new Date(soonest);
+}
+
+/** Whether a finished video missed its slot and goes out late (shown on the slot). */
+export function isLate(postAt: Date, now: Date): boolean {
+  return now.getTime() - postAt.getTime() > GRACE_MINUTES * 60_000;
 }
 
 /** Counts by status, for the list and the summary line. */

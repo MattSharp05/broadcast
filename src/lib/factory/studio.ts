@@ -980,7 +980,12 @@ export async function videoCredits(
 }
 
 /** Everything the checks need for one version, read on the server. */
-export async function packChecks(ctx: EngineContext, productionId: string, versionId: string) {
+export async function packChecks(
+  ctx: EngineContext,
+  productionId: string,
+  versionId: string,
+  opts: { coverOptional?: boolean } = {},
+) {
   const ws = ctx.workspaceId;
   const version = await getVersion(ctx.db, ws, productionId, versionId);
   const p = await getProduction(ctx.db, ws, productionId);
@@ -1008,7 +1013,9 @@ export async function packChecks(ctx: EngineContext, productionId: string, versi
     hashtags,
     avatar: p.use_avatar,
     aiFlag: p.use_avatar,
-    coverChosen: Boolean(pack.data?.cover_path),
+    // Left out (no cover check) when a routine posts without one: Instagram picks a frame.
+    coverChosen:
+      opts.coverOptional && !pack.data?.cover_path ? undefined : Boolean(pack.data?.cover_path),
   });
   return { version, production: p, pack: pack.data, caption, hashtags, checks };
 }
@@ -1018,13 +1025,14 @@ export async function markReady(
   ctx: EngineContext,
   productionId: string,
   versionId: string,
-  opts: { actor?: EventActor } = {},
+  opts: { actor?: EventActor; coverOptional?: boolean } = {},
 ): Promise<void> {
   const ws = ctx.workspaceId;
   const { version, pack, caption, hashtags, checks } = await packChecks(
     ctx,
     productionId,
     versionId,
+    { coverOptional: opts.coverOptional },
   );
   const failing = checks.filter((c) => !c.ok);
   if (!pack || failing.length) {

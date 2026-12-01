@@ -49,15 +49,22 @@ voice, song, routine and campaign tag.
 - **The builder is a tick step** (`routines`, after `publishDue`): for each running or paused
   routine it follows scheduled posts (posted, failed, removed), advances building slots
   (finish, retry, fail, or note what a waiting video waits for), marks slots missed whose time
-  passed more than 15 minutes ago before they were scheduled, and, while running and under
-  budget, starts due slots (earliest post first, up to `max_parallel` building). A slot is
+  passed more than 15 minutes ago before their video was even started, and, while running and
+  under budget, starts due slots (earliest post first, up to `max_parallel` building). A slot is
   claimed with a conditional update, so two ticks never start it twice. Over budget, the routine
   pauses itself with the reason.
 - **Posting (amends ADR 0008).** Sessions still never queue or publish. Approving a routine's plan
   with approval `auto` is Matthew's decision to post its finished videos: the builder schedules
-  them through the same `scheduleVersion` as "Assign and schedule" (pinned at the slot, or now
-  inside the 15-minute grace time), and the scheduler publishes them like any post, with the
-  quota check. With approval `review`, nothing is scheduled until Matthew approves each video.
+  them through the same `scheduleVersion` as "Assign and schedule" (pinned at the slot), and the
+  scheduler publishes them like any post, with the quota check. With approval `review`, nothing is
+  scheduled until Matthew approves each video.
+- **Late videos and approval switch (2026-12-01).** A video still building (or waiting for
+  approval) when its slot passes is never dropped: once ready, it is pinned a minute from now.
+  A video's checkpoint or failure nudges its routine at once, so finishing and scheduling don't wait
+  for the next tick. A render with no cover still posts (Instagram picks the frame). The approval
+  setting can be switched on a running routine; switching to automatic schedules every video
+  waiting for approval, and the routine page has "Approve all waiting". New routines default to
+  posting automatically. A scheduling refusal fails the slot with its reason instead of retrying.
 - **Genre and tags on videos.** `productions.genre` (suggested list in `src/lib/domain/genres.ts`,
   any short label allowed) and `productions.tags` / `posts.tags` (campaign tags such as "Trip";
   a post shows its own tags plus its video's). The **Posts tab** lists every post with its video's

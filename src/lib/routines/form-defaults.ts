@@ -3,7 +3,7 @@ import { addDays, toLocalDate, zonedTimeToUtc } from "@/lib/domain/time";
 import type { RoutineFormInitial } from "@/features/routines/RoutineForm";
 import type { FormOptions } from "./page";
 
-/** A new routine: tomorrow 00:00 to the day after, 10 a day from 09:00 to 21:00, waiting for you. */
+/** A new routine: tomorrow 00:00 to the day after, 10 a day from 09:00 to 21:00, posting automatically. */
 export function newRoutineDefaults(
   now: Date,
   timezone: string,
@@ -25,7 +25,7 @@ export function newRoutineDefaults(
     windowEnd: "21:00",
     leadMinutes: 180,
     maxParallel: 3,
-    approval: "review",
+    approval: "auto",
     budgetUsd: "",
     tags: [],
     accountIds:

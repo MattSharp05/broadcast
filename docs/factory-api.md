@@ -320,7 +320,7 @@ checkpoint carries four more fields:
 | Field | |
 |---|---|
 | `review` | `{"passed": true|false, "notes": ["…"]}`: your own check of the render (watch the contact sheet: text cut off, wrong order, silence, a frame that breaks the style). `false` redoes the render once with your notes as `NOTE`. |
-| `cover`, `cover_t_s` | a 1080×1920 JPEG of the best frame, uploaded through `/assets` (`image/jpeg`), and its time. Required: no cover, no post. |
+| `cover`, `cover_t_s` | a 1080×1920 JPEG of the best frame, uploaded through `/assets` (`image/jpeg`), and its time. Without one the video still posts, with Instagram's own frame. |
 | `caption`, `hashtags` | the caption (≤ 2200 with hashtags; credit lines are added if missing) and up to 30 hashtags. |
 
 Broadcast then saves the pack, runs the ready-to-post checks and, depending on the routine's

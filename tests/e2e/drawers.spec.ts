@@ -134,17 +134,16 @@ test.describe("canvas-busy", () => {
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(PROFILE);
   });
 
-  test("a failed post shows the full error; an open slot explains itself; an account needing attention says why", async ({
+  test("a failed post shows the full error; an open slot opens Add content; an account needing attention says why", async ({
     page,
   }) => {
     await openWithKeyboard(page, column(page, "trip.app").locator('[data-kind="failed"]').first());
     await expect(page.getByTestId("drawer-failed")).toContainText("Reels must be 9:16");
     await page.keyboard.press("Escape");
 
+    // An open slot skips the drawer and goes straight to Add content.
     await openWithKeyboard(page, column(page, "trip.app").locator('[data-kind="open"]').first());
-    const slot = page.getByTestId("drawer-open");
-    await expect(slot).toContainText("When this slot comes up");
-    await expect(slot.getByRole("button", { name: "Add a video for this slot" })).toBeVisible();
+    await expect(page.getByTestId("add-content")).toBeVisible();
     await page.keyboard.press("Escape");
 
     await openWithKeyboard(page, header(page, "tri.weekly"));

@@ -15,6 +15,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import {
+  approveAllWaitingAction,
   approvePlanAction,
   approveSlotAction,
   cancelRoutineAction,
@@ -23,6 +24,7 @@ import {
   planRoutineAction,
   resumeRoutineAction,
   runRoutineNowAction,
+  setApprovalAction,
   skipSlotAction,
   type RoutineResult,
 } from "@/app/(app)/routines/actions";
@@ -53,6 +55,8 @@ export function RoutineView({
   const [pending, start] = useTransition();
   const [toast, setToast] = useState<{ message: string; id: number; tone?: "error" } | null>(null);
   const [prompt, setPrompt] = useState<{ text: string; reason: string } | null>(null);
+  // Shown at once; put back if the server refuses the switch.
+  const [approval, setApproval] = useState(detail.routine.approval);
   const nowDate = new Date(now);
 
   const run = <T,>(
@@ -249,12 +253,59 @@ export function RoutineView({
             {dayLabel(new Date(r.startsAt), nowDate, timezone)} {hm(new Date(r.startsAt), timezone)}{" "}
             to {dayLabel(new Date(r.endsAt), nowDate, timezone)} {hm(new Date(r.endsAt), timezone)}.
             Each video starts {Math.round(r.leadMinutes / 60)} h before it posts, at most{" "}
-            {r.maxParallel} at once.{" "}
-            {r.approval === "auto"
-              ? "Finished videos post automatically."
-              : "Finished videos wait for your approval."}
+            {r.maxParallel} at once.
             {template ? ` Rules from the template "${template.name}".` : ""}
           </p>
+          <div className={styles.row}>
+            <div className={styles.choice} role="radiogroup" aria-label="When a video is ready">
+              {(
+                [
+                  ["auto", "Post automatically", "Scheduled at its slot, or at once if it's late."],
+                  ["review", "Wait for my approval", "Waits here until you approve it."],
+                ] as const
+              ).map(([key, label, help]) => (
+                <label key={key} className={styles.option} data-selected={approval === key}>
+                  <input
+                    type="radio"
+                    name="approval"
+                    value={key}
+                    checked={approval === key}
+                    disabled={pending || r.status === "done" || r.status === "cancelled"}
+                    onChange={() => {
+                      setApproval(key);
+                      run(
+                        async () => {
+                          const res = await setApprovalAction(r.id, key);
+                          if (!res.ok) setApproval(r.approval);
+                          return res;
+                        },
+                        (m) => m,
+                      );
+                    }}
+                  />
+                  <span>
+                    <strong>{label}</strong>
+                    <span>{help}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+            {counts.review ? (
+              <Button
+                variant="primary"
+                disabled={pending}
+                onClick={() => {
+                  run(
+                    () => approveAllWaitingAction(r.id),
+                    (m) => m,
+                  );
+                }}
+              >
+                <Check aria-hidden="true" />
+                Approve all waiting ({counts.review})
+              </Button>
+            ) : null}
+          </div>
           {r.tags.length ? (
             <div className={styles.row}>
               {r.tags.map((t) => (

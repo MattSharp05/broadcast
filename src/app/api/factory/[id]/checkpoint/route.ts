@@ -3,6 +3,7 @@ import { getProduction, getSteps } from "@/lib/db/factory";
 import type { Json } from "@/lib/db/types";
 import { isStep, nextStep } from "@/lib/domain/factory/steps";
 import { recordCheckpoint } from "@/lib/factory/engine";
+import { nudgeRoutine } from "@/lib/routines/builder";
 import { logSessionIntent } from "@/lib/factory/studio";
 import { apiError, errorResponse, factoryRequest } from "../../shared";
 import { checkProxy, storeRender } from "../../uploads";
@@ -80,6 +81,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const after = await getSteps(ctx.db, ctx.workspaceId, id);
     const p = await getProduction(ctx.db, ctx.workspaceId, id);
     const status = after.find((s) => s.step === step)?.status;
+    // A routine's video that just finished (or stopped) is finished and scheduled now, not at
+    // the next scheduler tick.
+    if (p.routine_id && (p.status === "ready" || p.status === "waiting" || p.status === "failed"))
+      await nudgeRoutine(ctx, id);
     return NextResponse.json({
       status: status === "waiting" ? "waiting" : "approved",
       next_step: status === "waiting" ? null : nextStep(step, p.use_avatar),

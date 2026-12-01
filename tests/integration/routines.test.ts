@@ -5,7 +5,7 @@ import { POST as planPost } from "@/app/api/routines/[id]/plan/route";
 import { WORKSPACE_IDS } from "@/lib/db/workspaces";
 import { mintFactoryToken, mintRoutineToken } from "@/lib/factory/tokens";
 import { stableUuid } from "@/lib/hash";
-import { advanceRoutine, approveSlot } from "@/lib/routines/builder";
+import { advanceRoutine, approveSlot, setApproval } from "@/lib/routines/builder";
 import { approvePlan, startPlanning } from "@/lib/routines/planner";
 import { getSlots, saveRoutine } from "@/lib/routines/store";
 import { getScenario } from "@/lib/scenarios";
@@ -149,6 +149,55 @@ describe("routines", () => {
     );
     expect(posts.data?.length).toBe(scheduledSlots.length);
     expect(new Set(scheduledSlots.map((s) => s.postId)).size).toBe(scheduledSlots.length);
+  });
+
+  it("switching to automatic schedules the waiting videos; a late one posts at once", async () => {
+    await load("routine-planned");
+    const id = routineId("routine-planned");
+    await approvePlan(ctx, id);
+    await advanceRoutine(ctx, id);
+    const waiting = (await getSlots(admin, SANDBOX, id)).filter((s) => s.status === "review");
+    expect(waiting).toHaveLength(2);
+    const [first, second] = waiting;
+    if (!first || !second) throw new Error("two waiting slots expected");
+
+    // Two hours after the first slot's time: it is late, the second is not.
+    const later = new Date(first.postAt.getTime() + 2 * 3_600_000);
+    const lateCtx = { ...ctx, now: later };
+    expect(await setApproval(lateCtx, id, "auto")).toBe(2);
+    const after = await getSlots(admin, SANDBOX, id);
+    const a = after.find((s) => s.id === first.id);
+    const b = after.find((s) => s.id === second.id);
+    expect(a?.status).toBe("scheduled");
+    expect(b?.status).toBe("scheduled");
+    expect(a?.message).toMatch(/^Ready after its slot, so it posts now\./);
+    const posts = await admin
+      .from("posts")
+      .select("id, scheduled_at")
+      .in("id", [a?.postId ?? "", b?.postId ?? ""]);
+    const at = new Map(
+      (posts.data ?? []).map((p) => [p.id, new Date(p.scheduled_at ?? "").getTime()]),
+    );
+    expect(at.get(a?.postId ?? "")).toBe(later.getTime() + 60_000);
+    expect(at.get(b?.postId ?? "")).toBe(
+      Math.max(second.postAt.getTime(), later.getTime() + 60_000),
+    );
+    const r = await admin.from("routines").select("approval").eq("id", id).single();
+    expect(r.data?.approval).toBe("auto");
+  });
+
+  it("never drops a video still building when its slot passes", async () => {
+    await load("routine-planned");
+    const id = routineId("routine-planned");
+    const slots = await getSlots(admin, SANDBOX, id);
+    const first = slots[0];
+    if (!first) throw new Error("no slot");
+    await admin.from("routine_slots").update({ status: "building" }).eq("id", first.id);
+    await admin.from("routines").update({ status: "running" }).eq("id", id);
+    await advanceRoutine({ ...ctx, now: new Date(first.postAt.getTime() + 3 * 3_600_000) }, id);
+    const after = (await getSlots(admin, SANDBOX, id)).find((s) => s.id === first.id);
+    // Its video vanished in this test (no production), so it fails; it is never "missed".
+    expect(after?.status).not.toBe("missed");
   });
 
   it("pauses when the budget is spent", async () => {

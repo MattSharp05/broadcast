@@ -8,6 +8,8 @@ import { FactoryError } from "@/lib/db/factory";
 import { currentWorkspace } from "@/lib/db/workspace";
 import { fromLocalInput, parseConfig, type Approval } from "@/lib/domain/routines";
 import {
+  setApproval,
+  approveAllWaiting,
   advanceRoutine,
   approveSlot,
   cancelRoutine,
@@ -193,4 +195,23 @@ export async function approveSlotAction(slotId: string) {
 
 export async function skipSlotAction(slotId: string) {
   return guard(async () => skipSlot(await context(), id(slotId)));
+}
+
+/** Switch a running routine to posting automatically (scheduling what waits) or back. */
+export async function setApprovalAction(routineId: string, approval: string) {
+  return guard(async () => {
+    const mode = approval === "auto" ? "auto" : "review";
+    const scheduled = await setApproval(await context(), id(routineId), mode);
+    if (mode === "review") return "Finished videos now wait for your approval.";
+    return scheduled
+      ? `Posting automatically. Scheduled ${scheduled} waiting ${scheduled === 1 ? "video" : "videos"}.`
+      : "Posting automatically from now on.";
+  });
+}
+
+export async function approveAllWaitingAction(routineId: string) {
+  return guard(async () => {
+    const n = await approveAllWaiting(await context(), id(routineId));
+    return n ? `Scheduled ${n} ${n === 1 ? "video" : "videos"}.` : "Nothing was waiting.";
+  });
 }

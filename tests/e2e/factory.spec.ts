@@ -107,7 +107,9 @@ test("lists every video and shows progress, waiting and failed steps", async ({
   await expect(failed).toHaveAttribute("data-status", "failed");
   await expect(failed).toContainText("Remotion couldn't load the paper texture");
   await failed.getByRole("button", { name: /^Redo/ }).click();
-  await expect(failed).toHaveAttribute("data-status", "waiting");
+  // A free step approves itself by default, so the redo runs on without waiting for a click.
+  await expect(failed).toHaveAttribute("data-status", /^(running|waiting|approved)$/);
+  await expect(failed).not.toContainText("Remotion couldn't load the paper texture");
 });
 
 test("the avatar quote is paid: it shows the estimate first and spend after", async ({
@@ -146,7 +148,10 @@ test("reworking the voice keeps the paid avatar clips; a slot redo pays", async 
 
   await page.getByLabel("What to redo", { exact: true }).selectOption("voice");
   await page.getByRole("button", { name: "Redo voice" }).click();
-  await expect(page.locator('[data-step="render"]')).toHaveAttribute("data-status", "waiting");
+  // Voice and render are free, so they run again and approve themselves.
+  await expect(page.locator('[data-step="render"]')).toHaveAttribute("data-status", "approved", {
+    timeout: 20_000,
+  });
   await expect(page.locator("header")).toContainText("$0.84");
   await expect(page.getByTestId("gen-jobs").locator("li")).toHaveCount(3);
 

@@ -91,7 +91,7 @@
 .empty h2 {
   margin: 0;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* ── production ── */
@@ -164,7 +164,7 @@
 .sectionHead h2 {
   margin: 0;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .grow {
@@ -203,7 +203,7 @@
 
 .input,
 .select {
-  height: 34px;
+  height: 36px;
 }
 
 .textarea {
@@ -456,7 +456,7 @@
 .stepHead h3 {
   margin: 0;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .progress {

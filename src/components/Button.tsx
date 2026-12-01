@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 import styles from "./Button.module.css";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+export type ButtonVariant = "primary" | "secondary" | "soft" | "ghost" | "danger";
 
 interface ButtonProps extends ComponentProps<"button"> {
   /** Defaults to "secondary". Use one primary button per view. */

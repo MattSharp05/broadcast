@@ -1,10 +1,11 @@
 .rail {
   background: var(--rail);
   color: var(--rail-ink);
+  border-right: 1px solid var(--rail-line);
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 16px 10px;
+  padding: 18px 12px;
   padding-left: max(10px, env(safe-area-inset-left, 0px));
   min-height: 0;
 }
@@ -13,18 +14,19 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 4px 10px 20px;
+  padding: 2px 8px 20px;
   color: var(--rail-ink-hi);
   font-weight: 600;
-  font-size: 15.5px;
+  font-size: 16px;
+  letter-spacing: -0.02em;
 }
 
 .logo {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   border-radius: var(--r-s);
-  background: var(--rail-ink-hi);
-  color: var(--rail);
+  background: var(--accent);
+  color: var(--on-accent);
   display: grid;
   place-items: center;
 }
@@ -39,16 +41,17 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 2px;
-  margin: 0 0 14px;
-  padding: 2px;
+  margin: 0 0 16px;
+  padding: 3px;
+  background: var(--bg);
   border: 1px solid var(--rail-line);
-  border-radius: var(--r-s);
+  border-radius: var(--r-pill);
 }
 
 .workspace {
   padding: 4px 8px;
   border: 0;
-  border-radius: var(--r-xs);
+  border-radius: var(--r-pill);
   background: none;
   color: var(--rail-ink);
   font: inherit;
@@ -64,6 +67,7 @@
 .workspace[aria-pressed="true"] {
   background: var(--rail-2);
   color: var(--rail-ink-hi);
+  box-shadow: var(--shadow);
 }
 
 .item {
@@ -75,17 +79,22 @@
   font-weight: 500;
   color: var(--rail-ink);
   text-decoration: none;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
 }
 
 .item:hover {
-  background: var(--rail-2);
+  background: var(--hover);
   color: var(--rail-ink-hi);
 }
 
 .item[aria-current="page"] {
   background: var(--rail-2);
   color: var(--rail-ink-hi);
-  box-shadow: inset 0 0 0 1px var(--rail-line);
+  box-shadow:
+    var(--shadow),
+    0 0 0 1px var(--rail-line);
 }
 
 .label {
@@ -172,6 +181,8 @@
 @media (max-width: 760px) {
   .rail {
     flex-direction: row;
+    border-right: 0;
+    border-top: 1px solid var(--rail-line);
     padding: 6px max(8px, env(safe-area-inset-right, 0px))
       calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
   }

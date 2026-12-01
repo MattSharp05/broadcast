@@ -1,25 +1,28 @@
+/* Pill buttons in the template's style: deep-teal primary, paper secondary, lilac soft. */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
-  height: 34px;
-  padding: 0 13px;
-  border-radius: var(--r-s);
-  border: 1px solid var(--line-2);
+  height: 36px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
   background: var(--surface);
   color: var(--ink);
   font-weight: 500;
   white-space: nowrap;
   text-decoration: none;
-  box-shadow: var(--shadow);
   transition:
-    background-color 0.12s,
-    border-color 0.12s;
+    background-color 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.15s;
 }
 
 .btn:hover:not(:disabled) {
-  background: var(--hover);
+  border-color: var(--line-2);
+  box-shadow: var(--shadow);
 }
 
 .btn:active:not(:disabled) {
@@ -27,7 +30,7 @@
 }
 
 .btn:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
@@ -42,6 +45,12 @@
   border-color: var(--accent-hover);
 }
 
+.btn[data-variant="soft"] {
+  background: var(--lilac);
+  border-color: var(--lilac);
+  color: var(--lilac-ink);
+}
+
 .btn[data-variant="danger"] {
   color: var(--bad);
 }
@@ -49,11 +58,11 @@
 .btn[data-variant="ghost"] {
   border-color: transparent;
   background: none;
-  box-shadow: none;
   color: var(--ink-2);
 }
 
 .btn[data-variant="ghost"]:hover:not(:disabled) {
   background: var(--hover);
+  box-shadow: none;
   color: var(--ink);
 }

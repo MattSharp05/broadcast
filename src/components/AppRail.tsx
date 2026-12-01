@@ -26,7 +26,7 @@ const WORKSPACES: readonly { kind: WorkspaceKind; label: string }[] = [
   { kind: "sandbox", label: "Sandbox" },
 ];
 
-/** The navy navigation rail. Below 760px it becomes a bottom tab bar. */
+/** The navigation sidebar (light, the active tab raised). Below 760px it becomes a bottom tab bar. */
 export function AppRail({
   workspace = "live",
   onSwitchWorkspace,

@@ -1,7 +1,9 @@
 # Design system: Broadcast
 
-Source of truth for every UI ticket. It's distilled from the approved vision mockup
-(`docs/vision-mockup.html`, v3) and the workflow's `ui-design` skill. When the mockup and this file
+Source of truth for every UI ticket. It started from the approved vision mockup
+(`docs/vision-mockup.html`, v3) and the workflow's `ui-design` skill; the December 2026 revamp
+moved it to a teal-and-cream look (cream paper, deep-teal ink and blocks, one olive-gold
+highlight, lilac for soft actions, Inter Tight, pill buttons). When the mockup and this file
 disagree, this file wins. If a ticket needs something this file doesn't cover, extend this file
 in the same PR.
 
@@ -22,69 +24,97 @@ Defined once in `src/styles/tokens.css` on `:root`. The dark values apply under
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--bg` | `#f4f5f7` | `#111317` | page ground |
-| `--canvas` | `#eceef2` | `#15181d` | Workflow canvas ground |
-| `--dot` | `#d6dae1` | `#262b33` | canvas dot grid |
-| `--surface` | `#ffffff` | `#1b1f25` | cards, tables, drawers, modals |
-| `--surface-2` | `#f8f9fb` | `#20252c` | table header, secondary panels |
-| `--hover` | `#f1f3f6` | `#262c34` | hover fills, tag background |
-| `--line` | `#e2e5ea` | `#2b313a` | hairlines |
-| `--line-2` | `#cbd0d8` | `#3a424e` | stronger borders, inputs |
-| `--ink` | `#141922` | `#e7eaef` | primary text |
-| `--ink-2` | `#465061` | `#a9b1be` | secondary text |
-| `--ink-3` | `#737c8b` | `#7c8594` | tertiary text, labels |
-| `--accent` | `#2350d1` | `#6f93ff` | primary buttons, scheduled state, focus |
-| `--accent-hover` | `#1b41b0` | `#8aa8ff` | |
-| `--accent-soft` | `#e9effc` | `#1d2945` | selection, focus halo, chart fill |
-| `--accent-ink` | `#1c3f9f` | `#a8bfff` | accent text on light grounds, links |
-| `--on-accent` | `#ffffff` | `#0b1020` | text on accent |
-| `--rail` / `--rail-2` | `#14203a` / `#1d2c4d` | `#0d1424` / `#17223a` | navigation rail, active item |
-| `--rail-ink` / `--rail-ink-hi` / `--rail-line` | `#b9c4d9` / `#fff` / `#26365a` | `#a3afc6` / `#fff` / `#1f2b45` | rail text, borders |
-| `--band` / `--band-line` | `#e1e6ef` / `#c9d1df` | `#1a1f2b` / `#2a3242` | the account band on the canvas |
-| `--hdr` / `--hdr-ink` / `--hdr-ink-2` / `--hdr-line` | `#14203a` / `#fff` / `#b4c0d6` / `#2a3a5e` | `#22335a` / `#fff` / `#b4c0d6` / `#36497a` | account header cards |
-| `--hdr-warn` | `#f3bd63` | `#f3bd63` | needs-attention marker on a header |
-| `--hdr-hover` | `rgba(255,255,255,.12)` | `rgba(255,255,255,.12)` | hover fill of the icon link on a header |
-| `--hdr-shadow` | `0 6px 18px -8px rgba(20,32,58,.55)` | `0 6px 18px -8px rgba(0,0,0,.6)` | resting header card |
-| `--hdr-shadow-hover` | `0 10px 24px -10px rgba(20,32,58,.6)` | `0 10px 24px -10px rgba(0,0,0,.7)` | hovered header card (under the 3px focus ring) |
-| `--good` / `--good-soft` | `#17784a` / `#e8f5ee` | `#58c48e` / `#15301f` | ready, live, granted |
-| `--warn` / `--warn-soft` / `--warn-line` | `#a5560a` / `#fff5e3` / `#f1cd8c` | `#efb25a` / `#30240f` / `#5c4519` | needs attention, paused |
-| `--bad` / `--bad-soft` / `--bad-line` | `#c42f22` / `#fdeeec` / `#f2b9b2` | `#f0796c` / `#371b18` / `#62302a` | failed, destructive |
-| `--now` / `--on-now` | `#141922` / `#fff` | `#e7eaef` / `#111317` | the now-line, its tag, toasts |
-| `--shadow` | `0 1px 2px rgba(20,25,34,.06), 0 1px 3px rgba(20,25,34,.04)` | `0 1px 2px rgba(0,0,0,.4)` | resting surfaces |
-| `--shadow-lg` | `0 16px 40px -12px rgba(20,25,34,.22), 0 2px 6px rgba(20,25,34,.06)` | `0 16px 40px -12px rgba(0,0,0,.7)` | hover, popovers, drawers, HUD |
+| `--bg` | `#f5f4ee` | `#0b1a1c` | page ground (cream paper) |
+| `--canvas` | `#efeee6` | `#0e2023` | Workflow canvas ground |
+| `--dot` | `#dcdacd` | `#1f3438` | canvas dot grid |
+| `--surface` | `#ffffff` | `#11262a` | cards, tables, drawers, modals |
+| `--surface-2` | `#faf9f5` | `#152d31` | table header, secondary panels |
+| `--hover` | `#f0efe7` | `#1a3539` | hover fills, tag background |
+| `--line` | `#e2e0d6` | `#223c40` | hairlines |
+| `--line-2` | `#cdcabd` | `#2f4c51` | stronger borders, inputs |
+| `--ink` | `#10292d` | `#eef2ec` | primary text |
+| `--ink-2` | `#3f5457` | `#b6c5c1` | secondary text |
+| `--ink-3` | `#66726f` | `#8ea19d` | tertiary text, labels |
+| `--accent` | `#0f3238` | `#d9ebe5` | primary buttons, selection, focus |
+| `--accent-hover` | `#1b4a52` | `#eef7f3` |  |
+| `--accent-soft` | `#e3ebe8` | `#1d3a3e` | selection, focus halo, chart fill |
+| `--accent-ink` | `#1d5560` | `#a6d6ca` | accent text on light grounds, links |
+| `--on-accent` | `#ffffff` | `#0c2f35` | text on accent |
+| `--gold` | `#8c7b33` | `#d2bf6e` | highlight words, section labels, the best day |
+| `--gold-soft` | `#f3eedb` | `#2e2a17` | gold highlight fill |
+| `--lilac` | `#dcd8f8` | `#2d2a52` | soft secondary buttons |
+| `--lilac-ink` | `#1e1a44` | `#e3e0ff` | text on lilac |
+| `--rail` | `#eeede5` | `#0e2124` | navigation sidebar |
+| `--rail-2` | `#ffffff` | `#183236` | active sidebar item |
+| `--rail-ink` | `#4d5f5f` | `#a9bab6` | sidebar text |
+| `--rail-ink-hi` | `#10292d` | `#ffffff` | active sidebar text |
+| `--rail-line` | `#e0ded3` | `#1d3639` | sidebar borders |
+| `--rail-good` | `#2f7d57` | `#6cc79a` | state colours in the sidebar |
+| `--rail-warn` | `#9a5b12` | `#e3b35e` |  |
+| `--band` | `#e9e7dc` | `#132a2d` | the account band on the canvas |
+| `--band-line` | `#d6d3c5` | `#25403f` |  |
+| `--hdr` | `#0c2f35` | `#1b4047` | account header cards (deep teal) |
+| `--hdr-ink` | `#ffffff` | `#ffffff` |  |
+| `--hdr-ink-2` | `#a9c0bc` | `#b8cdc9` |  |
+| `--hdr-line` | `#24474d` | `#2c555c` |  |
+| `--hdr-good` | `#9fe0bd` | `#9fe0bd` | up on a deep-teal card (Tracking) |
+| `--hdr-warn` | `#e8c766` | `#e8c766` | needs-attention marker on a header |
+| `--hdr-hover` | `rgba(255, 255, 255, 0.12)` | `rgba(255, 255, 255, 0.12)` | hover fill of the icon link on a header |
+| `--hdr-shadow` | `0 6px 18px -8px rgba(12, 47, 53, 0.55)` | `0 6px 18px -8px rgba(0, 0, 0, 0.6)` | resting header card |
+| `--hdr-shadow-hover` | `0 10px 24px -10px rgba(12, 47, 53, 0.6)` | `0 10px 24px -10px rgba(0, 0, 0, 0.7)` | hovered header card |
+| `--good` | `#2f7d57` | `#6cc79a` | ready, live, up |
+| `--good-soft` | `#e6f2eb` | `#15301f` |  |
+| `--warn` | `#9a5b12` | `#e3b35e` | needs attention, paused |
+| `--warn-soft` | `#fbf1df` | `#30240f` |  |
+| `--warn-line` | `#ecd29f` | `#5c4519` |  |
+| `--bad` | `#b4382b` | `#ef8577` | failed, destructive, down |
+| `--bad-soft` | `#fbecea` | `#371b18` |  |
+| `--bad-line` | `#efc0b9` | `#62302a` |  |
+| `--now` | `#10292d` | `#eef2ec` | the now-line, its tag, toasts, chart tooltips |
+| `--on-now` | `#ffffff` | `#0b1a1c` |  |
+| `--chart-1` | `#008f86` | `#1aa89c` | first chart series (teal); single-series charts |
+| `--chart-2` | `#9a7d1e` | `#b8901f` | second series (olive gold) |
+| `--chart-3` | `#7b6fe0` | `#8a80ee` | third series (lilac); more accounts fold into Other |
+| `--shadow` | `0 1px 2px rgba(16, 41, 45, 0.06), 0 1px 3px rgba(16, 41, 45, 0.04)` | `0 1px 2px rgba(0, 0, 0, 0.4)` | resting surfaces |
+| `--shadow-lg` | `0 24px 48px -20px rgba(16, 41, 45, 0.3), 0 2px 6px rgba(16, 41, 45, 0.06)` | `0 24px 48px -20px rgba(0, 0, 0, 0.7)` | hover, popovers, drawers, HUD |
+| `--scrim` | `rgba(16, 41, 45, 0.32)` | `rgba(0, 0, 0, 0.5)` | modal and drawer backdrop |
 
 Avatar colours (white initials, the same in both themes): `#2f6f8f`, `#3a5bb8`, `#6a5a9a`,
 `#a3562d`, `#2c7a55`, `#5b6577`. Each account gets one, picked from its id.
 
 Also in `tokens.css` (not colours of their own, or taken from the mockup): `--scrim` (modal and
 drawer backdrop, `rgba(20,25,34,.32)` light / `rgba(0,0,0,.5)` dark), the avatar colours as
-`--avatar-1` … `--avatar-6` with `--on-avatar`, radii `--r-xs` 4px / `--r-s` 6px / `--r` 8px /
-`--r-lg` 12px, `--font-sans` (IBM Plex Sans from `next/font`, then system fonts), `--rail-w`
-220px and `--gutter` 24px. A unit test (`src/styles/tokens.test.ts`) checks that `tokens.css`
+`--avatar-1` … `--avatar-6` with `--on-avatar`, radii `--r-xs` 6px / `--r-s` 8px / `--r` 12px /
+`--r-lg` 16px / `--r-pill`, `--font-sans` (Inter Tight from `next/font`, then system fonts),
+`--rail-w` 232px and `--gutter` 28px. Chart series: `--chart-1` (teal), `--chart-2` (gold, the
+highlighted mark), `--chart-3` (lilac), validated for colour-blind separation in both themes. A unit test (`src/styles/tokens.test.ts`) checks that `tokens.css`
 matches the table above, that body text keeps ≥ 4.5:1 contrast in both themes, and that no file
 in `src/` other than `tokens.css` holds a literal colour.
 
 ## Type
-- **IBM Plex Sans** (Google Fonts, `next/font`), weights 400 / 500 / 600 only.
+- **Inter Tight** (Google Fonts, `next/font`), weights 400 / 500 (600 only for tiny labels).
+  Headings at 500 with −0.02em tracking; big numbers at 400 with tighter tracking.
   `font-variant-numeric: tabular-nums` on `body`.
 - Scale: 12 (meta, small labels), 12.5 (help, secondary), 13 (table cells, card titles), 14 (body,
-  buttons), 15 (section headings in drawers, lane titles), 17 (modal titles), 19 (page titles),
-  24 (big numbers in drawers).
+  buttons), 15 (section headings in drawers, lane titles), 17 (modal and card titles), 26 (page
+  titles), 24 (big numbers in drawers), up to 76 (the Tracking hero number).
 - Sentence case everywhere. No all-caps, no letter-spaced eyebrows, no monospace (except code
   paths in the Content Factory).
 
 ## Shape, space, depth
-- Radius: 8px for cards, tables, drawers and popovers; 6px for buttons, inputs and selects; 4px
-  for tags and small chips; 12px for modals; 50% for avatars and status dots.
-- Spacing steps: 4, 6, 8, 10, 12, 14, 16, 20, 24. Page gutter 24px (16px on phones). Use flex or
+- Radius: 12px for cards, tables, drawers and popovers; pills for buttons, selects, search
+  fields and segmented controls; 8px for inputs and textareas; 6px for tags and small chips;
+  16px for modals and the deep-teal blocks; 50% for avatars and status dots.
+- Spacing steps: 4, 6, 8, 10, 12, 14, 16, 20, 24. Page gutter 28px (16px on phones). Use flex or
   grid `gap`, not margins.
 - Borders are 1px hairlines. Shadows always have an offset and a blur. No glows or coloured
   halos (the only halo is the 3px `--accent-soft` focus and selection ring).
 
 ## Layout
-- **Shell:** a 220px navy rail on the left (logo, Workflow, Accounts, Content Factory "v1", and
-  the scheduler status in its footer) plus a work area. Each tab has a 56–60px white top bar:
-  title, an inline stats line (items split by 1px dividers, e.g. "13 scheduled | Next post in
+- **Shell:** a 232px light sidebar on the left in the page's cream (teal logo, Workflow,
+  Tracking, Accounts, Content Factory, Posts, Routines, the workspace switch as a pill, and the
+  scheduler status in its footer). The active item is raised: white, a soft shadow and a hairline
+  ring. Each tab opens with a header on the page background: a 26px title, an inline stats line (items split by 1px dividers, e.g. "13 scheduled | Next post in
   9 h 46 min | 9 posted today | 1 failed"), then actions on the right. Below 760px the rail
   becomes a bottom tab bar.
 - **Performance line (Workflow):** a slim 38px line under the top bar, not KPI tiles. A small
@@ -111,6 +141,13 @@ in `src/` other than `tokens.css` holds a literal colour.
     ratio. Open to fix."); the full error lives in the post drawer. The chip reads "Next in
     10h 46m", "Paused" (account needs attention or its queue is paused) or "Nothing queued".
   - The Tag select filters columns and then fits the remaining ones in view.
+- **Tracking:** views first. Filters in one row (period 7/28/90/365 days, platform, account or
+  brand), all in the URL. A deep-teal block leads with today's views as the one big number, how
+  it compares with the average day, and yesterday; beside it average a day, best day, the last 7
+  days and the above-average streak. Then the daily chart (columns, the best day in gold and
+  labelled, today lighter, the average as a hairline; a metric switch), a hairline-topped totals
+  row, by account and by weekday, and the videos table as a 440px scrolling window with search
+  and sort. Opening the page fetches fresh numbers when the last sync is over 15 minutes old.
 - **Accounts:** a table in one bordered surface, grouped by brand (group rows). Columns: Account
   (avatar, handle linked to the profile, platform), Status (dot + word + reason), Tags (inline
   add/remove), Description (inline textarea, autosaves), Followers, Slots a day, Backlog,
@@ -120,7 +157,7 @@ in `src/` other than `tokens.css` holds a literal colour.
 
 ## Components
 - **Buttons:** primary (accent fill), secondary (surface + `--line-2` border), ghost, danger
-  (red text). 34px tall. Verb-first labels ("Add to queue", "Reconnect Instagram").
+  (red text), soft (lilac fill). Pills, 36px tall. Verb-first labels ("Add to queue", "Reconnect Instagram").
 - **Status:** a 7px dot in the state colour plus a word ("Ready", "Needs attention", "Not
   connected", "Live"). No pills.
 - **Tags:** 22px, 4px radius, `--hover` background; the × appears on hover and focus.
@@ -132,7 +169,7 @@ in `src/` other than `tokens.css` holds a literal colour.
     icons).
   - Open slots are dashed, empty cards. Failed cards have a `--bad-soft` fill and a `--bad-line`
     border.
-- **Account header:** an `--hdr` navy card with a 42px avatar (platform badge), the handle, "Brand,
+- **Account header:** an `--hdr` deep-teal card with a 42px avatar (platform badge), the handle, "Brand,
   Instagram", an open-profile icon link (new tab), and a hairline-divided footer (followers,
   backlog). Needs attention: a 3px `--hdr-warn` inset top edge and an amber footer message.
 - **Icons:** one stroke set, 1.6px stroke, 16px (Lucide in code). Platform glyphs for Instagram
@@ -152,6 +189,7 @@ in `src/` other than `tokens.css` holds a literal colour.
 
 ## Avoid (from `ui-design`)
 Dark background with one glowing accent, purple or indigo, gradient text, monospace or all-caps
-labels, eyebrows, rows of KPI tiles, " · " meta strings, "→" on links, pills everywhere, fake
+labels, eyebrows, rows of boxed KPI tiles, " · " meta strings, "→" on links, pill-shaped
+status badges, fake
 gradient artwork, and fade-in animations on every element. Motion only answers actions:
 drawers sliding in, a toast, the fresh-card highlight after adding content.

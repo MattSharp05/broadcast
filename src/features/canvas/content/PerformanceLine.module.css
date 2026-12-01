@@ -10,7 +10,7 @@
   padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
   padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
   border-bottom: 1px solid var(--line);
-  background: var(--surface);
+  background: var(--bg);
   font-size: 12.5px;
   color: var(--ink-2);
   overflow-x: auto;
@@ -50,7 +50,7 @@
 
 .items b {
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .change {

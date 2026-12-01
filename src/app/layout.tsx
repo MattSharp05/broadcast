@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans } from "next/font/google";
+import { Inter_Tight } from "next/font/google";
 import type { ReactNode } from "react";
 import "@/styles/globals.css";
 
-const plex = IBM_Plex_Sans({
+const interTight = Inter_Tight({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
   display: "swap",
-  variable: "--font-plex",
+  variable: "--font-inter-tight",
 });
 
 export const metadata: Metadata = {
@@ -23,7 +23,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en" className={plex.variable}>
+    <html lang="en" className={interTight.variable}>
       <body>{children}</body>
     </html>
   );

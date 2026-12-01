@@ -5,7 +5,9 @@ Broadcast is Matthew's own system for posting short videos to social media autom
 backlog of videos. A scheduler publishes due posts through the platforms' official APIs
 (Instagram Reels in the MVP, TikTok in v1) and collects stats afterwards. Videos arrive through
 the dashboard's **Add content** or `POST /api/content` (used by video-editor sessions). The
-dashboard has five tabs: Workflow (a pan/zoom canvas of every account's timeline around "now"),
+dashboard has six tabs: Workflow (a pan/zoom canvas of every account's timeline around "now"),
+Tracking (daily and total views for every video on the accounts, synced hourly and on page load,
+filterable by period, platform and account; ADR 0010),
 Accounts (a table with tags, descriptions and the Add account wizard), Content Factory (one page
 per video: idea → style → avatar → voice → music → render → rework → caption → schedule, run by
 Claude sessions; ADR 0007), Posts (every post with its video's genre, style, voice, song, routine,
@@ -27,9 +29,9 @@ Follows the `dev-workflow` skill (ticket-driven: Notion → branch → PR → QA
 
 ## Design
 UI work follows `docs/DESIGN.md` (written in `/plan-work` from the approved vision mockup,
-`docs/vision-mockup.html`) and the workflow's `ui-design` skill. In short: light work area,
-navy navigation rail, one cobalt accent, colour only for state, IBM Plex Sans with tabular
-numerals, no monospace labels or all-caps eyebrows.
+`docs/vision-mockup.html`) and the workflow's `ui-design` skill. In short: cream work area,
+light sidebar, deep-teal ink and blocks, one gold highlight, colour only for state, Inter Tight
+with tabular numerals, pill buttons, no monospace labels or all-caps eyebrows.
 
 ## Rules
 - Never store social media passwords. Only OAuth tokens, encrypted server-side; the browser never
@@ -69,7 +71,7 @@ Playwright · MSW. Details and reasons: `docs/TDD.md`, ADRs in `docs/decisions/`
   `/dev` lists them. Register new ones in `src/lib/scenarios/index.ts`.
 
 ## Structure
-`src/app` routes · `src/features/{canvas,accounts,content,drawers,factory,posts,routines}` · `src/components` shared UI ·
+`src/app` routes · `src/features/{canvas,accounts,content,drawers,factory,posts,routines,tracking}` · `src/components` shared UI ·
 `src/lib/{domain,providers,db,crypto,scenarios}` · `src/styles/tokens.css` · `supabase/migrations` ·
 `tests/e2e` · `scripts/`. Full tree in `docs/TDD.md`.
 
@@ -82,7 +84,7 @@ Playwright · MSW. Details and reasons: `docs/TDD.md`, ADRs in `docs/decisions/`
   parent, RLS on with an `allowed_user_all` policy (or none for service-role-only data), an
   explicit `grant … to authenticated` (browser roles get nothing by default), add it to `ALL_TABLES` in `tests/integration/helpers.ts`, then `pnpm db:types`.
 - Times stored in UTC; workspace timezone only for display and slot maths.
-- UI: tokens only (no literal colours), sentence case, IBM Plex Sans; follow `docs/DESIGN.md`.
+- UI: tokens only (no literal colours), sentence case, Inter Tight; follow `docs/DESIGN.md`.
 
 ## Testing
 - Scenario rule: every testable state has a scenario (`/workflow?scenario=…`, listed on `/dev`). Scenarios only touch the **Sandbox** workspace (fake provider), so they work on production.

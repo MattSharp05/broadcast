@@ -12,9 +12,10 @@ const pathname = vi.hoisted(() => ({ current: "/workflow" }));
 vi.mock("next/navigation", () => ({ usePathname: () => pathname.current }));
 
 describe("nav", () => {
-  it("lists the three tabs in order", () => {
+  it("lists the tabs in order", () => {
     expect(NAV_ITEMS.map((i) => i.href)).toEqual([
       "/workflow",
+      "/tracking",
       "/accounts",
       "/factory",
       "/posts",
@@ -42,7 +43,7 @@ describe("AppRail", () => {
     },
   );
 
-  it("shows the brand, the v1 marker and the scheduler status", () => {
+  it("shows the brand, the tabs and the scheduler status", () => {
     pathname.current = "/workflow";
     const html = renderToStaticMarkup(
       <AppRail
@@ -51,7 +52,7 @@ describe("AppRail", () => {
     );
     expect(html).toContain("Broadcast");
     expect(html).toContain("Content Factory");
-    expect(html).toContain(">v1<");
+    expect(html).toContain("Tracking");
     expect(html).toContain("Scheduler running");
     expect(html).toContain("<small>Checked at 22:14</small>");
     expect(html).toMatch(/data-testid="scheduler-status" data-tone="good"/);

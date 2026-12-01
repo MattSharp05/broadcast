@@ -29,7 +29,7 @@
 .title {
   margin: 0;
   font-size: 19px;
-  font-weight: 600;
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 
@@ -98,7 +98,7 @@
 }
 
 .input {
-  height: 34px;
+  height: 36px;
   padding: 0 10px;
   border: 1px solid var(--line-2);
   border-radius: var(--r-s);

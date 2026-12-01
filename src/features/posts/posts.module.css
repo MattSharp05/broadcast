@@ -33,7 +33,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 34px;
+  height: 36px;
   min-width: 0;
   padding: 0 10px;
   border: 1px solid var(--line-2);
@@ -67,7 +67,7 @@
 }
 
 .tagInput {
-  height: 34px;
+  height: 36px;
   width: 180px;
   padding: 0 10px;
   border: 1px solid var(--line-2);
@@ -169,7 +169,7 @@
 
 .summary td b {
   display: block;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .row:hover td {

@@ -37,7 +37,7 @@
   border-radius: 50%;
   background: var(--surface);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
@@ -49,7 +49,7 @@
 
 .stepper li[data-state="current"] {
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .stepper li[data-state="current"] .n {
@@ -166,7 +166,7 @@ textarea.input {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  height: 34px;
+  height: 36px;
   padding: 0 13px;
   border: 1px solid var(--line-2);
   border-radius: var(--r-s);
@@ -219,7 +219,7 @@ textarea.input {
 
 .opt b {
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .opt span {

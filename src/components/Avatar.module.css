@@ -9,7 +9,7 @@
   background: var(--avatar-bg, var(--avatar-6));
   color: var(--on-avatar);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .badge {

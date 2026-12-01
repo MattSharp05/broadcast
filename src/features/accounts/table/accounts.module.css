@@ -27,7 +27,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 34px;
+  height: 36px;
   min-width: 0;
   padding: 0 10px;
   border: 1px solid var(--line-2);
@@ -66,7 +66,7 @@
 }
 
 .input {
-  height: 34px;
+  height: 36px;
   width: 240px;
   max-width: 100%;
   padding: 0 10px;
@@ -171,7 +171,7 @@
   background: var(--surface);
   color: var(--ink);
   font-size: 13.5px;
-  font-weight: 600;
+  font-weight: 500;
   text-align: left;
 }
 
@@ -196,7 +196,7 @@
   background: var(--surface);
   color: var(--ink);
   font-size: 13.5px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .menuWrap {
@@ -275,7 +275,7 @@
 .handle {
   color: var(--ink);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -288,6 +288,18 @@
 .small {
   color: var(--ink-3);
   font-size: 12.5px;
+}
+
+.inlineAction {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.inlineAction:hover {
+  text-decoration: underline;
 }
 
 .tags {

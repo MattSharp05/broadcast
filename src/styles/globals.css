@@ -17,7 +17,8 @@ body {
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 14px;
-  line-height: 1.45;
+  line-height: 1.5;
+  letter-spacing: -0.005em;
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -51,6 +52,14 @@ button {
 
 a {
   color: var(--accent-ink);
+  text-underline-offset: 2px;
+}
+
+/* Headings: the template's tight, light display type. */
+h1,
+h2 {
+  letter-spacing: -0.02em;
+  font-weight: 500;
 }
 
 ::selection {

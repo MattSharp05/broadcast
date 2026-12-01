@@ -33,7 +33,7 @@ type State =
  * Refreshes the page's server data each time `token` changes. Mounted only after a reconnect
  * reported back, so the drawer still renders where no app router is mounted (static tests).
  */
-function Refresh({ token }: { token: number }) {
+export function Refresh({ token }: { token: number }) {
   const router = useRouter();
   useEffect(() => {
     router.refresh();

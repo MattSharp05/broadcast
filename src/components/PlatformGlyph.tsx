@@ -41,7 +41,9 @@ export function PlatformGlyph({ platform, ...rest }: PlatformGlyphProps) {
   );
 }
 
-/** "Instagram" / "TikTok" for copy such as "Coding Journey, Instagram". */
+/** "Instagram" / "TikTok" / "YouTube" for copy such as "Coding Journey, Instagram". */
 export function platformName(platform: string): string {
-  return platform === "tiktok" ? "TikTok" : "Instagram";
+  if (platform === "tiktok") return "TikTok";
+  if (platform === "youtube") return "YouTube";
+  return "Instagram";
 }

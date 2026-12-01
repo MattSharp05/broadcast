@@ -31,6 +31,8 @@ const account: AccountDetail = {
   posts7d: 9,
   postsUsed24h: 3,
   connection: null,
+  parentAccountId: null,
+  channels: [],
 };
 
 const posted: PostDetail = {

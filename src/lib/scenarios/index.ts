@@ -2,6 +2,7 @@ import { addContent } from "./add-content";
 import { canvasBusy } from "./canvas-busy";
 import { connectMissingPermission } from "./connect-missing-permission";
 import { empty } from "./empty";
+import { linkedChannels } from "./linked-channels";
 import { FACTORY_SCENARIOS } from "./factory";
 import { noAccounts } from "./no-accounts";
 import { postFailed } from "./post-failed";
@@ -22,6 +23,7 @@ export const SCENARIOS: readonly Scenario[] = [
   empty,
   connectMissingPermission,
   publishDueNow,
+  linkedChannels,
   noAccounts,
   publishQuotaExhausted,
   publishContainerError,

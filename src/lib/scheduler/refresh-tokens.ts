@@ -31,7 +31,7 @@ import type { Db, Step, StepSummary, TickContext } from "./types";
  *    account Needs attention and pauses its queued posts. One that may pass retries in an hour.
  *    A token the platform won't renew (Instagram through Facebook Login, ADR 0006) waits until
  *    3 days before it expires, then flags the account with the date: a Reconnect renews it.
- * 2. Connection check: up to CHECK_BATCH ready Instagram accounts not checked in the last minute
+ * 2. Connection check: up to CHECK_BATCH ready Instagram and TikTok accounts not checked in the last minute
  *    get one cheap read (the publishing quota, which also needs the publish permission). An auth
  *    error flags the account, so revoking Broadcast in Instagram shows within a couple of minutes.
  *    Other failures are ignored here (publishing and stats handle their own).
@@ -163,9 +163,13 @@ async function saveTokens(
   tokens: TokenSet,
   now: Date,
 ): Promise<boolean> {
-  const sealed = run.tokenKey
-    ? encryptToken(tokens.accessToken, run.tokenKey, credentialContext(row.account_id))
-    : null;
+  const context = credentialContext(row.account_id);
+  const sealed = run.tokenKey ? encryptToken(tokens.accessToken, run.tokenKey, context) : null;
+  // TikTok hands back a new refresh token with every refresh (ADR 0010).
+  const sealedRefresh =
+    run.tokenKey && tokens.refreshToken
+      ? encryptToken(tokens.refreshToken, run.tokenKey, context)
+      : null;
   if (!sealed && row.social_accounts.platform !== "fake") {
     // Can't happen (Instagram is only refreshed with a key), but never store a token in clear.
     throw new Error("refreshTokens: no TOKEN_ENC_KEY to store the new token with.");
@@ -174,7 +178,11 @@ async function saveTokens(
     .from("oauth_credentials")
     .update({
       ...(sealed ? { access_token_enc: sealed } : {}),
-      expires_at: tokens.expiresAt.toISOString(),
+      ...(sealedRefresh ? { refresh_token_enc: sealedRefresh } : {}),
+      expires_at: tokens.expiresAt?.toISOString() ?? null,
+      ...(tokens.accessExpiresAt
+        ? { access_expires_at: tokens.accessExpiresAt.toISOString() }
+        : {}),
       last_refreshed_at: now.toISOString(),
       // A platform may leave the permissions out: empty means unchanged.
       ...(tokens.scopes.length > 0 ? { scopes: [...tokens.scopes] } : {}),
@@ -324,11 +332,14 @@ async function refreshDue(run: Run, summary: Summary): Promise<void> {
 
 async function checkConnections(run: Run, summary: Summary): Promise<void> {
   const { db, ctx } = run;
-  if (!run.platforms.includes("instagram") || remaining(ctx) < MIN_CALL_MS) return;
+  // Instagram and TikTok (YouTube isn't checked: every read spends the project's daily quota,
+  // and a revoked token shows at the next upload anyway).
+  const checked = (["instagram", "tiktok"] as const).filter((p) => run.platforms.includes(p));
+  if (checked.length === 0 || remaining(ctx) < MIN_CALL_MS) return;
   let query = db
     .from("oauth_credentials")
     .select(CREDENTIAL_COLUMNS)
-    .eq("social_accounts.platform", "instagram")
+    .in("social_accounts.platform", checked)
     .eq("social_accounts.status", "ready")
     .order("checked_at", { ascending: true, nullsFirst: true })
     .limit(CHECK_BATCH);

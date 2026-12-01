@@ -24,6 +24,8 @@ export interface AccountRow {
   profileUrl: string;
   /** 1–6: the --avatar-n colour. */
   avatar: number;
+  /** Linked TikTok and YouTube channels (ADR 0010); each video posts there too. */
+  channels: readonly { id: string; platform: string; handle: string; status: AccountState }[];
 }
 
 export interface BrandRef {

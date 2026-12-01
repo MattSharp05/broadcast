@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { Button } from "@/components/Button";
 import { platformName } from "@/components/PlatformGlyph";
+import { platformLabel } from "@/lib/domain/channels";
 import { StatusDot, type StatusTone } from "@/components/StatusDot";
 import { Tag } from "@/components/Tag";
 import {
@@ -239,7 +240,12 @@ export function AccountRowView({
             >
               @{account.handle}
             </a>
-            <div className={styles.small}>{platformName(account.platform)}</div>
+            <div className={styles.small} data-platforms="">
+              {[
+                platformName(account.platform),
+                ...account.channels.map((c) => platformLabel(c.platform)),
+              ].join(" · ")}
+            </div>
           </div>
         </div>
       </td>
@@ -250,6 +256,13 @@ export function AccountRowView({
             {reason}
           </div>
         ) : null}
+        {account.channels
+          .filter((c) => c.status !== "ready")
+          .map((c) => (
+            <div key={c.id} className={styles.small}>
+              {platformLabel(c.platform)} @{c.handle}: {STATUS_LABELS[c.status].toLowerCase()}
+            </div>
+          ))}
       </td>
       <td>
         <TagsCell account={account} allTags={allTags} onTags={onTags} />

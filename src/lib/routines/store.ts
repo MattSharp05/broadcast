@@ -181,6 +181,7 @@ export async function saveRoutine(
     .from("social_accounts")
     .select("id")
     .eq("workspace_id", ws)
+    .is("parent_account_id", null)
     .in("id", input.accountIds);
   if (accounts.error) fail("reading the accounts", accounts.error);
   if (accounts.data.length !== new Set(input.accountIds).size)

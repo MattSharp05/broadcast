@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { permissionChecks, type ConnectedAccount } from "@/lib/domain/add-account";
-import type { ProviderAccount, SocialProvider } from "@/lib/providers/types";
+import type { ProviderAccount, ProviderPlatform, SocialProvider } from "@/lib/providers/types";
 import { NotFoundError } from "./accounts";
 import type { Database } from "./types";
 
@@ -18,7 +18,7 @@ export interface ConnectedAccountDeps {
   quota:
     | ((account: {
         id: string;
-        platform: "instagram" | "fake";
+        platform: ProviderPlatform;
         platformUserId: string | null;
       }) => Promise<{ provider: SocialProvider; account: ProviderAccount } | null>)
     | null;

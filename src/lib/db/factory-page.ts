@@ -303,6 +303,7 @@ export async function loadFactoryOptions(workspace?: Workspace): Promise<Factory
       .from("social_accounts")
       .select("id, handle, slots, created_at, ai_label_done, ai_bio_done, face_model")
       .eq("workspace_id", ws)
+      .is("parent_account_id", null)
       .order("created_at"),
     db
       .from("avatars")

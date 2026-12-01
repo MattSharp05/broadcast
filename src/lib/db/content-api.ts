@@ -145,7 +145,12 @@ export async function resolveAccounts(
       ["handle", handles],
     ] as const) {
       if (values.length === 0) continue;
-      const base = admin.from("social_accounts").select("id, handle").in(column, values);
+      // Only accounts: a linked TikTok/YouTube channel gets its account's videos (ADR 0010).
+      const base = admin
+        .from("social_accounts")
+        .select("id, handle")
+        .in(column, values)
+        .is("parent_account_id", null);
       const res = await (inWorkspace
         ? base.eq("workspace_id", workspaceId)
         : base.neq("workspace_id", workspaceId));

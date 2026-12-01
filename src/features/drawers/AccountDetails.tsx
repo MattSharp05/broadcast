@@ -16,12 +16,13 @@ import {
   type AccountDetail,
 } from "@/lib/domain/details";
 import { compactCount, shortDate } from "@/lib/domain/format";
+import { Channels } from "./account/Channels";
 import { Reconnect } from "./account/Reconnect";
 import { SlotsEditor } from "./account/slots";
 import { FollowersChart } from "./charts";
 import styles from "./drawers.module.css";
 import { Numbers, Row, UsedBar } from "./previews";
-import type { OnQueueChanged, QueueActions } from "./edit-types";
+import type { OnQueueChanged, QueueActions, UnlinkChannel } from "./edit-types";
 import type { DetailClock } from "./types";
 
 const TONES: Record<AccountState, StatusTone> = {
@@ -99,9 +100,12 @@ export function AccountDetails({
   clock,
   actions,
   onChanged,
+  unlinkChannel,
 }: {
   account: AccountDetail;
   clock: DetailClock;
+  /** "Unlink" on a linked channel; hidden without. */
+  unlinkChannel?: UnlinkChannel;
   /** Editing the slots (BC-18); read-only without. */
   actions?: QueueActions;
   onChanged?: OnQueueChanged;
@@ -204,6 +208,8 @@ export function AccountDetails({
           </Row>
         </dl>
       </section>
+
+      <Channels account={a} unlink={unlinkChannel} />
 
       <section className={styles.section} data-section="description">
         <h3>Description</h3>

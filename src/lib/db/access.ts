@@ -22,6 +22,9 @@ export function isPublicPath(pathname: string): boolean {
   return (
     pathname === "/login" ||
     pathname.startsWith("/login/") ||
+    // The privacy policy and terms TikTok's and Google's app reviews link to (ADR 0010).
+    pathname === "/privacy" ||
+    pathname === "/terms" ||
     pathname.startsWith("/auth/") ||
     pathname === "/api" ||
     pathname.startsWith("/api/")

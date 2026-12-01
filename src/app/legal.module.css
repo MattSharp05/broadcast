@@ -1,0 +1,27 @@
+.page {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  padding: 48px 16px;
+}
+
+.doc {
+  max-width: 680px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+.doc h1 {
+  font-size: 24px;
+  margin: 0 0 4px;
+}
+
+.doc h2 {
+  font-size: 16px;
+  margin: 28px 0 6px;
+}
+
+.updated {
+  color: var(--ink-3);
+  margin: 0 0 24px;
+}

@@ -12,7 +12,12 @@ export default async function NewAvatarPage() {
   const db = await createServerSupabase();
   const w = await currentWorkspace();
   const [accounts, avatars] = await Promise.all([
-    db.from("social_accounts").select("id, handle").eq("workspace_id", w.id).order("created_at"),
+    db
+      .from("social_accounts")
+      .select("id, handle")
+      .eq("workspace_id", w.id)
+      .is("parent_account_id", null)
+      .order("created_at"),
     db.from("avatars").select("account_id").eq("workspace_id", w.id),
   ]);
   if (accounts.error) fail("reading the accounts", accounts.error);

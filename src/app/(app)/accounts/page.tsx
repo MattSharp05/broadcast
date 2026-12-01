@@ -10,6 +10,7 @@ import {
   addBrand,
   finishAddAccount,
   readConnectedAccount,
+  unlinkChannel,
   updateAccountDescription,
   updateAccountTags,
   updateBrandName,
@@ -55,6 +56,7 @@ export default async function AccountsPage({
         updateBrandName,
         readConnectedAccount,
         finishAddAccount,
+        unlinkChannel,
       }}
       details={{ accounts: accountDetails, now: now.toISOString(), timezone }}
     />

@@ -17,7 +17,7 @@ import { chooseAccount, connectionStatus } from "@/lib/domain/connect";
 import { ProviderError, providerFor } from "@/lib/providers";
 import { createDbFakeStore } from "@/lib/providers/fake-store";
 import { instagramConfigFromEnv } from "@/lib/providers/instagram";
-import { STATE_COOKIE, redirectUriFor, sameState, toDonePage, toSignIn } from "../shared";
+import { STATE_COOKIE, redirectUriFor, sameState, toDonePage, toSignIn } from "../../shared";
 
 export const dynamic = "force-dynamic";
 

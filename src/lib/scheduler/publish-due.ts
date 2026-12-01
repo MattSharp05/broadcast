@@ -12,9 +12,17 @@ import {
   type PublishPost,
   type PublishResult,
 } from "@/lib/domain/publish";
+import { mirrorsFor, platformLabel, type Channel } from "@/lib/domain/channels";
 import { createDbFakeStore } from "@/lib/providers/fake-store";
 import { instagramConfigFromEnv, type InstagramConfig } from "@/lib/providers/instagram";
-import { ProviderError, providerFor, type ProviderPlatform } from "@/lib/providers";
+import type { TikTokConfig } from "@/lib/providers/tiktok";
+import type { YouTubeConfig } from "@/lib/providers/youtube";
+import {
+  ProviderError,
+  configuredPlatforms,
+  providerFor,
+  type ProviderPlatform,
+} from "@/lib/providers";
 import { claim, release, type Claim } from "./claim";
 import { createTokenReader, resolveTokenKey } from "./provider-account";
 import { advancePost, errorOutcome } from "./publish-post";
@@ -32,22 +40,20 @@ export const PUBLISH_BATCH = 10;
 export interface PublishDeps {
   /** The Instagram app; read from the environment when absent (undefined). */
   instagram?: InstagramConfig | null;
+  /** The TikTok app and the Google OAuth client; read from the environment when absent. */
+  tiktok?: TikTokConfig | null;
+  youtube?: YouTubeConfig | null;
   /** TOKEN_ENC_KEY; read from the environment when absent (undefined). */
   tokenKey?: Buffer | null;
   /** A URL Instagram can download the video from (default: a 1-hour signed Storage URL). */
   signVideoUrl?: (db: Db, storagePath: string) => Promise<string>;
 }
 
-/** The platforms this deployment can publish to. */
-export function publishPlatforms(input: {
-  instagram: InstagramConfig | null;
-  tokenKey: Buffer | null;
-}): ProviderPlatform[] {
-  return input.instagram && input.tokenKey ? ["fake", "instagram"] : ["fake"];
-}
+/** The platforms this deployment can publish to (src/lib/providers → configuredPlatforms). */
+export const publishPlatforms = configuredPlatforms;
 
 const POST_COLUMNS =
-  "id, workspace_id, account_id, media_id, caption, is_ai_generated, status, container_id, container_created_at, attempts, " +
+  "id, workspace_id, account_id, media_id, caption, is_ai_generated, tags, parent_post_id, status, container_id, container_created_at, attempts, " +
   "social_accounts(handle, platform, platform_user_id, status, status_reason, slots), " +
   "media_assets(storage_path, cover_path)";
 
@@ -58,6 +64,8 @@ interface LoadedPost {
   media_id: string;
   caption: string;
   is_ai_generated: boolean;
+  tags: string[];
+  parent_post_id: string | null;
   status: PublishPost["status"];
   container_id: string | null;
   container_created_at: string | null;
@@ -81,7 +89,7 @@ export interface WorkspaceSettings {
 const VIDEO_URL_FAILED = new ProviderError({
   code: "network",
   retryable: true,
-  userMessage: "Couldn't prepare the video for Instagram. Broadcast will try again.",
+  userMessage: "Couldn't prepare the video for upload. Broadcast will try again.",
 });
 
 /** Saves the step's result, only while this tick still holds the claim. False if it lost it. */
@@ -161,6 +169,87 @@ export async function loadSettings(
   return settings;
 }
 
+/** The linked channels (ADR 0010) of the claimed posts' accounts, by account id. */
+async function loadChannels(db: Db, posts: Iterable<LoadedPost>): Promise<Map<string, Channel[]>> {
+  const channels = new Map<string, Channel[]>();
+  const parents = [...posts].filter((p) => !p.parent_post_id);
+  const byWorkspace = new Map<string, Set<string>>();
+  for (const p of parents) {
+    byWorkspace.set(
+      p.workspace_id,
+      (byWorkspace.get(p.workspace_id) ?? new Set()).add(p.account_id),
+    );
+  }
+  for (const [workspaceId, ids] of byWorkspace) {
+    const { data, error } = await db
+      .from("social_accounts")
+      .select("id, platform, handle, status, parent_account_id")
+      .eq("workspace_id", workspaceId)
+      .in("parent_account_id", [...ids]);
+    if (error) throw new Error(`Loading linked channels failed: ${error.message}`);
+    for (const c of data) {
+      if (!c.parent_account_id) continue;
+      channels.set(c.parent_account_id, [...(channels.get(c.parent_account_id) ?? []), c]);
+    }
+  }
+  return channels;
+}
+
+/**
+ * Adds the post's mirror posts on its account's ready channels (src/lib/domain/channels.ts), before
+ * the post itself moves: the mirrors then hold on to the video, so publishing the original doesn't
+ * delete it. Idempotent (unique parent_post_id + account_id). A failure is logged and tried again
+ * at the post's next step; it never holds up the original.
+ */
+async function addMirrors(
+  db: Db,
+  post: LoadedPost,
+  channels: readonly Channel[],
+  now: Date,
+): Promise<number> {
+  const { rows, skipped } = mirrorsFor(
+    {
+      id: post.id,
+      workspaceId: post.workspace_id,
+      mediaId: post.media_id,
+      caption: post.caption,
+      isAiGenerated: post.is_ai_generated,
+      tags: post.tags,
+      parentPostId: post.parent_post_id,
+      status: post.status,
+    },
+    channels,
+    now,
+  );
+  if (rows.length === 0) return 0;
+  const { data, error } = await db
+    .from("posts")
+    .upsert(rows, { onConflict: "parent_post_id,account_id", ignoreDuplicates: true })
+    .select("id, account_id");
+  if (error) {
+    console.error(`publishDue: post ${post.id}: adding its channel posts failed: ${error.message}`);
+    return 0;
+  }
+  if (data.length > 0) {
+    const names = data
+      .map((d) => channels.find((c) => c.id === d.account_id))
+      .filter((c): c is Channel => !!c)
+      .map((c) => `${platformLabel(c.platform)} @${c.handle}`);
+    const note = skipped.length
+      ? ` Skipped ${skipped.map((c) => `${platformLabel(c.platform)} @${c.handle}`).join(", ")} (needs attention).`
+      : "";
+    await db.from("job_log").insert({
+      workspace_id: post.workspace_id,
+      kind: "publish",
+      post_id: post.id,
+      account_id: post.account_id,
+      ok: true,
+      message: `Also posting to ${names.join(" and ")}.${note}`,
+    });
+  }
+  return data.length;
+}
+
 export function createPublishDue(deps: PublishDeps = {}): Step {
   return {
     name: "publishDue",
@@ -171,7 +260,12 @@ export function createPublishDue(deps: PublishDeps = {}): Step {
       const sign = deps.signVideoUrl ?? signVideoUrl;
 
       const claims = await claim(db, "publish", PUBLISH_BATCH, {
-        platforms: publishPlatforms({ instagram, tokenKey }),
+        platforms: publishPlatforms({
+          instagram,
+          tokenKey,
+          tiktok: deps.tiktok,
+          youtube: deps.youtube,
+        }),
         workspaceIds: ctx.workspaceIds,
       });
       const summary = {
@@ -186,6 +280,7 @@ export function createPublishDue(deps: PublishDeps = {}): Step {
         released: 0,
         lost: 0,
         tokenErrors: 0,
+        mirrored: 0,
       };
       if (claims.length === 0) return summary;
 
@@ -193,8 +288,16 @@ export function createPublishDue(deps: PublishDeps = {}): Step {
         loadPosts(db, claims),
         loadSettings(db, [...new Set(claims.map((c) => c.workspaceId))]),
       ]);
+      const channels = await loadChannels(db, posts.values());
       const fakeStore = createDbFakeStore(db);
-      const providerAccount = createTokenReader(db, tokenKey);
+      const providerAccount = createTokenReader(db, tokenKey, {
+        renew: (platform, account) =>
+          providerFor(
+            { platform },
+            { fakeStore, now: ctx.realNow, tiktok: deps.tiktok, youtube: deps.youtube },
+          ).refreshToken(account),
+        now: ctx.realNow,
+      });
 
       for (const c of claims) {
         const post = posts.get(c.postId);
@@ -205,6 +308,8 @@ export function createPublishDue(deps: PublishDeps = {}): Step {
         }
         const ws = settings.get(c.workspaceId) ?? { now: ctx.realNow, timezone: "UTC" };
         const account = post.social_accounts;
+        const linked = channels.get(post.account_id);
+        if (linked) summary.mirrored += await addMirrors(db, post, linked, ws.now());
         const machinePost: PublishPost = {
           status: post.status,
           containerId: post.container_id,
@@ -220,7 +325,7 @@ export function createPublishDue(deps: PublishDeps = {}): Step {
         try {
           const provider = providerFor(
             { platform: account.platform },
-            { fakeStore, now: ws.now, instagram },
+            { fakeStore, now: ws.now, instagram, tiktok: deps.tiktok, youtube: deps.youtube },
           );
           // Only provider calls need the token (pausing a post doesn't).
           const callsProvider =
@@ -238,7 +343,8 @@ export function createPublishDue(deps: PublishDeps = {}): Step {
             post: stepPost(post),
             action,
             videoUrl: async () => {
-              // The fake provider never downloads; Instagram gets a signed Storage URL.
+              // The fake provider never downloads; the real ones get a signed Storage URL
+              // (Instagram fetches it; TikTok and YouTube are sent the bytes from it).
               if (account.platform === "fake") return post.media_assets.storage_path;
               try {
                 return await sign(db, post.media_assets.storage_path);

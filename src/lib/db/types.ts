@@ -1111,6 +1111,7 @@ export type Database = {
       };
       oauth_credentials: {
         Row: {
+          access_expires_at: string | null;
           access_token_enc: string;
           account_id: string;
           checked_at: string | null;
@@ -1127,6 +1128,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          access_expires_at?: string | null;
           access_token_enc: string;
           account_id: string;
           checked_at?: string | null;
@@ -1142,6 +1144,7 @@ export type Database = {
           workspace_id: string;
         };
         Update: {
+          access_expires_at?: string | null;
           access_token_enc?: string;
           account_id?: string;
           checked_at?: string | null;
@@ -1179,6 +1182,7 @@ export type Database = {
           brand_id: string;
           created_at: string;
           expires_at: string;
+          parent_account_id: string | null;
           platform: Database["public"]["Enums"]["platform"];
           state: string;
           workspace_id: string;
@@ -1189,6 +1193,7 @@ export type Database = {
           brand_id: string;
           created_at?: string;
           expires_at?: string;
+          parent_account_id?: string | null;
           platform: Database["public"]["Enums"]["platform"];
           state: string;
           workspace_id: string;
@@ -1198,6 +1203,7 @@ export type Database = {
           brand_id?: string;
           created_at?: string;
           expires_at?: string;
+          parent_account_id?: string | null;
           platform?: Database["public"]["Enums"]["platform"];
           state?: string;
           workspace_id?: string;
@@ -1215,6 +1221,13 @@ export type Database = {
             columns: ["brand_id", "workspace_id"];
             isOneToOne: false;
             referencedRelation: "brands";
+            referencedColumns: ["id", "workspace_id"];
+          },
+          {
+            foreignKeyName: "oauth_states_parent_account_id_workspace_id_fkey";
+            columns: ["parent_account_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "social_accounts";
             referencedColumns: ["id", "workspace_id"];
           },
           {
@@ -1309,6 +1322,7 @@ export type Database = {
           media_id: string;
           media_ig_id: string | null;
           next_attempt_at: string | null;
+          parent_post_id: string | null;
           permalink: string | null;
           published_at: string | null;
           queue_position: number | null;
@@ -1335,6 +1349,7 @@ export type Database = {
           media_id: string;
           media_ig_id?: string | null;
           next_attempt_at?: string | null;
+          parent_post_id?: string | null;
           permalink?: string | null;
           published_at?: string | null;
           queue_position?: number | null;
@@ -1360,6 +1375,7 @@ export type Database = {
           media_id?: string;
           media_ig_id?: string | null;
           next_attempt_at?: string | null;
+          parent_post_id?: string | null;
           permalink?: string | null;
           published_at?: string | null;
           queue_position?: number | null;
@@ -1383,6 +1399,13 @@ export type Database = {
             columns: ["media_id", "workspace_id"];
             isOneToOne: false;
             referencedRelation: "media_assets";
+            referencedColumns: ["id", "workspace_id"];
+          },
+          {
+            foreignKeyName: "posts_parent_fk";
+            columns: ["parent_post_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "posts";
             referencedColumns: ["id", "workspace_id"];
           },
           {
@@ -2331,6 +2354,7 @@ export type Database = {
           followers: number | null;
           handle: string;
           id: string;
+          parent_account_id: string | null;
           platform: Database["public"]["Enums"]["platform"];
           platform_user_id: string | null;
           profile_url: string | null;
@@ -2353,6 +2377,7 @@ export type Database = {
           followers?: number | null;
           handle: string;
           id?: string;
+          parent_account_id?: string | null;
           platform: Database["public"]["Enums"]["platform"];
           platform_user_id?: string | null;
           profile_url?: string | null;
@@ -2374,6 +2399,7 @@ export type Database = {
           followers?: number | null;
           handle?: string;
           id?: string;
+          parent_account_id?: string | null;
           platform?: Database["public"]["Enums"]["platform"];
           platform_user_id?: string | null;
           profile_url?: string | null;
@@ -2391,6 +2417,13 @@ export type Database = {
             columns: ["brand_id", "workspace_id"];
             isOneToOne: false;
             referencedRelation: "brands";
+            referencedColumns: ["id", "workspace_id"];
+          },
+          {
+            foreignKeyName: "social_accounts_parent_fk";
+            columns: ["parent_account_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "social_accounts";
             referencedColumns: ["id", "workspace_id"];
           },
           {
@@ -2485,7 +2518,7 @@ export type Database = {
       factory_step: "idea" | "script" | "style" | "visuals" | "face_quote" | "render";
       factory_step_status: "pending" | "running" | "waiting" | "approved" | "failed" | "skipped";
       gen_job_status: "queued" | "running" | "completed" | "failed";
-      platform: "instagram" | "fake";
+      platform: "instagram" | "fake" | "tiktok" | "youtube";
       post_status: "queued" | "publishing" | "published" | "failed" | "paused" | "removed";
       post_timing: "queue" | "pinned";
       production_status: "draft" | "running" | "waiting" | "ready" | "scheduled" | "failed";
@@ -2606,7 +2639,7 @@ export const Constants = {
       factory_step: ["idea", "script", "style", "visuals", "face_quote", "render"],
       factory_step_status: ["pending", "running", "waiting", "approved", "failed", "skipped"],
       gen_job_status: ["queued", "running", "completed", "failed"],
-      platform: ["instagram", "fake"],
+      platform: ["instagram", "fake", "tiktok", "youtube"],
       post_status: ["queued", "publishing", "published", "failed", "paused", "removed"],
       post_timing: ["queue", "pinned"],
       production_status: ["draft", "running", "waiting", "ready", "scheduled", "failed"],

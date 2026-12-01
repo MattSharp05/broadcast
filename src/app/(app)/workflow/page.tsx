@@ -12,6 +12,7 @@ import {
   savePost,
   saveSlots,
 } from "./actions";
+import { unlinkChannel } from "../accounts/actions";
 
 export const metadata: Metadata = {
   title: "Workflow · Broadcast",
@@ -40,6 +41,7 @@ export default async function WorkflowPage() {
         retryPost: retryPostAction,
         replaceVideo: replaceVideoAction,
         removeFailed: removeFailedAction,
+        unlinkChannel,
       }}
     />
   );

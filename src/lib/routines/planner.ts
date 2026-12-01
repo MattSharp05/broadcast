@@ -141,7 +141,11 @@ export async function plannerBrief(ctx: RoutineCtx, id: string) {
     getSlots(ctx.db, ws, id),
     planLibraries(ctx.db),
     pastIdeas(ctx.db, ws, id),
-    ctx.db.from("social_accounts").select("id, handle, description, tags").eq("workspace_id", ws),
+    ctx.db
+      .from("social_accounts")
+      .select("id, handle, description, tags")
+      .eq("workspace_id", ws)
+      .is("parent_account_id", null),
     ctx.db
       .from("factory_voices")
       .select("key, label, description")

@@ -305,7 +305,7 @@ describe("fake provider: OAuth", () => {
     const { provider } = setup();
     const code = fakeAuthCode({ handle: "someone", scopes: ["fake_basic"] });
     const t = await provider.exchangeCode({ code, redirectUri: "http://x/cb" });
-    expect(t.expiresAt.getTime() - new Date("2026-11-05T22:14:00Z").getTime()).toBe(
+    expect((t.expiresAt?.getTime() ?? 0) - new Date("2026-11-05T22:14:00Z").getTime()).toBe(
       60 * 24 * 3_600_000,
     );
     expect(t.platformUserId).toMatch(/^fake_user_/);

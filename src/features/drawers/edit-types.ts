@@ -1,5 +1,10 @@
 import type { ActionResult } from "@/features/content/types";
 
+/** Unlinks a linked TikTok or YouTube channel (src/app/(app)/accounts/actions.ts). */
+export type UnlinkChannel = (
+  channelId: string,
+) => Promise<{ ok: true; value: null } | { ok: false; error: string }>;
+
 /** Shapes shared by the drawer editors and the server actions they call (BC-18). */
 
 export interface SavePostInput {
@@ -58,6 +63,8 @@ export interface QueueActions {
   retryPost?: (postId: string) => Promise<ActionResult<QueueChange>>;
   replaceVideo?: (input: ReplaceVideoInput) => Promise<ActionResult<QueueChange>>;
   removeFailed?: (postId: string) => Promise<ActionResult<QueueChange>>;
+  /** The account drawer's "Unlink" on a TikTok or YouTube channel (ADR 0010). */
+  unlinkChannel?: UnlinkChannel;
 }
 
 /**

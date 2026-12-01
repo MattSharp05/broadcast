@@ -199,6 +199,7 @@ describe("oauth states", () => {
       brandId,
       platform: "fake",
       accountId: null,
+      parentAccountId: null,
       expired: false,
     });
     expect(await consumeOAuthState(admin, state, new Date())).toBeNull();

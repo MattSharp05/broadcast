@@ -134,6 +134,7 @@ export const UPCOMING_STATUSES: ReadonlySet<PostStatus> = new Set([
 export function profileUrl(platform: string, handle: string): string {
   const h = encodeURIComponent(handle.replace(/^@/, ""));
   if (platform === "tiktok") return `https://www.tiktok.com/@${h}`;
+  if (platform === "youtube") return `https://www.youtube.com/@${h}`;
   return `https://www.instagram.com/${h}/`;
 }
 

@@ -1,21 +1,31 @@
 /**
  * The one interface every social platform is reached through (docs/TDD.md → Architecture).
- * Implementations: `fake` (Sandbox, scenarios, e2e) now; `instagram` in BC-9; TikTok in v1.
- * Nothing outside src/lib/providers calls a platform API.
+ * Implementations: `fake` (Sandbox, scenarios, e2e), `instagram` (BC-9), and `tiktok` and
+ * `youtube` (linked channels, ADR 0010). Nothing outside src/lib/providers calls a platform API.
  */
 
-export type ProviderPlatform = "instagram" | "fake";
+export type ProviderPlatform = "instagram" | "tiktok" | "youtube" | "fake";
 
 /** The account a call acts for. `accessToken` is the decrypted token (server only). */
 export interface ProviderAccount {
   accountId: string;
   platformUserId: string | null;
   accessToken: string;
+  /** The decrypted refresh token, for platforms that have one (TikTok, YouTube). */
+  refreshToken?: string | null;
 }
 
 export interface TokenSet {
   accessToken: string;
-  expiresAt: Date;
+  /**
+   * When access ends unless the person reconnects: the token's own expiry (Instagram), the
+   * refresh token's (TikTok), or null when it doesn't expire on a schedule (Google).
+   */
+  expiresAt: Date | null;
+  /** Platforms with short-lived access tokens: the refresh token that renews them. */
+  refreshToken?: string | null;
+  /** When the access token itself runs out (TikTok 24 h, Google 1 h); renewed on use. */
+  accessExpiresAt?: Date | null;
   platformUserId: string;
   scopes: readonly string[];
   /**

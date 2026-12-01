@@ -6,7 +6,7 @@ import { platformName } from "@/components/PlatformGlyph";
 import { whenLabel, inFrom } from "@/lib/domain/format";
 import { AccountDetails } from "./AccountDetails";
 import styles from "./drawers.module.css";
-import type { OnQueueChanged, QueueActions } from "./edit-types";
+import type { OnQueueChanged, QueueActions, UnlinkChannel } from "./edit-types";
 import { PostDetails } from "./PostDetails";
 import type { DetailClock, DetailTarget } from "./types";
 
@@ -22,6 +22,8 @@ export interface DetailDrawerProps {
   /** Editing the queue and slots (BC-18); the drawers are read-only without. */
   actions?: QueueActions;
   onChanged?: OnQueueChanged;
+  /** Unlinking a TikTok or YouTube channel (the Accounts tab passes it without queue actions). */
+  unlinkChannel?: UnlinkChannel;
 }
 
 function heading(target: DetailTarget, clock: DetailClock) {
@@ -80,6 +82,7 @@ export function DetailDrawer({
   onAddContent,
   actions,
   onChanged,
+  unlinkChannel,
 }: DetailDrawerProps) {
   // Stays mounted while closed, so the Drawer sees open → false and gives focus back.
   if (!target)
@@ -106,6 +109,7 @@ export function DetailDrawer({
           clock={clock}
           actions={actions}
           onChanged={onChanged}
+          unlinkChannel={unlinkChannel ?? actions?.unlinkChannel}
         />
       ) : (
         <PostDetails

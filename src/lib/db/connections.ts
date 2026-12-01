@@ -44,6 +44,8 @@ export interface ReconnectTarget {
   handle: string;
   platform: ProviderPlatform;
   platformUserId: string | null;
+  /** Set for a linked TikTok or YouTube channel: the account it posts for (ADR 0010). */
+  parentAccountId: string | null;
 }
 
 /** The account a Reconnect is for, or null when the workspace has no such account. */
@@ -55,7 +57,7 @@ export async function reconnectTarget(
   if (!isUuid(accountId)) return null;
   const { data, error } = await db
     .from("social_accounts")
-    .select("id, brand_id, handle, platform, platform_user_id")
+    .select("id, brand_id, handle, platform, platform_user_id, parent_account_id")
     .eq("workspace_id", workspaceId)
     .eq("id", accountId)
     .maybeSingle();
@@ -67,6 +69,7 @@ export async function reconnectTarget(
     handle: data.handle,
     platform: data.platform,
     platformUserId: data.platform_user_id,
+    parentAccountId: data.parent_account_id,
   };
 }
 
@@ -97,6 +100,8 @@ export async function createOAuthState(
     now: Date;
     /** Reconnecting this account (its drawer's Reconnect): only the same platform user is accepted. */
     accountId?: string | null;
+    /** Linking a new TikTok or YouTube channel to this account (ADR 0010). */
+    parentAccountId?: string | null;
   },
 ): Promise<void> {
   const cleared = await db
@@ -112,6 +117,7 @@ export async function createOAuthState(
     brand_id: input.brandId,
     platform: input.platform,
     account_id: input.accountId ?? null,
+    parent_account_id: input.parentAccountId ?? null,
     expires_at: new Date(input.now.getTime() + OAUTH_STATE_TTL_MS).toISOString(),
   });
   if (error) fail("Saving the connect attempt", error);
@@ -123,6 +129,8 @@ export interface ConsumedState {
   platform: ProviderPlatform;
   /** The account being reconnected, when the attempt started from its Reconnect button. */
   accountId: string | null;
+  /** The account a new TikTok or YouTube channel links to. */
+  parentAccountId: string | null;
   expired: boolean;
 }
 
@@ -143,7 +151,7 @@ export async function consumeOAuthState(
     .delete()
     .in("workspace_id", Object.values(WORKSPACE_IDS))
     .eq("state", state)
-    .select("workspace_id, brand_id, platform, account_id, expires_at");
+    .select("workspace_id, brand_id, platform, account_id, parent_account_id, expires_at");
   if (error) fail("Reading the connect attempt", error);
   const row = data[0];
   if (!row) return null;
@@ -152,6 +160,7 @@ export async function consumeOAuthState(
     brandId: row.brand_id,
     platform: row.platform,
     accountId: row.account_id,
+    parentAccountId: row.parent_account_id,
     expired: new Date(row.expires_at).getTime() <= now.getTime(),
   };
 }
@@ -167,7 +176,12 @@ export interface SaveConnectionInput {
   /** TOKEN_ENC_KEY (32 bytes). */
   key: Buffer;
   now: Date;
+  /** A TikTok or YouTube channel: the account it links to (ADR 0010). */
+  parentAccountId?: string | null;
 }
+
+/** The platform account is already linked to a different Broadcast account. */
+export class ChannelTakenError extends Error {}
 
 export interface SavedConnection {
   accountId: string;
@@ -198,12 +212,15 @@ export async function saveConnection(
   const findExisting = async () => {
     const { data, error } = await admin
       .from("social_accounts")
-      .select("id")
+      .select("id, parent_account_id")
       .eq("workspace_id", ws)
       .eq("platform", input.platform)
       .eq("platform_user_id", platformUserId)
       .maybeSingle();
     if (error) fail("Looking up the account", error);
+    if (data && (data.parent_account_id ?? null) !== (input.parentAccountId ?? null)) {
+      throw new ChannelTakenError("That platform account belongs to another Broadcast account.");
+    }
     return data?.id ?? null;
   };
 
@@ -217,6 +234,7 @@ export async function saveConnection(
         brand_id: input.brandId,
         platform: input.platform,
         platform_user_id: platformUserId,
+        parent_account_id: input.parentAccountId ?? null,
         handle: input.profile.handle,
         profile_url: input.profile.profileUrl,
         followers: input.profile.followers,
@@ -244,8 +262,11 @@ export async function saveConnection(
         input.key,
         credentialContext(accountId),
       ),
-      refresh_token_enc: null,
-      expires_at: input.tokens.expiresAt.toISOString(),
+      refresh_token_enc: input.tokens.refreshToken
+        ? encryptToken(input.tokens.refreshToken, input.key, credentialContext(accountId))
+        : null,
+      expires_at: input.tokens.expiresAt?.toISOString() ?? null,
+      access_expires_at: input.tokens.accessExpiresAt?.toISOString() ?? null,
       scopes: [...input.tokens.scopes],
       last_refreshed_at: input.now.toISOString(),
       // A new token starts the refresh schedule afresh (no wait or lease left from the old one).
@@ -295,4 +316,41 @@ export async function saveConnection(
   if (log.error) fail("Writing the activity log", log.error);
 
   return { accountId, created };
+}
+
+export interface ChannelParent {
+  id: string;
+  brandId: string;
+  /** The parent's own channel for the platform being linked, if it has one already. */
+  existingChannelId: string | null;
+}
+
+/**
+ * The account a new TikTok or YouTube channel would link to (ADR 0010): it must be in the
+ * workspace and not be a channel itself. Null otherwise.
+ */
+export async function channelParent(
+  db: Db,
+  workspaceId: string,
+  accountId: string,
+  platform: ProviderPlatform,
+): Promise<ChannelParent | null> {
+  if (!isUuid(accountId)) return null;
+  const { data, error } = await db
+    .from("social_accounts")
+    .select("id, brand_id, parent_account_id")
+    .eq("workspace_id", workspaceId)
+    .eq("id", accountId)
+    .maybeSingle();
+  if (error) fail("Reading the account", error);
+  if (!data || data.parent_account_id) return null;
+  const child = await db
+    .from("social_accounts")
+    .select("id")
+    .eq("workspace_id", workspaceId)
+    .eq("parent_account_id", accountId)
+    .eq("platform", platform)
+    .maybeSingle();
+  if (child.error) fail("Reading the account's channels", child.error);
+  return { id: data.id, brandId: data.brand_id, existingChannelId: child.data?.id ?? null };
 }

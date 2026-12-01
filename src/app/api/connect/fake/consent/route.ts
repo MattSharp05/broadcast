@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isSignedInOwner } from "@/lib/db/auth";
 import { FAKE_SCOPES, fakeAuthCode, normalizeFakeHandle } from "@/lib/providers/fake";
-import { CALLBACK_PATH, toSignIn } from "../../instagram/shared";
+import { CALLBACK_PATH, toSignIn } from "../../shared";
 
 export const dynamic = "force-dynamic";
 

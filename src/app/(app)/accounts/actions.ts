@@ -191,3 +191,23 @@ export async function finishAddAccount(
     return { handle: saved.handle, slots: slots.length };
   });
 }
+
+/**
+ * Unlinks a TikTok or YouTube channel from its account (ADR 0010): removes the channel, its
+ * stored tokens and its posts from Broadcast. Videos already on TikTok or YouTube stay there.
+ */
+export async function unlinkChannel(channelId: string): Promise<ActionResult> {
+  if (!UUID.test(channelId)) return invalid("That channel isn't in this workspace.");
+  return run(async (db, ws) => {
+    const { data, error } = await db
+      .from("social_accounts")
+      .delete()
+      .eq("workspace_id", ws)
+      .eq("id", channelId)
+      .not("parent_account_id", "is", null)
+      .select("id");
+    if (error) throw new Error(`Unlinking the channel failed: ${error.message}`);
+    if (data.length === 0) throw new NotFoundError("That channel isn't in this workspace.");
+    return null;
+  });
+}

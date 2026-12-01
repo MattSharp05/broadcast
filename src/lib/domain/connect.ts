@@ -3,7 +3,7 @@
  * consent screen and the kind of account they connected. Pure (no I/O).
  */
 
-export type ConnectPlatform = "instagram" | "fake";
+export type ConnectPlatform = "instagram" | "tiktok" | "youtube" | "fake";
 
 export interface Permission {
   /** What the permission is for, in the user's words. */
@@ -24,18 +24,34 @@ export const REQUIRED_PERMISSIONS: readonly Permission[] = [
     key: "publishing",
     scopes: {
       instagram: ["instagram_content_publish", "pages_read_engagement"],
+      tiktok: ["video.publish"],
+      // Upload, plus "manage" to switch the uploaded video to public (ADR 0010).
+      youtube: [
+        "https://www.googleapis.com/auth/youtube.upload",
+        "https://www.googleapis.com/auth/youtube",
+      ],
       fake: ["fake_content_publish"],
     },
     missingMessage: "Publishing permission wasn't granted. Reconnect and allow publishing.",
   },
   {
     key: "profile",
-    scopes: { instagram: ["instagram_basic"], fake: ["fake_basic"] },
+    scopes: {
+      instagram: ["instagram_basic"],
+      tiktok: ["user.info.basic", "user.info.profile"],
+      youtube: [],
+      fake: ["fake_basic"],
+    },
     missingMessage: "Profile access wasn't granted. Reconnect and allow access to the profile.",
   },
   {
     key: "insights",
-    scopes: { instagram: ["instagram_manage_insights"], fake: ["fake_insights"] },
+    scopes: {
+      instagram: ["instagram_manage_insights"],
+      tiktok: ["video.list", "user.info.stats"],
+      youtube: [],
+      fake: ["fake_insights"],
+    },
     missingMessage:
       "Insights permission wasn't granted, so stats can't be collected. Reconnect and allow insights.",
   },
@@ -112,6 +128,24 @@ export const CONNECT_ERRORS = {
     "You shared several Instagram accounts that aren't in Broadcast yet, so Broadcast can't tell which one to add. Connect again and, in the Facebook window, tick only one new account (keep the accounts already in Broadcast ticked).",
   failed:
     "Connecting failed on Broadcast's side. Try again; if it keeps failing, check the server logs.",
+  // Linked TikTok and YouTube channels (ADR 0010).
+  tiktok_not_configured:
+    "TikTok isn't set up on this server yet: TIKTOK_CLIENT_KEY or TIKTOK_CLIENT_SECRET is missing. Add them in the Vercel project settings (docs/setup-tiktok-youtube.md).",
+  youtube_not_configured:
+    "YouTube isn't set up on this server yet: GOOGLE_CLIENT_ID or GOOGLE_CLIENT_SECRET is missing. Add them in the Vercel project settings (docs/setup-tiktok-youtube.md).",
+  sandbox_channel:
+    "TikTok and YouTube channels can only be linked in the Live workspace. Switch to Live and try again.",
+  channel_exists:
+    "This account already has a channel on that platform. Use Reconnect on it, or unlink it first.",
+  channel_taken:
+    "That TikTok or YouTube account is already linked to another Broadcast account. Unlink it there first.",
+  channel_wrong_account:
+    "You signed in with a different TikTok or YouTube account from the one you're reconnecting. Reconnect again and pick that account.",
+  no_youtube_channel:
+    "This Google account has no YouTube channel. Create one at youtube.com (or pick the Google account that owns it), then connect again.",
+  channel_provider:
+    "TikTok or YouTube didn't accept the sign-in. Try again; if it keeps failing, check the app's redirect URI and permissions (docs/setup-tiktok-youtube.md).",
+  channel_network: "Couldn't reach TikTok or YouTube. Try again in a few minutes.",
 } as const;
 
 export type ConnectErrorCode = keyof typeof CONNECT_ERRORS;

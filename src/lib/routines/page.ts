@@ -34,6 +34,7 @@ export async function loadFormOptions(db: Db, ws: string): Promise<FormOptions> 
       .from("social_accounts")
       .select("id, handle, brands(name)")
       .eq("workspace_id", ws)
+      .is("parent_account_id", null)
       .order("handle"),
     db.from("factory_voices").select("key, label, description").neq("kind", "clone").order("sort"),
     db.from("factory_music").select("key, title, artist, mood").order("sort"),

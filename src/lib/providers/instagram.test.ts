@@ -98,8 +98,8 @@ describe("instagram: exchangeCode", () => {
       reason: null,
     });
     // debug_token's expires_at (60 days), which is before data access expires (90 days).
-    expect(tokens.expiresAt.getTime()).toBe(fixtures.debugToken.data.expires_at * 1000);
-    expect(tokens.expiresAt.getTime() - NOW.getTime()).toBe(
+    expect(tokens.expiresAt?.getTime()).toBe(fixtures.debugToken.data.expires_at * 1000);
+    expect((tokens.expiresAt?.getTime() ?? 0) - NOW.getTime()).toBe(
       fixtures.longLivedToken.expires_in * 1000,
     );
   });
@@ -116,7 +116,7 @@ describe("instagram: exchangeCode", () => {
         }),
       ),
     );
-    expect((await exchange()).expiresAt.getTime()).toBe(NOW.getTime() + 86_400_000);
+    expect((await exchange()).expiresAt?.getTime()).toBe(NOW.getTime() + 86_400_000);
   });
 
   it("a token Meta says never expires ends when data access does", async () => {
@@ -125,7 +125,7 @@ describe("instagram: exchangeCode", () => {
         HttpResponse.json({ data: { ...fixtures.debugToken.data, expires_at: 0 } }),
       ),
     );
-    expect((await exchange()).expiresAt.getTime()).toBe(
+    expect((await exchange()).expiresAt?.getTime()).toBe(
       fixtures.debugToken.data.data_access_expires_at * 1000,
     );
   });

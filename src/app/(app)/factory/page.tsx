@@ -27,6 +27,7 @@ export default async function FactoryPage() {
       .from("social_accounts")
       .select("id, handle")
       .eq("workspace_id", workspace.id)
+      .is("parent_account_id", null)
       .order("created_at"),
   ]);
   if (accounts.error) throw new Error(`Reading the accounts failed: ${accounts.error.message}`);

@@ -24,7 +24,7 @@ export async function loadAccounts(db: Db, workspaceId: string): Promise<Account
     db
       .from("social_accounts")
       .select(
-        "id, handle, platform, brand_id, description, tags, slots, status, status_reason, followers, brands(name), backlog:posts(count)",
+        "id, handle, platform, brand_id, parent_account_id, description, tags, slots, status, status_reason, followers, brands(name), backlog:posts(count)",
       )
       .eq("workspace_id", workspaceId)
       // Counted in the database: the embedded count only sees waiting posts.
@@ -34,24 +34,32 @@ export async function loadAccounts(db: Db, workspaceId: string): Promise<Account
   if (brands.error) throw new Error(`Loading brands failed: ${brands.error.message}`);
   if (accounts.error) throw new Error(`Loading accounts failed: ${accounts.error.message}`);
 
+  // Linked channels (ADR 0010) are listed on their account's row, not as rows of their own.
+  const channelsOf = (id: string) =>
+    accounts.data
+      .filter((c) => c.parent_account_id === id)
+      .map((c) => ({ id: c.id, platform: c.platform, handle: c.handle, status: c.status }));
   return {
     brands: brands.data,
-    accounts: accounts.data.map((a) => ({
-      id: a.id,
-      handle: a.handle,
-      platform: a.platform,
-      brandId: a.brand_id,
-      brand: a.brands.name,
-      tags: a.tags,
-      description: a.description,
-      status: a.status,
-      statusReason: a.status_reason,
-      followers: a.followers,
-      slotsPerDay: a.slots.length,
-      backlog: a.backlog[0]?.count ?? 0,
-      profileUrl: profileUrl(a.platform, a.handle),
-      avatar: avatarIndex(a.id),
-    })),
+    accounts: accounts.data
+      .filter((a) => !a.parent_account_id)
+      .map((a) => ({
+        id: a.id,
+        handle: a.handle,
+        platform: a.platform,
+        brandId: a.brand_id,
+        brand: a.brands.name,
+        tags: a.tags,
+        description: a.description,
+        status: a.status,
+        statusReason: a.status_reason,
+        followers: a.followers,
+        slotsPerDay: a.slots.length,
+        backlog: a.backlog[0]?.count ?? 0,
+        profileUrl: profileUrl(a.platform, a.handle),
+        avatar: avatarIndex(a.id),
+        channels: channelsOf(a.id),
+      })),
   };
 }
 

@@ -2,8 +2,9 @@
 
 Broadcast is Matthew's own system for posting short videos to social media automatically. Brands
 (e.g. Coding Journey) own one or more social accounts; each account has daily time slots and a
-backlog of videos. A scheduler publishes due posts through the platforms' official APIs
-(Instagram Reels in the MVP, TikTok in v1) and collects stats afterwards. Videos arrive through
+backlog of videos, and can link one TikTok and one YouTube channel that get a copy of every video
+it posts (ADR 0010). A scheduler publishes due posts through the platforms' official APIs
+(Instagram Reels, TikTok Direct Post, YouTube Shorts) and collects stats afterwards. Videos arrive through
 the dashboard's **Add content** or `POST /api/content` (used by video-editor sessions). The
 dashboard has five tabs: Workflow (a pan/zoom canvas of every account's timeline around "now"),
 Accounts (a table with tags, descriptions and the Add account wizard), Content Factory (one page
@@ -76,7 +77,8 @@ Playwright · MSW. Details and reasons: `docs/TDD.md`, ADRs in `docs/decisions/`
 ## Conventions
 - pnpm, Node 22, ESLint + Prettier. Conventional commits with the ticket ID.
 - Pure logic in `src/lib/domain` (no I/O), unit tested. Handlers are thin.
-- All provider calls go through `SocialProvider` (`instagram` | `fake`). Never call the Graph API elsewhere.
+- All provider calls go through `SocialProvider` (`instagram` | `tiktok` | `youtube` | `fake`). Never call a platform API elsewhere.
+- Linked channels are `social_accounts` rows with `parent_account_id`; account lists and pickers filter them out (`.is("parent_account_id", null)`). Setup: `docs/setup-tiktok-youtube.md`.
 - Every query is scoped by `workspace_id` (helpers in `src/lib/db`). Service-role client only in `src/lib/db/admin.ts` (`server-only`).
 - New tables (new migration file in `supabase/migrations`): `workspace_id` + composite FK to the
   parent, RLS on with an `allowed_user_all` policy (or none for service-role-only data), an

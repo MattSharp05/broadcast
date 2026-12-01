@@ -217,6 +217,23 @@ export interface AccountDetail {
   postsUsed24h: number;
   /** null: no token stored (never connected, or a Sandbox example account). */
   connection: AccountConnection | null;
+  /** Set on a linked TikTok or YouTube channel: the account it posts for (ADR 0010). */
+  parentAccountId: string | null;
+  /** The account's linked channels (empty for a channel itself). */
+  channels: ChannelSummary[];
+}
+
+/** A linked channel as its account's drawer lists it. */
+export interface ChannelSummary {
+  id: string;
+  platform: string;
+  handle: string;
+  profileUrl: string;
+  status: AccountState;
+  statusReason: string | null;
+  followers: number | null;
+  views7d: number;
+  posts7d: number;
 }
 
 export interface AccountDetailInput {
@@ -230,6 +247,7 @@ export interface AccountDetailInput {
   description: string;
   vaultUrl: string | null;
   slots: readonly string[];
+  parentAccountId?: string | null;
 }
 
 export interface AccountPostInput {
@@ -269,7 +287,8 @@ export function grantedPermissions(
   platform: string,
   scopes: readonly string[],
 ): Permission["key"][] {
-  const p: ConnectPlatform = platform === "fake" ? "fake" : "instagram";
+  const p: ConnectPlatform =
+    platform === "fake" || platform === "tiktok" || platform === "youtube" ? platform : "instagram";
   const granted = new Set(scopes);
   const order: Permission["key"][] = ["profile", "publishing", "insights"];
   return order.filter((key) =>
@@ -292,7 +311,7 @@ export function buildAccountDetails(input: AccountDetailsInput): AccountDetail[]
   const day = now.getTime() - DAY_MS;
   const creds = new Map(input.credentials.map((c) => [c.accountId, c]));
 
-  return input.accounts.map((a) => {
+  const details = input.accounts.map((a) => {
     const posts = input.posts.filter((p) => p.accountId === a.id);
     const published = posts.filter(
       (p): p is AccountPostInput & { publishedAt: Date } =>
@@ -326,8 +345,27 @@ export function buildAccountDetails(input: AccountDetailsInput): AccountDetail[]
       connection: cred
         ? { expiresAt: cred.expiresAt, permissions: grantedPermissions(a.platform, cred.scopes) }
         : null,
+      parentAccountId: a.parentAccountId ?? null,
+      channels: [] as ChannelSummary[],
     };
   });
+  for (const d of details) {
+    if (!d.parentAccountId) continue;
+    details
+      .find((p) => p.id === d.parentAccountId)
+      ?.channels.push({
+        id: d.id,
+        platform: d.platform,
+        handle: d.handle,
+        profileUrl: d.profileUrl,
+        status: d.status,
+        statusReason: d.statusReason,
+        followers: d.followers,
+        views7d: d.views7d,
+        posts7d: d.posts7d,
+      });
+  }
+  return details;
 }
 
 /** The connection line under an account: what's wrong, or that all is well. */

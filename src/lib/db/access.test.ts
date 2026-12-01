@@ -18,14 +18,19 @@ describe("isAllowedEmail", () => {
 });
 
 describe("isPublicPath", () => {
-  it.each(["/login", "/auth/callback", "/auth/sign-out", "/api/content", "/api"])(
-    "%s is public",
-    (p) => {
-      expect(isPublicPath(p)).toBe(true);
-    },
-  );
+  it.each([
+    "/login",
+    "/auth/callback",
+    "/auth/sign-out",
+    "/api/content",
+    "/api",
+    "/privacy",
+    "/terms",
+  ])("%s is public", (p) => {
+    expect(isPublicPath(p)).toBe(true);
+  });
 
-  it.each(["/", "/workflow", "/accounts", "/loginx", "/authx", "/apix", "/dev"])(
+  it.each(["/", "/workflow", "/accounts", "/loginx", "/authx", "/apix", "/dev", "/privacyx"])(
     "%s needs sign-in",
     (p) => {
       expect(isPublicPath(p)).toBe(false);

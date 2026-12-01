@@ -17,6 +17,7 @@ export interface TickState {
 const LABELS: readonly [string, string][] = [
   ["published", "published"],
   ["uploaded", "uploaded"],
+  ["mirrored", "copied to linked channels"],
   ["processing", "still processing"],
   ["waiting", "waiting for quota"],
   ["retrying", "retrying"],

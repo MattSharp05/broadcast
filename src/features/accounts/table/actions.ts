@@ -22,4 +22,6 @@ export interface AccountsActions {
     accountId: string,
     setup: { tags: string[]; description: string; slots: string[]; vaultUrl: string },
   ) => Promise<ActionResult<{ handle: string; slots: number }>>;
+  /** The account drawer: unlinks a TikTok or YouTube channel (ADR 0010). */
+  unlinkChannel: (channelId: string) => Promise<ActionResult>;
 }

@@ -357,6 +357,7 @@ export function AccountsView({
           setOpened(null);
         }}
         returnFocus={opened?.opener}
+        unlinkChannel={actions.unlinkChannel}
       />
       {error ? (
         <div className={styles.toast} role="alert">

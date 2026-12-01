@@ -16,18 +16,29 @@ const COOKIE_PATH = "/api/connect";
 export const CALLBACK_PATH = "/api/connect/instagram/callback";
 
 /**
- * The site a connect attempt runs on. Instagram's redirect URI must match the Meta app's setting
- * exactly, so Instagram uses the configured origin (APP_URL); the Sandbox's fake consent screen
- * stays on the current site. The start route moves to this origin first, so the state cookie is
- * set on the same host the callback comes back to.
+ * Where each platform's consent screen sends the browser back. These exact URLs are registered
+ * in the Meta app, the TikTok app and the Google OAuth client (docs/setup-tiktok-youtube.md).
+ * The Sandbox's fake consent screen uses Instagram's.
+ */
+export function callbackPath(platform: ProviderPlatform): string {
+  if (platform === "tiktok") return "/api/connect/tiktok/callback";
+  if (platform === "youtube") return "/api/connect/youtube/callback";
+  return CALLBACK_PATH;
+}
+
+/**
+ * The site a connect attempt runs on. A real platform's redirect URI must match the app's setting
+ * exactly, so real platforms use the configured origin (APP_URL); the Sandbox's fake consent
+ * screen stays on the current site. The start route moves to this origin first, so the state
+ * cookie is set on the same host the callback comes back to.
  */
 export function connectOrigin(request: NextRequest, platform: ProviderPlatform): string {
-  const configured = platform === "instagram" ? configuredAppOrigin() : null;
+  const configured = platform === "fake" ? null : configuredAppOrigin();
   return configured ?? request.nextUrl.origin;
 }
 
 export function redirectUriFor(request: NextRequest, platform: ProviderPlatform): string {
-  return new URL(CALLBACK_PATH, connectOrigin(request, platform)).toString();
+  return new URL(callbackPath(platform), connectOrigin(request, platform)).toString();
 }
 
 /**
@@ -60,7 +71,7 @@ export function setStateCookie(res: NextResponse, request: NextRequest, state: s
   res.cookies.set(STATE_COOKIE, state, {
     path: COOKIE_PATH,
     httpOnly: true,
-    // Lax: the cookie must come back on the top-level redirect from instagram.com.
+    // Lax: the cookie must come back on the top-level redirect from the consent screen.
     sameSite: "lax",
     secure: request.nextUrl.protocol === "https:",
     maxAge: 10 * 60,

@@ -98,6 +98,8 @@ export async function loadWorkflow(): Promise<WorkflowData> {
       .from("social_accounts")
       .select("id, handle, platform, tags, slots, status, status_reason, followers, brands(name)")
       .eq("workspace_id", workspace.id)
+      // Linked TikTok and YouTube channels show in their account's drawer, not as lanes (ADR 0010).
+      .is("parent_account_id", null)
       .order("created_at")
       .order("handle"),
     db
@@ -106,6 +108,7 @@ export async function loadWorkflow(): Promise<WorkflowData> {
         "id, account_id, caption, timing, queue_position, status, scheduled_at, published_at, last_error, attempts, permalink, container_id, media_assets(duration_s, thumbnail_path, cover_path, recipe)",
       )
       .eq("workspace_id", workspace.id)
+      .is("parent_post_id", null)
       .or(`status.in.(queued,paused,publishing,failed),published_at.gte.${since}`)
       .order("scheduled_at", { ascending: true, nullsFirst: false }),
     loadAccountDetails(db, workspace.id, now, timezone),

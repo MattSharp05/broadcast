@@ -60,7 +60,7 @@ export async function loadAccountDetails(
     db
       .from("social_accounts")
       .select(
-        "id, handle, platform, status, status_reason, followers, description, vault_url, slots, brands(name)",
+        "id, handle, platform, status, status_reason, followers, description, vault_url, slots, parent_account_id, brands(name)",
       )
       .eq("workspace_id", workspaceId)
       .order("created_at")
@@ -109,6 +109,7 @@ export async function loadAccountDetails(
       description: a.description,
       vaultUrl: a.vault_url,
       slots: a.slots,
+      parentAccountId: a.parent_account_id,
     })),
     posts: posts.data.map((p) => ({
       accountId: p.account_id,

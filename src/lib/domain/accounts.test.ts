@@ -28,6 +28,7 @@ function row(over: Partial<AccountRow> & Pick<AccountRow, "id" | "handle" | "bra
     backlog: 0,
     profileUrl: `https://www.instagram.com/${over.handle}/`,
     avatar: 1,
+    channels: [],
     ...over,
   };
 }

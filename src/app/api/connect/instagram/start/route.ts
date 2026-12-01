@@ -17,7 +17,7 @@ import {
   setStateCookie,
   toDonePage,
   toSignIn,
-} from "../shared";
+} from "../../shared";
 
 export const dynamic = "force-dynamic";
 

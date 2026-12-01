@@ -36,6 +36,7 @@ function row(
     backlog: 10,
     profileUrl: `https://www.instagram.com/${handle}/`,
     avatar: 2,
+    channels: [],
     ...over,
   };
 }

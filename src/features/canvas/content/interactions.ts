@@ -45,14 +45,20 @@ function detailElement(node: EventTarget | null): HTMLElement | null {
   return node instanceof Element ? node.closest<HTMLElement>(DETAIL_SELECTOR) : null;
 }
 
-export function useDetailInteractions(resolve: (key: string) => DetailTarget | null) {
+export function useDetailInteractions(
+  resolve: (key: string) => DetailTarget | null,
+  /** Handles a click itself instead of opening the drawer (an open slot → Add content). */
+  activate?: (target: DetailTarget) => boolean,
+) {
   const [preview, setPreview] = useState<Preview | null>(null);
   const [open, setOpen] = useState<OpenDetail | null>(null);
   const hovered = useRef<HTMLElement | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const resolveRef = useRef(resolve);
+  const activateRef = useRef(activate);
   useEffect(() => {
     resolveRef.current = resolve;
+    activateRef.current = activate;
   });
   useEffect(
     () => () => {
@@ -72,7 +78,8 @@ export function useDetailInteractions(resolve: (key: string) => DetailTarget | n
       hide();
       const key = el.dataset.detail ?? "";
       const target = resolveRef.current(key);
-      if (target) setOpen({ key, target, returnFocus: el });
+      if (!target || activateRef.current?.(target)) return;
+      setOpen({ key, target, returnFocus: el });
     },
     [hide],
   );

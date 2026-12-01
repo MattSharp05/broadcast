@@ -100,14 +100,10 @@ test.describe("canvas-busy", () => {
     await expect(dialog(page).getByRole("button", { name: "Add to queue" })).toBeDisabled();
   });
 
-  test("an open slot's Add a video opens Add content for that account", async ({ page }) => {
+  test("an open slot opens Add content for that account in one step", async ({ page }) => {
     const slot = column(page, "trip.app").locator('[data-kind="open"]').first();
     await slot.focus();
     await page.keyboard.press("Enter");
-    await page
-      .getByTestId("drawer-open")
-      .getByRole("button", { name: "Add a video for this slot" })
-      .click();
     await expect(dialog(page)).toBeVisible();
     await expect(pick(page, "trip.app")).toBeChecked();
     await expect(pick(page, "driftship")).not.toBeChecked();

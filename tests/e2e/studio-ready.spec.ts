@@ -2,11 +2,11 @@ import { stableUuid } from "../../src/lib/hash";
 import { expect, test } from "./fixtures";
 
 // BC-39: the Ready to post tab on the Sandbox: a cover from a frame, hashtags, the checks and
-// Mark ready. Nothing is scheduled or posted here.
+// Save draft (Schedule saves and marks it ready in one step). Nothing is scheduled or posted here.
 
 const readyPage = (name: string) => `/factory/${stableUuid(name, "production", "tides")}`;
 
-test("pick a cover, add hashtags, pass every check and mark the pack ready", async ({
+test("pick a cover, add hashtags, pass every check and save the draft", async ({
   page,
   loadScenario,
 }) => {
@@ -17,7 +17,6 @@ test("pick a cover, add hashtags, pass every check and mark the pack ready", asy
   );
   const checks = page.getByTestId("checks");
   await expect(checks.locator('[data-check="cover"]')).toHaveAttribute("data-ok", "false");
-  await expect(page.getByRole("button", { name: "Mark ready" })).toBeDisabled();
 
   // The sample video must have a frame to draw before it can be a cover.
   const video = page.getByTestId("cover").locator("video");
@@ -36,23 +35,21 @@ test("pick a cover, add hashtags, pass every check and mark the pack ready", asy
     3,
   );
   await expect(page.getByTestId("caption-count")).toContainText("with the hashtags");
-  await page.getByRole("button", { name: "Save caption and hashtags" }).click();
-  await expect(page.getByRole("button", { name: "Save caption and hashtags" })).toBeDisabled();
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(page.getByRole("button", { name: "Save draft" })).toBeDisabled();
 
   await expect(checks.locator('[data-ok="false"]')).toHaveCount(0);
-  await page.getByRole("button", { name: "Mark ready" }).click();
-  await expect(page.getByTestId("ready")).toContainText("Ready since");
+  await expect(page.getByRole("button", { name: /^Schedule v3/ })).toBeEnabled();
 
   await page.reload();
   await page.getByRole("tab", { name: "Ready to post" }).click();
-  await expect(page.getByTestId("ready")).toContainText("Ready since");
   await expect(page.getByTestId("cover-image")).toBeVisible();
   await expect(page.getByTestId("hashtags").getByRole("button", { name: /Remove #/ })).toHaveCount(
     3,
   );
 });
 
-test("a 95 s version with a missing credit fails two checks and can't be marked ready", async ({
+test("a 95 s version with a missing credit fails two checks and can't be scheduled", async ({
   page,
   loadScenario,
 }) => {
@@ -65,5 +62,5 @@ test("a 95 s version with a missing credit fails two checks and can't be marked 
     "Floating Cities",
   );
   await expect(page.getByTestId("missing-credits")).toContainText("Floating Cities");
-  await expect(page.getByRole("button", { name: "Mark ready" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: /^Schedule v/ })).toBeDisabled();
 });

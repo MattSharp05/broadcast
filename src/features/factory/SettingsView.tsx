@@ -18,6 +18,7 @@ import { usd } from "@/lib/domain/factory/budget";
 import {
   ALL_STEPS,
   STEP_LABELS,
+  defaultMode,
   isPaidStep,
   type StepMode,
   type StepModes,
@@ -466,7 +467,7 @@ function ModesSection({
       </p>
       <div className={styles.steps}>
         {ALL_STEPS.map((step) => {
-          const mode = value[step] ?? "wait";
+          const mode = value[step] ?? defaultMode(step);
           return (
             <div
               key={step}
@@ -489,7 +490,7 @@ function ModesSection({
                     set(step, "wait");
                   }}
                 >
-                  Wait for me
+                  Ask me first
                 </button>
                 <button
                   type="button"
@@ -498,7 +499,7 @@ function ModesSection({
                     set(step, "auto");
                   }}
                 >
-                  Autopilot
+                  Approve automatically
                 </button>
               </div>
             </div>

@@ -90,12 +90,13 @@ export function RoutineForm({
   const firstBuild = schedule.slots[0]?.buildAt ?? null;
   const nowDate = new Date(now);
 
+  // A new routine saves and starts planning in one go (the plan still waits for approval).
   const save = () => {
     const form: FormValues = { ...v, windowEnd, tags: cleanTags(tagsText.split(",")) };
     start(async () => {
       const res = await saveRoutineAction(v.id, form);
       if (!res.ok) notify(res.error, "error");
-      else router.push(`/routines/${res.value}`);
+      else router.push(`/routines/${res.value}${v.id ? "" : "?plan=1"}`);
     });
   };
 
@@ -379,11 +380,13 @@ export function RoutineForm({
           <div className={styles.actions}>
             <Button variant="primary" disabled={pending} onClick={save}>
               <Save aria-hidden="true" />
-              {v.id ? "Save changes" : "Save routine"}
+              {v.id ? "Save changes" : "Save and plan videos"}
             </Button>
             <span className={styles.help}>
-              Saving lays out the posting schedule. Nothing is made until you plan the videos and
-              approve the plan.
+              {v.id
+                ? "Saving lays out the posting schedule again."
+                : "Saving lays out the posting schedule and plans the videos."}{" "}
+              Nothing is made until you approve the plan.
             </span>
           </div>
           <div className={styles.row}>

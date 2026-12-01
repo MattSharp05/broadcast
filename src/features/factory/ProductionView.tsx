@@ -283,6 +283,9 @@ function IdeaSection({ video, save, pending }: SectionProps) {
           onChange={(e) => {
             setIdea(e.target.value);
           }}
+          onBlur={() => {
+            if (dirty && !pending) save({ idea, title });
+          }}
           placeholder="How the moon causes tides"
           maxLength={2000}
         />
@@ -295,19 +298,15 @@ function IdeaSection({ video, save, pending }: SectionProps) {
           onChange={(e) => {
             setTitle(e.target.value);
           }}
+          onBlur={() => {
+            if (dirty && !pending) save({ idea, title });
+          }}
           maxLength={120}
         />
       </label>
-      <div className={styles.row}>
-        <Button
-          disabled={!dirty || pending}
-          onClick={() => {
-            save({ idea, title });
-          }}
-        >
-          Save idea
-        </Button>
-      </div>
+      <p className={styles.meta} aria-live="polite">
+        {dirty ? "Saves when you click away." : "Saved."}
+      </p>
       <GenreTagsField genre={video.genre} tags={video.tags} save={save} pending={pending} />
     </section>
   );
@@ -455,8 +454,7 @@ function ScheduleSection({
         </p>
       ) : (
         <p className={styles.help}>
-          Pick a version, its cover and caption on Ready to post, mark it ready, then assign it to
-          an account and schedule it there.
+          Check the caption on Ready to post, then schedule it there in one click.
         </p>
       )}
       <div className={styles.row}>

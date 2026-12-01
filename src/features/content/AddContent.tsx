@@ -62,6 +62,27 @@ function slotLabel(account: ContentAccount, now: Date, timezone: string): string
  * accounts and the timing. The file is checked in the browser, uploaded straight to Storage with a
  * progress bar (ADR 0005), checked again on the server and queued on every chosen account.
  */
+// The accounts last added to, so the next Add content starts there (this browser only).
+const LAST_ACCOUNTS_KEY = "broadcast:add-content:accounts";
+
+function lastAccounts(accounts: readonly { id: string }[]): string[] {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(LAST_ACCOUNTS_KEY) ?? "[]");
+    if (!Array.isArray(saved)) return [];
+    return accounts.map((a) => a.id).filter((id) => saved.includes(id));
+  } catch {
+    return [];
+  }
+}
+
+function rememberAccounts(ids: string[]) {
+  try {
+    localStorage.setItem(LAST_ACCOUNTS_KEY, JSON.stringify(ids));
+  } catch {
+    // Private mode or storage off: the dialog just starts empty next time.
+  }
+}
+
 export function AddContent(props: AddContentProps) {
   // Fresh state every time it opens.
   const [opened, setOpened] = useState(0);
@@ -98,7 +119,7 @@ function AddContentForm({
           ? preset.accountIds
           : accounts.length === 1
             ? accounts.map((a) => a.id)
-            : [],
+            : lastAccounts(accounts),
       ),
   );
   const [mode, setMode] = useState<"queue" | "pinned">(preset?.pinAt ? "pinned" : "queue");
@@ -235,6 +256,7 @@ function AddContentForm({
         setPhase({ kind: "idle" });
         return;
       }
+      rememberAccounts(chosen.map((a) => a.id));
       onAdded(result.value);
     } catch (err) {
       if (controller.signal.aborted) return;

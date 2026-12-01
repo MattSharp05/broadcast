@@ -244,7 +244,7 @@ export const factoryReadyToPost: Scenario = {
   name: "factory-ready-to-post",
   page: studioPage("factory-ready-to-post"),
   description:
-    "v3 answered the notes and passes every check except the cover: pick a frame, add hashtags, Mark ready.",
+    "v3 answered the notes and passes every check except the cover: pick a frame, add hashtags, then schedule.",
   build: ({ now }) => readySeed("factory-ready-to-post", now, false),
 };
 
@@ -252,7 +252,7 @@ export const factoryReadyFailing: Scenario = {
   name: "factory-ready-failing",
   page: studioPage("factory-ready-failing"),
   description:
-    "v3 is 95 s long and the caption lost its music credit: two checks fail and Mark ready is off.",
+    "v3 is 95 s long and the caption lost its music credit: two checks fail and Schedule is off.",
   build: ({ now }) => readySeed("factory-ready-failing", now, true),
 };
 

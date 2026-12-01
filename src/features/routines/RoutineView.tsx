@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import {
   approveAllWaitingAction,
   approvePlanAction,
@@ -87,6 +87,16 @@ export function RoutineView({
       },
     );
   };
+
+  // Arriving from "Save and plan videos": start planning once, then drop the flag from the URL.
+  const autoPlanned = useRef(false);
+  useEffect(() => {
+    if (autoPlanned.current || r.status !== "draft") return;
+    if (new URLSearchParams(window.location.search).get("plan") !== "1") return;
+    autoPlanned.current = true;
+    router.replace(`/routines/${r.id}`);
+    plan();
+  });
 
   const total = slots.length;
   const handles = detail.options.accounts

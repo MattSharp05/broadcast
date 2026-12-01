@@ -25,14 +25,11 @@ test("a routine from a template: save, plan the videos, see one brief per slot",
   // Tomorrow 00:00 to the day after's end: 2 days × 10 posts.
   await expect(page.getByTestId("schedule-preview")).toContainText("20 videos");
   await page.getByRole("radio", { name: /Post automatically/ }).check();
-  await page.getByRole("button", { name: "Save routine" }).click();
+  // One click saves the routine and plans its videos.
+  await page.getByRole("button", { name: "Save and plan videos" }).click();
 
   await expect(page).toHaveURL(/\/routines\/[0-9a-f-]{36}$/);
-  await expect(status(page)).toHaveText("Draft");
   await expect(slots(page)).toHaveCount(20);
-  await expect(slots(page).first()).toContainText("Not planned yet");
-
-  await page.getByRole("button", { name: "Plan videos" }).click();
   await expect(page.getByTestId("toast")).toHaveText("Planned every video.");
   await expect(status(page)).toHaveText("Plan ready");
   await expect(slots(page).filter({ hasText: "Not planned yet" })).toHaveCount(0);

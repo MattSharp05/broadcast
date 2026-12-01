@@ -228,11 +228,20 @@ export function WorkflowView({
     }
     return map;
   }, [columns, details]);
+  // An open slot has one thing to do: clicking it opens Add content for that slot (no drawer).
+  const openSlotRef = useRef<(accountId: string, at: Date) => void>(undefined);
   const { preview, open, close, handlers } = useDetailInteractions(
     (key) => targets.get(key) ?? null,
+    (target) => {
+      if (target.kind !== "post" || target.card.kind !== "open" || !openSlotRef.current) {
+        return false;
+      }
+      openSlotRef.current(target.account.id, target.card.at);
+      return true;
+    },
   );
 
-  // Add content: the top bar button, or "Add a video for this slot" in an open slot's drawer
+  // Add content: the top bar button, or clicking an open slot
   // (that account; pinned to the slot unless it's where a queued video would go anyway).
   const [adding, setAdding] = useState<AddContentPreset | null>(null);
   const [toast, setToast] = useState<{
@@ -260,6 +269,9 @@ export function WorkflowView({
     },
     [contentAccounts, close],
   );
+  useEffect(() => {
+    openSlotRef.current = openAddContent;
+  }, [openAddContent]);
   const onAdded = useCallback(
     (result: AddedContent) => {
       setAdding(null);

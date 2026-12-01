@@ -1,9 +1,8 @@
 "use client";
 
-import { CircleCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { markReady, savePack } from "@/app/(app)/factory/actions";
+import { savePack } from "@/app/(app)/factory/actions";
 import { Button } from "@/components/Button";
 import { TextArea } from "@/components/TextArea";
 import { CAPTION_MAX } from "@/lib/domain/factory/captions";
@@ -16,9 +15,9 @@ import type { StudioTabProps } from "./tabs";
 import styles from "./studio.module.css";
 
 /**
- * Ready to post (BC-39): prepare one version for Instagram: a cover from a frame, the caption with
- * its credit lines, hashtags, and the checks. Mark ready records the pack; Assign and schedule
- * (BC-43) is the separate, deliberate click that queues it.
+ * Ready to post (BC-39): prepare one version for Instagram: an optional cover from a frame, the
+ * caption with its credit lines, hashtags, and the checks. One click on Schedule saves the caption,
+ * marks the version ready and queues it (BC-43); the checks must pass first.
  */
 export function ReadyTab({ video, options, studio, run, notify, pending }: StudioTabProps) {
   const versions = studio.versions.filter((v) => !v.pruned);
@@ -97,7 +96,8 @@ function ReadyPanels({
     hashtags,
     avatar: studio.aiFlag,
     aiFlag: studio.aiFlag,
-    coverChosen: Boolean(pack?.coverPath),
+    // Optional: without one, Instagram picks a frame.
+    coverChosen: pack?.coverPath ? true : undefined,
   });
   const missing = studio.credits.filter((c) => !caption.includes(c));
   const posted = postedCaption(caption, hashtags);
@@ -161,6 +161,7 @@ function ReadyPanels({
         <HashtagField value={hashtags} onChange={setHashtags} disabled={locked} />
         <div className={styles.row}>
           <Button
+            variant="ghost"
             disabled={!dirty || locked}
             onClick={() => {
               run(
@@ -172,8 +173,9 @@ function ReadyPanels({
               );
             }}
           >
-            Save caption and hashtags
+            Save draft
           </Button>
+          <span className={styles.meta}>Schedule below saves it too.</span>
         </div>
       </section>
 
@@ -182,39 +184,22 @@ function ReadyPanels({
           <h2 id="checks-h">Checks</h2>
         </div>
         <ChecksPanel checks={checks} />
-        <div className={styles.row}>
-          <Button
-            variant="primary"
-            disabled={locked || dirty || !deliveryReady(checks)}
-            onClick={() => {
-              run(
-                () => markReady(video.id, version.id),
-                () => {
-                  router.refresh();
-                  return `v${version.number} is ready to post.`;
-                },
-              );
-            }}
-          >
-            Mark ready
-          </Button>
-          {dirty ? <span className={styles.meta}>Save the caption first.</span> : null}
-          {pack?.readyAt && !dirty ? (
-            <span className={styles.readyNote} data-testid="ready">
-              <CircleCheck aria-hidden="true" />
-              Ready since {pack.readyWhen}
-            </span>
-          ) : null}
-        </div>
+        {pack?.readyAt && !dirty ? (
+          <p className={styles.meta} data-testid="ready">
+            Ready since {pack.readyWhen}
+          </p>
+        ) : null}
       </section>
 
       <AssignPanel
         video={video}
         options={options}
         version={version}
-        pack={pack}
         run={run}
         pending={pending}
+        caption={caption}
+        hashtags={hashtags}
+        checksPass={deliveryReady(checks)}
       />
     </div>
   );

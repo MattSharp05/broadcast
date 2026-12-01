@@ -3,9 +3,9 @@
 import { CalendarClock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { newVideo, scheduleVersion } from "@/app/(app)/factory/actions";
+import { newVideo, scheduleNow } from "@/app/(app)/factory/actions";
 import { Button, ButtonLink } from "@/components/Button";
-import type { PackView, VersionView } from "@/lib/db/studio-page";
+import type { VersionView } from "@/lib/db/studio-page";
 import type { StudioTabProps } from "./tabs";
 import factory from "../factory.module.css";
 import styles from "./studio.module.css";
@@ -54,12 +54,18 @@ export function AssignPanel({
   video,
   options,
   version,
-  pack,
   run,
   pending,
+  caption,
+  hashtags,
+  checksPass,
 }: Pick<StudioTabProps, "video" | "options" | "run" | "pending"> & {
   version: VersionView;
-  pack: PackView | null;
+  /** The caption and hashtags as edited (saved with the click). */
+  caption: string;
+  hashtags: string[];
+  /** Every delivery check passes (the server runs them again). */
+  checksPass: boolean;
 }) {
   const router = useRouter();
   const [accountId, setAccountId] = useState(video.accountId ?? options.accounts[0]?.id ?? "");
@@ -98,7 +104,6 @@ export function AssignPanel({
     );
   }
 
-  const ready = Boolean(pack?.readyAt);
   const label = account
     ? scheduleLabel({
         version: version.number,
@@ -219,11 +224,13 @@ export function AssignPanel({
         ) : (
           <Button
             variant="primary"
-            disabled={!ready || !account || pending || (kind === "pinned" && !local)}
+            disabled={!checksPass || !account || pending || (kind === "pinned" && !local)}
             onClick={() => {
               run(
                 () =>
-                  scheduleVersion(video.id, version.id, {
+                  scheduleNow(video.id, version.id, {
+                    caption,
+                    hashtags,
                     accountId,
                     timing: kind === "pinned" ? { kind, local } : { kind },
                   }),
@@ -238,8 +245,8 @@ export function AssignPanel({
             {label}
           </Button>
         )}
-        {!ready && !otherAccount ? (
-          <span className={styles.meta}>Mark v{version.number} ready first.</span>
+        {!checksPass && !otherAccount ? (
+          <span className={styles.meta}>Fix the failing checks above first.</span>
         ) : null}
       </div>
     </section>

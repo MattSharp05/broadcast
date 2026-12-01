@@ -59,9 +59,17 @@ export function isStep(value: unknown): value is FactoryStep {
   return typeof value === "string" && (ALL_STEPS as readonly string[]).includes(value);
 }
 
-/** The video's own setting, else the workspace default, else "wait". */
+/**
+ * The video's own setting, else the workspace default, else the built-in default: free steps
+ * approve themselves ("auto": nothing is spent and the finished video is still reviewed before it
+ * is scheduled), paid steps wait for Matthew.
+ */
 export function modeFor(step: FactoryStep, video: StepModes, workspace: StepModes): StepMode {
-  return video[step] ?? workspace[step] ?? "wait";
+  return video[step] ?? workspace[step] ?? defaultMode(step);
+}
+
+export function defaultMode(step: FactoryStep): StepMode {
+  return isPaidStep(step) ? "wait" : "auto";
 }
 
 export function parseModes(value: unknown): StepModes {

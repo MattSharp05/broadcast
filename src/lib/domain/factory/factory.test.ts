@@ -196,11 +196,12 @@ describe("steps and autopilot", () => {
     expect(nextStep("render", true)).toBeNull();
   });
 
-  it("uses the video's mode, then the workspace's, else wait", () => {
+  it("uses the video's mode, then the workspace's, else auto for free steps and wait for paid", () => {
     expect(modeFor("script", { script: "auto" }, {})).toBe("auto");
     expect(modeFor("script", {}, { script: "auto" })).toBe("auto");
     expect(modeFor("script", { script: "wait" }, { script: "auto" })).toBe("wait");
-    expect(modeFor("render", {}, {})).toBe("wait");
+    expect(modeFor("render", {}, {})).toBe("auto");
+    expect(modeFor("face_quote", {}, {})).toBe("wait");
     expect(parseModes({ script: "auto", bogus: "auto", render: "maybe" })).toEqual({
       script: "auto",
     });

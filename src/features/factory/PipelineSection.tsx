@@ -226,7 +226,7 @@ function StepRow({
               run(() => setStepMode(video.id, s.step, "wait"));
             }}
           >
-            Wait for me
+            Ask me first
           </button>
           <button
             type="button"
@@ -241,7 +241,7 @@ function StepRow({
                 : undefined
             }
           >
-            Autopilot
+            Approve automatically
           </button>
         </div>
       </div>

@@ -250,6 +250,15 @@ export function AccountRowView({
             {reason}
           </div>
         ) : null}
+        {/* One click from the table: the connect flow in this tab comes back to Accounts. */}
+        {account.status === "needs_attention" ? (
+          <a
+            className={styles.inlineAction}
+            href={`/api/connect/instagram/start?account=${encodeURIComponent(account.id)}`}
+          >
+            Reconnect
+          </a>
+        ) : null}
       </td>
       <td>
         <TagsCell account={account} allTags={allTags} onTags={onTags} />

@@ -13,9 +13,10 @@ test("makes a free video from the idea to the queue", async ({ page, loadScenari
   await page.getByRole("button", { name: "New video" }).first().click();
   await expect(page).toHaveURL(/\/factory\/[0-9a-f-]{36}$/);
 
+  // The idea saves when the field loses focus.
   await page.getByLabel("Idea", { exact: true }).fill("How the moon causes tides");
-  await page.getByRole("button", { name: "Save idea" }).click();
-  await expect(page.getByRole("button", { name: "Save idea" })).toBeDisabled();
+  await page.getByLabel("Idea", { exact: true }).blur();
+  await expect(page.getByText("Saved.")).toBeVisible();
 
   // Style: five packs, four with an example frame from a past project.
   const styleCards = page.locator("[data-style]");
@@ -45,28 +46,25 @@ test("makes a free video from the idea to the queue", async ({ page, loadScenari
   );
 
   await page.getByRole("button", { name: "Start production" }).click();
-  const idea = page.locator('[data-step="idea"]');
-  await expect(idea).toHaveAttribute("data-status", "waiting");
-
+  // Free steps approve themselves by default: nothing to click from idea to render.
   for (const step of ["idea", "script", "style", "visuals", "render"]) {
-    const row = page.locator(`[data-step="${step}"]`);
-    await expect(row).toHaveAttribute("data-status", "waiting");
-    await row.getByRole("button", { name: "Approve", exact: true }).click();
-    await expect(row).toHaveAttribute("data-status", "approved");
+    await expect(page.locator(`[data-step="${step}"]`)).toHaveAttribute(
+      "data-status",
+      "approved",
+      { timeout: 20_000 },
+    );
   }
   await expect(page.getByTestId("recipe")).toContainText("realistic-3d");
   // Scheduling lives on Ready to post (BC-43): the Make tab links there.
   await page.getByRole("button", { name: "Open Ready to post" }).click();
   await expect(page.getByTestId("caption-options")).toContainText("CC BY 4.0");
-  // A cover from a frame, the caption draft, the checks, Mark ready, then schedule.
+  // A cover from a frame, the caption draft, then Schedule (which saves and marks it ready).
   const video = page.getByTestId("cover").locator("video");
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.readyState)).toBeGreaterThan(1);
   await page.getByRole("button", { name: "Use this frame" }).click();
   await expect(page.getByTestId("cover-image")).toBeVisible();
   // The first caption draft is already in place, credits included.
   await expect(page.getByTestId("caption-options").getByRole("radio").first()).toBeChecked();
-  await page.getByRole("button", { name: "Mark ready" }).click();
-  await expect(page.getByTestId("ready")).toContainText("Ready since");
   await page.getByRole("button", { name: /^Schedule v1 for @codingjourney/ }).click();
   await expect(page.getByTestId("toast")).toContainText("v1 scheduled for @codingjourney");
   await expect(page.getByTestId("scheduled")).toContainText("@codingjourney");

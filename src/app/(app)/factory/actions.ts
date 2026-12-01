@@ -624,40 +624,76 @@ export async function redoCard(id: unknown, cardId: unknown, note: unknown) {
  * Assign and schedule a ready version (BC-43, the Ready to post tab). Creates the one post;
  * the scheduler publishes it at its time.
  */
+interface TimingInput {
+  kind: unknown;
+  local?: unknown;
+}
+
+async function scheduleIt(
+  ctx: Awaited<ReturnType<typeof engine>>,
+  pid: string,
+  vid: string,
+  input: { accountId: unknown; timing: TimingInput },
+): Promise<string> {
+  const accountId = checkId(input.accountId);
+  const workspace = await currentWorkspace();
+  const timezone = workspace.timezone ?? "UTC";
+  let timing: ScheduleTiming;
+  if (input.timing.kind === "pinned") {
+    const at =
+      typeof input.timing.local === "string" ? localInputToUtc(input.timing.local, timezone) : null;
+    if (!at) throw new FactoryError("pinned_invalid", "Choose a date and time to pin the post to.");
+    timing = { kind: "pinned", at };
+  } else if (input.timing.kind === "queue") timing = { kind: "queue" };
+  else if (input.timing.kind === "next") timing = { kind: "next" };
+  else throw new FactoryError("timing_invalid", "Choose when to post it.");
+  const { scheduleVersion: schedule } = await import("@/lib/factory/schedule");
+  const out = await schedule(ctx, {
+    productionId: pid,
+    versionId: vid,
+    accountId,
+    timing,
+    timezone,
+  });
+  revalidatePath("/workflow");
+  return out.message;
+}
+
 export async function scheduleVersion(
   id: unknown,
   versionId: unknown,
-  input: { accountId: unknown; timing: { kind: unknown; local?: unknown } },
+  input: { accountId: unknown; timing: TimingInput },
+) {
+  const pid = checkId(id);
+  return guard(async () => scheduleIt(await engine(), pid, checkId(versionId), input), pid);
+}
+
+/**
+ * Ready to post in one click: saves the caption and hashtags, marks the version ready (every check
+ * runs again on the server; the cover is optional, Instagram picks a frame without one) and
+ * schedules it. Still one deliberate click by Matthew: nothing is posted until the scheduler runs.
+ */
+export async function scheduleNow(
+  id: unknown,
+  versionId: unknown,
+  input: {
+    caption: unknown;
+    hashtags: unknown;
+    accountId: unknown;
+    timing: TimingInput;
+  },
 ) {
   const pid = checkId(id);
   return guard(async () => {
     const vid = checkId(versionId);
-    const accountId = checkId(input.accountId);
     const ctx = await engine();
-    const workspace = await currentWorkspace();
-    const timezone = workspace.timezone ?? "UTC";
-    let timing: ScheduleTiming;
-    if (input.timing.kind === "pinned") {
-      const at =
-        typeof input.timing.local === "string"
-          ? localInputToUtc(input.timing.local, timezone)
-          : null;
-      if (!at)
-        throw new FactoryError("pinned_invalid", "Choose a date and time to pin the post to.");
-      timing = { kind: "pinned", at };
-    } else if (input.timing.kind === "queue") timing = { kind: "queue" };
-    else if (input.timing.kind === "next") timing = { kind: "next" };
-    else throw new FactoryError("timing_invalid", "Choose when to post it.");
-    const { scheduleVersion: schedule } = await import("@/lib/factory/schedule");
-    const out = await schedule(ctx, {
-      productionId: pid,
-      versionId: vid,
-      accountId,
-      timing,
-      timezone,
-    });
-    revalidatePath("/workflow");
-    return out.message;
+    const caption = typeof input.caption === "string" ? input.caption : "";
+    const hashtags = Array.isArray(input.hashtags)
+      ? input.hashtags.filter((t): t is string => typeof t === "string").slice(0, 60)
+      : [];
+    await savePackText(ctx, pid, vid, { caption, hashtags });
+    await markPackReady(ctx, pid, vid, { coverOptional: true });
+    return scheduleIt(ctx, pid, vid, input);
   }, pid);
 }
 

@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { LayoutGrid, Lightbulb, Repeat, Table2, Users } from "lucide-react";
+import { ChartNoAxesColumn, LayoutGrid, Lightbulb, Repeat, Table2, Users } from "lucide-react";
 
 export interface NavItem {
   href: string;
@@ -11,8 +11,9 @@ export interface NavItem {
 
 export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/workflow", label: "Workflow", icon: LayoutGrid },
+  { href: "/tracking", label: "Tracking", icon: ChartNoAxesColumn },
   { href: "/accounts", label: "Accounts", icon: Users },
-  { href: "/factory", label: "Content Factory", icon: Lightbulb, marker: "v1" },
+  { href: "/factory", label: "Content Factory", icon: Lightbulb },
   { href: "/posts", label: "Posts", icon: Table2 },
   { href: "/routines", label: "Routines", icon: Repeat },
 ];

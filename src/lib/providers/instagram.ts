@@ -5,6 +5,7 @@ import {
   type SharedAccount,
   type ContainerStatus,
   type MediaInsights,
+  type PlatformVideo,
   type Profile,
   type ProviderAccount,
   type PublishHint,
@@ -45,6 +46,8 @@ export const IG_DEFAULT_QUOTA = 100;
 const DEFAULT_QUOTA_SECONDS = 24 * 3600;
 /** Recent posts searched for a container whose publish answer was lost. */
 const RECENT_MEDIA_LIMIT = 25;
+/** Videos per page when listing an account's videos (Tracking). */
+const VIDEO_PAGE_SIZE = 50;
 /** Clock skew allowed between our container time and Instagram's post timestamp. */
 const RECOVERY_SKEW_MS = 5 * 60_000;
 const CONTAINER_LIFETIME_MS = 24 * 3_600_000;
@@ -671,6 +674,36 @@ export function createInstagramProvider(deps: InstagramProviderDeps): SocialProv
     return found ? { mediaId: found.id, permalink: found.permalink } : none;
   }
 
+  async function mediaInsights(account: ProviderAccount, mediaId: string): Promise<MediaInsights> {
+    const insights = (metrics: readonly string[]) =>
+      call(
+        graphUrl(`/${IG_GRAPH_VERSION}/${encodeURIComponent(mediaId)}/insights`, {
+          metric: metrics.join(","),
+          access_token: account.accessToken,
+        }),
+      ).then((res) => {
+        if (!Array.isArray(res.data)) throw errors.rejected("Insights response without data.");
+        return res.data as unknown[];
+      });
+    try {
+      return parseInsights(await insights(Object.values(IG_INSIGHT_METRICS)));
+    } catch (err) {
+      if (isDeletedMedia(err)) throw errors.mediaGone();
+      if (!isUnsupportedMetric(err)) throw err;
+    }
+    // Instagram refuses the whole request when one metric doesn't apply to this media type:
+    // ask for each metric on its own and leave out (null) the ones it refuses.
+    const data: unknown[] = [];
+    for (const metric of Object.values(IG_INSIGHT_METRICS)) {
+      try {
+        data.push(...(await insights([metric])));
+      } catch (err) {
+        if (!isUnsupportedMetric(err)) throw err;
+      }
+    }
+    return parseInsights(data);
+  }
+
   return {
     platform: "instagram",
 
@@ -828,34 +861,74 @@ export function createInstagramProvider(deps: InstagramProviderDeps): SocialProv
       }
       return { mediaId, permalink: await permalinkOf(account, mediaId) };
     },
-    async getMediaInsights(account, mediaId): Promise<MediaInsights> {
-      const insights = (metrics: readonly string[]) =>
-        call(
-          graphUrl(`/${IG_GRAPH_VERSION}/${encodeURIComponent(mediaId)}/insights`, {
-            metric: metrics.join(","),
-            access_token: account.accessToken,
-          }),
-        ).then((res) => {
-          if (!Array.isArray(res.data)) throw errors.rejected("Insights response without data.");
-          return res.data as unknown[];
-        });
-      try {
-        return parseInsights(await insights(Object.values(IG_INSIGHT_METRICS)));
-      } catch (err) {
-        if (isDeletedMedia(err)) throw errors.mediaGone();
-        if (!isUnsupportedMetric(err)) throw err;
-      }
-      // Instagram refuses the whole request when one metric doesn't apply to this media type:
-      // ask for each metric on its own and leave out (null) the ones it refuses.
-      const data: unknown[] = [];
-      for (const metric of Object.values(IG_INSIGHT_METRICS)) {
+    getMediaInsights: mediaInsights,
+
+    async listVideos(account, { limit }): Promise<PlatformVideo[]> {
+      const out: PlatformVideo[] = [];
+      let after: string | null = null;
+      // Insights through field expansion: one call per page instead of one per video.
+      const expanded = `insights.metric(${[IG_INSIGHT_METRICS.views, IG_INSIGHT_METRICS.reach, IG_INSIGHT_METRICS.shares, IG_INSIGHT_METRICS.saves].join(",")})`;
+      const base =
+        "id,caption,permalink,timestamp,media_type,media_product_type,thumbnail_url,like_count,comments_count";
+      let useExpansion = true;
+      while (out.length < limit) {
+        const params: Record<string, string> = {
+          fields: useExpansion ? `${base},${expanded}` : base,
+          limit: String(Math.min(VIDEO_PAGE_SIZE, limit - out.length + 10)),
+          access_token: account.accessToken,
+        };
+        if (after) params.after = after;
+        let res: Record<string, unknown>;
         try {
-          data.push(...(await insights([metric])));
+          res = await call(graphUrl(`/${IG_GRAPH_VERSION}/${userId(account)}/media`, params));
         } catch (err) {
-          if (!isUnsupportedMetric(err)) throw err;
+          // One media that doesn't support a metric fails the whole page: ask per video instead.
+          if (useExpansion && isUnsupportedMetric(err)) {
+            useExpansion = false;
+            continue;
+          }
+          throw err;
         }
+        const items = Array.isArray(res.data) ? (res.data as Record<string, unknown>[]) : [];
+        for (const m of items) {
+          const id = asString(m.id);
+          const isVideo = m.media_type === "VIDEO" || m.media_product_type === "REELS";
+          if (!id || !isVideo) continue;
+          let insights: MediaInsights;
+          const ins = m.insights as { data?: unknown } | undefined;
+          if (useExpansion && ins && Array.isArray(ins.data)) {
+            insights = parseInsights(ins.data);
+          } else {
+            try {
+              insights = await mediaInsights(account, id);
+            } catch (err) {
+              if (err instanceof ProviderError && err.code === "not_found") continue;
+              throw err;
+            }
+          }
+          const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+          insights = {
+            ...insights,
+            likes: insights.likes ?? num(m.like_count),
+            comments: insights.comments ?? num(m.comments_count),
+          };
+          const at = parseGraphTime(m.timestamp);
+          out.push({
+            externalId: id,
+            caption: typeof m.caption === "string" ? m.caption : "",
+            permalink: asString(m.permalink),
+            thumbnailUrl: asString(m.thumbnail_url),
+            publishedAt: at === null ? null : new Date(at),
+            insights,
+          });
+          if (out.length >= limit) break;
+        }
+        const paging = res.paging as { cursors?: { after?: unknown }; next?: unknown } | undefined;
+        const next = paging?.next ? asString(paging.cursors?.after) : null;
+        if (!next || items.length === 0) break;
+        after = next;
       }
-      return parseInsights(data);
+      return out;
     },
   };
 }

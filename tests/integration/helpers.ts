@@ -34,6 +34,8 @@ export const ALL_TABLES = [
   "oauth_credentials",
   "oauth_states",
   "post_metrics",
+  "platform_video_days",
+  "platform_videos",
   "posts",
   "production_events",
   "production_reworks",

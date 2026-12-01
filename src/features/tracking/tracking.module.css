@@ -1,0 +1,655 @@
+/* Tracking (ADR 0010; DESIGN.md → Tracking). */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px var(--gutter) 40px;
+  max-width: 1400px;
+  width: 100%;
+}
+
+/* ───── filters ───── */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  padding: 3px;
+  gap: 2px;
+  border-radius: var(--r-pill);
+  background: var(--hover);
+  border: 1px solid var(--line);
+}
+
+.seg button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  font-size: 13px;
+  color: var(--ink-3);
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    box-shadow 0.2s;
+}
+
+.seg button:hover:not(:disabled) {
+  color: var(--ink);
+}
+
+.seg button[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.seg button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.select {
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  padding: 0 32px 0 14px;
+  font-size: 13px;
+  color: var(--ink);
+  appearance: none;
+  background-color: var(--surface);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ink-3) 50%),
+    linear-gradient(135deg, var(--ink-3) 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) 16px,
+    calc(100% - 13px) 16px;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+.note {
+  font-size: 13px;
+  color: var(--warn);
+}
+
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ───── today: the template's deep block ───── */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(0, 1.6fr);
+  gap: 32px;
+  padding: 28px 32px;
+  border-radius: var(--r-lg);
+  background: var(--hdr);
+  color: var(--hdr-ink);
+  box-shadow: var(--hdr-shadow);
+}
+
+.heroMain {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: 13px;
+  color: var(--hdr-warn);
+}
+
+.big {
+  font-size: clamp(48px, 6.2vw, 76px);
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+
+.heroDelta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--hdr-ink-2);
+}
+
+.heroDelta[data-tone="up"] {
+  color: var(--hdr-good);
+}
+
+.heroDelta[data-tone="down"] {
+  color: var(--hdr-warn);
+}
+
+.heroSub {
+  font-size: 13px;
+  color: var(--hdr-ink-2);
+}
+
+.heroStats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  margin: 0;
+  align-self: end;
+}
+
+.heroStats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--hdr-line);
+}
+
+.heroStats dt {
+  font-size: 12.5px;
+  color: var(--hdr-ink-2);
+}
+
+.heroStats dd {
+  margin: 0;
+  font-size: 26px;
+  letter-spacing: -0.03em;
+}
+
+.heroStats small {
+  font-size: 12px;
+  color: var(--hdr-ink-2);
+}
+
+/* ───── cards ───── */
+.card {
+  min-width: 0;
+  padding: 20px 22px;
+  border-radius: var(--r);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.cardHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.cardHead h2 {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+
+.cardHead p {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+}
+
+/* ───── chart ───── */
+.chart {
+  position: relative;
+  width: 100%;
+}
+
+.chart svg {
+  display: block;
+  overflow: visible;
+}
+
+.grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.axis {
+  fill: var(--ink-3);
+  font-size: 11.5px;
+}
+
+.bar {
+  fill: var(--chart-1);
+  transition: opacity 0.15s;
+}
+
+.bar[data-best] {
+  fill: var(--chart-2);
+}
+
+.bar[data-today] {
+  opacity: 0.45;
+}
+
+.bar[data-hover] {
+  opacity: 0.8;
+}
+
+.barLabel {
+  fill: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.avgLine {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+}
+
+.avgLabel {
+  fill: var(--ink-2);
+  font-size: 11.5px;
+}
+
+.tip {
+  position: absolute;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 10px;
+  border-radius: var(--r-s);
+  background: var(--now);
+  color: var(--on-now);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tip b {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ───── totals: hairline-topped figures, as in the template ───── */
+.totals {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 20px;
+  margin: 0;
+}
+
+.totals > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-2);
+}
+
+.totals dt {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.totals dd {
+  margin: 0;
+  font-size: 24px;
+  letter-spacing: -0.03em;
+}
+
+.totals small {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.totals small[data-tone="up"] {
+  color: var(--good);
+}
+
+.totals small[data-tone="down"] {
+  color: var(--bad);
+}
+
+/* ───── by account / by weekday ───── */
+.hbars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hbars li {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.8fr) minmax(0, 2fr) 56px;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.hbarName {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+
+.hbarTrack {
+  height: 12px;
+  border-radius: 3px;
+  background: var(--hover);
+  overflow: hidden;
+}
+
+.hbarTrack span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--chart-1);
+}
+
+.hbarValue {
+  text-align: right;
+  font-weight: 500;
+}
+
+.cols {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  height: 160px;
+}
+
+.cols li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 0;
+}
+
+.colValue {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.colTrack {
+  flex: 1;
+  width: min(24px, 100%);
+  display: flex;
+  align-items: flex-end;
+}
+
+.colTrack span {
+  display: block;
+  width: 100%;
+  border-radius: 4px 4px 0 0;
+  background: var(--chart-1);
+  min-height: 2px;
+}
+
+.colTrack span[data-best] {
+  background: var(--chart-2);
+}
+
+.colLabel {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+/* ───── the videos table: a window, not the page ───── */
+.tableCard {
+  padding-bottom: 8px;
+}
+
+.tableTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.search {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--ink-3);
+}
+
+.search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.search input {
+  border: 0;
+  outline: 0;
+  background: none;
+  width: 180px;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.tableWrap {
+  max-height: 440px;
+  overflow: auto;
+  margin: 0 -22px;
+  border-top: 1px solid var(--line);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface-2);
+  color: var(--ink-3);
+  font-weight: 500;
+  text-align: left;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.table td,
+.table tbody th {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.table thead th:first-child,
+.table tbody th {
+  padding-left: 22px;
+}
+
+.table tbody tr:hover {
+  background: var(--surface-2);
+}
+
+.table .num {
+  text-align: right;
+}
+
+.table b {
+  font-weight: 500;
+}
+
+.video {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 260px;
+  max-width: 420px;
+}
+
+.thumb {
+  flex: none;
+  width: 28px;
+  height: 44px;
+  border-radius: var(--r-xs);
+  background: var(--hover);
+  color: var(--ink-3);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.videoText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.videoText a,
+.videoText > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.videoText a :global(svg.lucide) {
+  width: 13px;
+  height: 13px;
+  color: var(--ink-3);
+  opacity: 0;
+}
+
+.videoText a:hover {
+  text-decoration: underline;
+}
+
+.videoText a:hover :global(svg.lucide) {
+  opacity: 1;
+}
+
+.videoText small {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.none {
+  text-align: center !important;
+  color: var(--ink-3);
+  padding: 28px !important;
+}
+
+.empty {
+  padding: 24px;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r);
+  background: var(--surface);
+}
+
+.empty h2 {
+  font-size: 17px;
+  margin-bottom: 4px;
+}
+
+.empty p {
+  color: var(--ink-2);
+  max-width: 640px;
+}
+
+.foot {
+  font-size: 12.5px;
+  color: var(--ink-3);
+  max-width: 760px;
+}
+
+@media (max-width: 1100px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+
+  .totals {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .page {
+    --gutter: 16px;
+    gap: 16px;
+  }
+
+  .hero {
+    padding: 22px 20px;
+    gap: 22px;
+  }
+
+  .heroStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .totals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .split {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .tableWrap {
+    margin: 0 -16px;
+  }
+
+  .search input {
+    width: 130px;
+  }
+}

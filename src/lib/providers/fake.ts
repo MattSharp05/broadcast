@@ -64,6 +64,8 @@ export interface FakeStore {
   /** Insert or replace. */
   saveContainer(container: FakeContainer): Promise<void>;
   countPublishedSince(accountId: string, since: Date): Promise<number>;
+  /** The account's published containers, newest first (Tracking lists them as its videos). */
+  listPublished?(accountId: string, limit: number): Promise<FakeContainer[]>;
   /**
    * The size of the video at `videoUrl` (for Sandbox posts, the media's storage path), or null
    * when unknown. Lets `aspect_ratio` reject only videos that aren't 9:16, so replacing the video
@@ -414,6 +416,25 @@ export function createFakeProvider({ store, now }: FakeProviderDeps): SocialProv
       const state = await guard(ctx);
       return state.followers;
     },
+
+    async listVideos(ctx, { limit }) {
+      const state = await guard(ctx);
+      const published = (await store.listPublished?.(ctx.accountId, limit)) ?? [];
+      return published
+        .filter((c) => c.mediaId && c.publishedAt)
+        .map((c) => ({
+          externalId: c.mediaId ?? "",
+          caption: c.caption,
+          permalink: c.permalink,
+          thumbnailUrl: null,
+          publishedAt: c.publishedAt,
+          insights: fakeInsights(
+            c.mediaId ?? "",
+            state.followers,
+            (now().getTime() - (c.publishedAt?.getTime() ?? 0)) / HOUR_MS,
+          ),
+        }));
+    },
   };
 }
 
@@ -448,6 +469,14 @@ export function createMemoryFakeStore(accounts: readonly FakeAccountState[] = []
       containers.set(c.id, { ...c });
       return Promise.resolve();
     },
+    listPublished: (accountId, limit) =>
+      Promise.resolve(
+        [...containers.values()]
+          .filter((c) => c.accountId === accountId && c.publishedAt)
+          .sort((a, b) => (b.publishedAt?.getTime() ?? 0) - (a.publishedAt?.getTime() ?? 0))
+          .slice(0, limit)
+          .map((c) => ({ ...c })),
+      ),
     countPublishedSince: (accountId, since) =>
       Promise.resolve(
         [...containers.values()].filter(

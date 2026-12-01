@@ -1,0 +1,57 @@
+import { expect, test } from "./fixtures";
+
+// Tracking (ADR 0010): daily views first, filters by period, platform and account, the videos
+// window, and Refresh fetching the latest numbers (scenario tracking: 3 accounts, 90 days).
+
+test("today's views lead, and the filters narrow everything", async ({ page, loadScenario }) => {
+  await loadScenario("tracking", { path: "/tracking" });
+  await expect(page.getByRole("heading", { level: 1, name: "Tracking" })).toBeVisible();
+
+  const today = page.getByTestId("views-today");
+  await expect(today).toHaveText(/^\d[\d,]*$/);
+  const allToday = await today.innerText();
+  await expect(page.getByTestId("views-best")).not.toHaveText("—");
+  await expect(page.getByTestId("daily-chart")).toBeVisible();
+
+  const rows = page.getByTestId("tracking-videos").locator("tbody tr");
+  const allRows = await rows.count();
+  expect(allRows).toBeGreaterThan(50);
+
+  // One account: fewer videos, today's views no higher.
+  await page.getByRole("combobox", { name: "Account" }).selectOption({ label: "@codingjourney" });
+  await expect(page).toHaveURL(/[?&]account=/);
+  await expect.poll(() => rows.count()).toBeLessThan(allRows);
+  const oneToday = Number((await today.innerText()).replaceAll(",", ""));
+  expect(oneToday).toBeLessThanOrEqual(Number(allToday.replaceAll(",", "")));
+
+  // Platforms without a connected account can't be picked yet.
+  await expect(page.getByRole("tab", { name: "TikTok" })).toBeDisabled();
+
+  // The period lives in the URL and survives a reload.
+  await page.getByRole("tab", { name: "7 days" }).click();
+  await expect(page).toHaveURL(/[?&]range=7d/);
+  await page.reload();
+  await expect(page.getByRole("tab", { name: "7 days" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("combobox", { name: "Account" })).not.toHaveValue("all");
+});
+
+test("Refresh fetches the latest numbers and keeps the history", async ({ page, loadScenario }) => {
+  await loadScenario("tracking", { path: "/tracking" });
+  const total = page.getByTestId("views-total");
+  await expect(total).toHaveText(/\d/);
+  const before = await total.innerText();
+
+  await page.getByTestId("tracking-refresh").click();
+  await expect(page.getByTestId("tracking-refresh")).toBeEnabled({ timeout: 20_000 });
+  await expect(page.getByText("Updated just now")).toBeVisible();
+  // The fake provider agrees with the scenario's history, so nothing moves.
+  await expect(total).toHaveText(before);
+});
+
+test("searching the videos window", async ({ page, loadScenario }) => {
+  await loadScenario("tracking", { path: "/tracking" });
+  const rows = page.getByTestId("tracking-videos").locator("tbody tr");
+  await page.getByRole("searchbox", { name: "Search videos" }).fill("moon");
+  await expect(rows.first()).toContainText("How the moon causes tides");
+  for (const text of await rows.allInnerTexts()) expect(text).toContain("moon");
+});

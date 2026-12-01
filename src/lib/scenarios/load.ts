@@ -101,6 +101,32 @@ export async function loadScenario(
       db.from("account_metrics").insert(inSandbox(seed.accountMetrics), { defaultToNull: false }),
     );
   }
+  // Tracking (ADR 0010): days are inserted in chunks (a year of history is thousands of rows).
+  if (seed.platformVideos.length) {
+    await run(
+      "platform videos",
+      db.from("platform_videos").insert(inSandbox(seed.platformVideos), { defaultToNull: false }),
+    );
+  }
+  for (let i = 0; i < seed.platformVideoDays.length; i += 1000) {
+    await run(
+      "platform video days",
+      db
+        .from("platform_video_days")
+        .insert(inSandbox(seed.platformVideoDays.slice(i, i + 1000)), { defaultToNull: false }),
+    );
+  }
+  if (seed.platformVideos.length) {
+    // Their videos were "just synced" (real time: freshness is about the real clock).
+    await run(
+      "videos synced",
+      db
+        .from("social_accounts")
+        .update({ videos_synced_at: (options.realNow ?? new Date()).toISOString() })
+        .eq("workspace_id", WORKSPACE_IDS.sandbox)
+        .in("id", [...new Set(seed.platformVideos.map((v) => v.account_id))]),
+    );
+  }
   if (seed.jobLog.length)
     await run(
       "job log",
@@ -124,6 +150,8 @@ export async function loadScenario(
       postMetrics: seed.postMetrics.length,
       accountMetrics: seed.accountMetrics.length,
       jobLog: seed.jobLog.length,
+      platformVideos: seed.platformVideos.length,
+      platformVideoDays: seed.platformVideoDays.length,
       factory:
         (seed.factory.settings ? 1 : 0) +
         seed.factory.avatars.length +

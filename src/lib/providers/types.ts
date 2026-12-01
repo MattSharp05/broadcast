@@ -91,6 +91,17 @@ export interface MediaInsights {
   saves: number | null;
 }
 
+/** A video on the account, with its lifetime numbers now (Tracking, ADR 0010). */
+export interface PlatformVideo {
+  /** The platform's id for the video (Instagram media id, TikTok video id, YouTube video id). */
+  externalId: string;
+  caption: string;
+  permalink: string | null;
+  thumbnailUrl: string | null;
+  publishedAt: Date | null;
+  insights: MediaInsights;
+}
+
 export interface SocialProvider {
   readonly platform: ProviderPlatform;
   /** Where to send the browser to grant access. */
@@ -126,6 +137,12 @@ export interface SocialProvider {
   ): Promise<PublishedMedia>;
   getMediaInsights(account: ProviderAccount, mediaId: string): Promise<MediaInsights>;
   getFollowerCount(account: ProviderAccount): Promise<number>;
+  /**
+   * Every video on the account (newest first, up to `limit`), whether Broadcast posted it or not,
+   * with its numbers now. Optional: for a platform without it, Tracking asks getMediaInsights
+   * about the videos Broadcast posted (src/lib/scheduler/sync-videos.ts).
+   */
+  listVideos?(account: ProviderAccount, options: { limit: number }): Promise<PlatformVideo[]>;
 }
 
 export type ProviderErrorCode =

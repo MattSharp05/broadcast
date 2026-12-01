@@ -136,6 +136,21 @@ export function createDbFakeStore(db: SupabaseClient<Database>): FakeStore {
       return row?.width && row.height ? { width: row.width, height: row.height } : null;
     },
 
+    async listPublished(accountId, limit) {
+      const rows = check(
+        await db
+          .from("fake_containers")
+          .select("*")
+          .eq("workspace_id", ws)
+          .eq("account_id", accountId)
+          .not("published_at", "is", null)
+          .order("published_at", { ascending: false })
+          .limit(limit),
+        "listing published containers",
+      );
+      return (rows ?? []).map(toContainer);
+    },
+
     async countPublishedSince(accountId, since) {
       const res = await db
         .from("fake_containers")

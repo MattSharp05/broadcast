@@ -28,6 +28,9 @@ export interface SandboxSeed {
   postMetrics: Insert<"post_metrics">[];
   accountMetrics: Insert<"account_metrics">[];
   jobLog: Insert<"job_log">[];
+  /** Tracking (ADR 0010): every video on the accounts and its day rows. */
+  platformVideos: Insert<"platform_videos">[];
+  platformVideoDays: Insert<"platform_video_days">[];
   /** Content Factory rows (BC-24). */
   factory: FactorySeed;
 }
@@ -113,6 +116,8 @@ export function emptySeed(timezone: string): SandboxSeed {
     postMetrics: [],
     accountMetrics: [],
     jobLog: [],
+    platformVideos: [],
+    platformVideoDays: [],
     factory: emptyFactory(),
   };
 }

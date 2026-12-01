@@ -12,6 +12,7 @@ import { ROUTINE_SCENARIOS } from "./routines";
 import { statsDue } from "./stats-due";
 import { STUDIO_SCENARIOS } from "./studio";
 import { tokenExpiring } from "./token-expiring";
+import { tracking } from "./tracking";
 import type { Scenario } from "./types";
 
 export type { Scenario, SandboxSeed } from "./types";
@@ -33,6 +34,7 @@ export const SCENARIOS: readonly Scenario[] = [
   ...STUDIO_SCENARIOS,
   ...ROUTINE_SCENARIOS,
   postsTable,
+  tracking,
 ];
 
 export function getScenario(name: string): Scenario | undefined {

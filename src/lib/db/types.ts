@@ -1226,6 +1226,165 @@ export type Database = {
           },
         ];
       };
+      platform_video_days: {
+        Row: {
+          comments: number | null;
+          comments_gain: number | null;
+          day: string;
+          likes: number | null;
+          likes_gain: number | null;
+          measured: boolean;
+          saves: number | null;
+          saves_gain: number | null;
+          shares: number | null;
+          shares_gain: number | null;
+          taken_at: string;
+          video_id: string;
+          views: number | null;
+          views_gain: number | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          comments?: number | null;
+          comments_gain?: number | null;
+          day: string;
+          likes?: number | null;
+          likes_gain?: number | null;
+          measured?: boolean;
+          saves?: number | null;
+          saves_gain?: number | null;
+          shares?: number | null;
+          shares_gain?: number | null;
+          taken_at?: string;
+          video_id: string;
+          views?: number | null;
+          views_gain?: number | null;
+          workspace_id: string;
+        };
+        Update: {
+          comments?: number | null;
+          comments_gain?: number | null;
+          day?: string;
+          likes?: number | null;
+          likes_gain?: number | null;
+          measured?: boolean;
+          saves?: number | null;
+          saves_gain?: number | null;
+          shares?: number | null;
+          shares_gain?: number | null;
+          taken_at?: string;
+          video_id?: string;
+          views?: number | null;
+          views_gain?: number | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "platform_video_days_video_id_workspace_id_fkey";
+            columns: ["video_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "platform_videos";
+            referencedColumns: ["id", "workspace_id"];
+          },
+          {
+            foreignKeyName: "platform_video_days_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      platform_videos: {
+        Row: {
+          account_id: string;
+          caption: string;
+          comments: number | null;
+          created_at: string;
+          external_id: string;
+          id: string;
+          likes: number | null;
+          permalink: string | null;
+          platform: Database["public"]["Enums"]["platform"];
+          post_id: string | null;
+          published_at: string | null;
+          reach: number | null;
+          saves: number | null;
+          shares: number | null;
+          stats_at: string | null;
+          thumbnail_url: string | null;
+          updated_at: string;
+          views: number | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_id: string;
+          caption?: string;
+          comments?: number | null;
+          created_at?: string;
+          external_id: string;
+          id?: string;
+          likes?: number | null;
+          permalink?: string | null;
+          platform: Database["public"]["Enums"]["platform"];
+          post_id?: string | null;
+          published_at?: string | null;
+          reach?: number | null;
+          saves?: number | null;
+          shares?: number | null;
+          stats_at?: string | null;
+          thumbnail_url?: string | null;
+          updated_at?: string;
+          views?: number | null;
+          workspace_id: string;
+        };
+        Update: {
+          account_id?: string;
+          caption?: string;
+          comments?: number | null;
+          created_at?: string;
+          external_id?: string;
+          id?: string;
+          likes?: number | null;
+          permalink?: string | null;
+          platform?: Database["public"]["Enums"]["platform"];
+          post_id?: string | null;
+          published_at?: string | null;
+          reach?: number | null;
+          saves?: number | null;
+          shares?: number | null;
+          stats_at?: string | null;
+          thumbnail_url?: string | null;
+          updated_at?: string;
+          views?: number | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "platform_videos_account_id_workspace_id_fkey";
+            columns: ["account_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "social_accounts";
+            referencedColumns: ["id", "workspace_id"];
+          },
+          {
+            foreignKeyName: "platform_videos_post_id_workspace_id_fkey";
+            columns: ["post_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "posts";
+            referencedColumns: ["id", "workspace_id"];
+          },
+          {
+            foreignKeyName: "platform_videos_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       post_metrics: {
         Row: {
           comments: number | null;
@@ -2340,6 +2499,8 @@ export type Database = {
           tags: string[];
           updated_at: string;
           vault_url: string | null;
+          videos_retry_at: string | null;
+          videos_synced_at: string | null;
           workspace_id: string;
         };
         ComputedFields: never;
@@ -2362,6 +2523,8 @@ export type Database = {
           tags?: string[];
           updated_at?: string;
           vault_url?: string | null;
+          videos_retry_at?: string | null;
+          videos_synced_at?: string | null;
           workspace_id: string;
         };
         Update: {
@@ -2383,6 +2546,8 @@ export type Database = {
           tags?: string[];
           updated_at?: string;
           vault_url?: string | null;
+          videos_retry_at?: string | null;
+          videos_synced_at?: string | null;
           workspace_id?: string;
         };
         Relationships: [
@@ -2477,6 +2642,28 @@ export type Database = {
       };
       reset_sandbox: { Args: Record<PropertyKey, never>; Returns: undefined };
       schedule_tick: { Args: Record<PropertyKey, never>; Returns: string };
+      tracking_daily: {
+        Args: { p_from: string; p_to: string; p_workspace_id: string };
+        Returns: {
+          account_id: string;
+          comments: number;
+          day: string;
+          likes: number;
+          saves: number;
+          shares: number;
+          views: number;
+        }[];
+      };
+      tracking_video_gains: {
+        Args: { p_from: string; p_to: string; p_workspace_id: string };
+        Returns: {
+          best_day: string;
+          best_views: number;
+          likes: number;
+          video_id: string;
+          views: number;
+        }[];
+      };
       unschedule_tick: { Args: Record<PropertyKey, never>; Returns: string };
       valid_slots: { Args: { slots: string[] }; Returns: boolean };
     };

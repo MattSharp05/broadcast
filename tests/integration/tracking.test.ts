@@ -1,0 +1,140 @@
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { WORKSPACE_IDS } from "@/lib/db/workspaces";
+import { addDays } from "@/lib/domain/tracking";
+import { followerDay } from "@/lib/domain/stats-schedule";
+import { stableUuid } from "@/lib/hash";
+import { fakeInsights } from "@/lib/providers/fake";
+import { getScenario } from "@/lib/scenarios";
+import { loadScenario } from "@/lib/scenarios/load";
+import { staleAccounts, syncAccounts } from "@/lib/scheduler/sync-videos";
+import { adminClient } from "./helpers";
+
+// Tracking (ADR 0010): the video sync against the local database, on the Sandbox (fake provider).
+
+const admin = adminClient();
+const SANDBOX = WORKSPACE_IDS.sandbox;
+const NOW = new Date("2026-11-05T22:14:00Z");
+const TODAY = followerDay(NOW, "Europe/London");
+const CJ = stableUuid("tracking", "account", "cj");
+const VIDEO = stableUuid("tracking", "video", "cj", "3");
+
+async function load() {
+  const scenario = getScenario("tracking");
+  if (!scenario) throw new Error("tracking is not registered");
+  await loadScenario(admin, scenario, { fixedNow: NOW });
+}
+
+async function accounts() {
+  const { data, error } = await admin
+    .from("social_accounts")
+    .select("id, workspace_id, platform, platform_user_id")
+    .eq("workspace_id", SANDBOX);
+  if (error) throw error;
+  return data;
+}
+
+const sync = async (only?: string) =>
+  syncAccounts(
+    admin,
+    (await accounts()).filter((a) => !only || a.id === only),
+    { deadline: Date.now() + 60_000, realNow: () => new Date(), tokenKey: null, instagram: null },
+  );
+
+async function daily(from = addDays(TODAY, -27)) {
+  const { data, error } = await admin.rpc("tracking_daily", {
+    p_workspace_id: SANDBOX,
+    p_from: from,
+    p_to: TODAY,
+  });
+  if (error) throw error;
+  return data;
+}
+
+async function days(videoId: string) {
+  const { data, error } = await admin
+    .from("platform_video_days")
+    .select("day, views, views_gain, measured")
+    .eq("video_id", videoId)
+    .order("day");
+  if (error) throw error;
+  return data;
+}
+
+describe("video sync", () => {
+  beforeEach(load);
+  afterAll(async () => {
+    await admin.rpc("reset_sandbox");
+  });
+
+  it("agrees with the scenario's history: a sync changes no day's total", async () => {
+    const before = await daily();
+    const result = await sync();
+    expect(result).toMatchObject({ synced: 3, failed: 0 });
+    expect(result.videos).toBeGreaterThan(60);
+    const after = await daily();
+    const total = (rows: typeof before) => rows.reduce((s, r) => s + r.views, 0);
+    expect(total(after)).toBe(total(before));
+  });
+
+  it("writes today's lifetime numbers from the platform", async () => {
+    await sync(CJ);
+    const { data } = await admin
+      .from("platform_videos")
+      .select("external_id, views, published_at")
+      .eq("id", VIDEO)
+      .single();
+    const published = new Date(data?.published_at ?? "");
+    const expected = fakeInsights(
+      data?.external_id ?? "",
+      1200,
+      (NOW.getTime() - published.getTime()) / 3_600_000,
+    );
+    expect(data?.views).toBe(expected.views);
+    expect((await days(VIDEO)).at(-1)).toMatchObject({
+      day: TODAY,
+      views: expected.views,
+      measured: true,
+    });
+  });
+
+  it("fills the days the scheduler missed evenly", async () => {
+    const { error } = await admin
+      .from("platform_video_days")
+      .delete()
+      .eq("video_id", VIDEO)
+      .gte("day", addDays(TODAY, -3));
+    if (error) throw error;
+    await sync(CJ);
+    const last = (await days(VIDEO)).slice(-4);
+    expect(last.map((d) => d.day)).toEqual([-3, -2, -1, 0].map((n) => addDays(TODAY, n)));
+    expect(last.map((d) => d.measured)).toEqual([false, false, false, true]);
+  });
+
+  it("doesn't count an old video's earlier views on its first day", async () => {
+    const { error } = await admin.from("platform_video_days").delete().eq("video_id", VIDEO);
+    if (error) throw error;
+    await sync(CJ);
+    const rows = await days(VIDEO);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.views_gain).toBeNull();
+  });
+
+  it("leaves accounts synced in the last hour alone", async () => {
+    const stale = await staleAccounts(admin, {
+      staleMs: 60 * 60_000,
+      realNow: new Date(),
+      workspaceIds: [SANDBOX],
+      limit: 10,
+      deps: { instagram: null, tokenKey: null },
+    });
+    expect(stale).toEqual([]);
+    const forced = await staleAccounts(admin, {
+      staleMs: 0,
+      realNow: new Date(Date.now() + 1000),
+      workspaceIds: [SANDBOX],
+      limit: 10,
+      deps: { instagram: null, tokenKey: null },
+    });
+    expect(forced).toHaveLength(3);
+  });
+});

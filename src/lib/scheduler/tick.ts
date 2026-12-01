@@ -2,6 +2,7 @@ import type { Json } from "@/lib/db/types";
 import { collectStats } from "./collect-stats";
 import { publishDue } from "./publish-due";
 import { refreshTokens } from "./refresh-tokens";
+import { syncVideos } from "./sync-videos";
 import { advanceRoutines } from "@/lib/routines/builder";
 import type { Db, Step, StepSummary } from "./types";
 
@@ -13,9 +14,15 @@ export const TICK_BUDGET_MS = 20_000;
 /**
  * The steps every tick runs, in order: publishing first, then routines (ADR 0009: start, finish
  * and schedule their videos), then stats (BC-21), then token refresh and connection checks
- * (BC-19), each in what is left of the budget.
+ * (BC-19), each in what is left of the budget. Tracking's video sync (ADR 0010) runs after stats.
  */
-export const STEPS: readonly Step[] = [publishDue, advanceRoutines, collectStats, refreshTokens];
+export const STEPS: readonly Step[] = [
+  publishDue,
+  advanceRoutines,
+  collectStats,
+  syncVideos,
+  refreshTokens,
+];
 
 export interface TickOptions {
   db: Db;

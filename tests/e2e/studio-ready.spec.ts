@@ -16,7 +16,8 @@ test("pick a cover, add hashtags, pass every check and save the draft", async ({
     stableUuid("factory-ready-to-post", "version", "3"),
   );
   const checks = page.getByTestId("checks");
-  await expect(checks.locator('[data-check="cover"]')).toHaveAttribute("data-ok", "false");
+  // The cover is optional: no check for it until one is picked.
+  await expect(checks.locator('[data-check="cover"]')).toHaveCount(0);
 
   // The sample video must have a frame to draw before it can be a cover.
   const video = page.getByTestId("cover").locator("video");

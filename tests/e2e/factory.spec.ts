@@ -15,8 +15,8 @@ test("makes a free video from the idea to the queue", async ({ page, loadScenari
 
   // The idea saves when the field loses focus.
   await page.getByLabel("Idea", { exact: true }).fill("How the moon causes tides");
-  await page.getByLabel("Idea", { exact: true }).blur();
-  await expect(page.getByText("Saved.")).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
 
   // Style: five packs, four with an example frame from a past project.
   const styleCards = page.locator("[data-style]");

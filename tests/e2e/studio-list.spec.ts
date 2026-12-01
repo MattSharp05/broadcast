@@ -45,7 +45,7 @@ test("the versions and ready scenarios show their version and state", async ({
   await expect(grid(page).getByTestId("video-line")).toHaveText("v3, 3 answers to read");
 });
 
-test("a prompt starts a video and opens it with the idea step done by the fake runner", async ({
+test("a prompt starts a video and the fake runner takes it to v1 without a click", async ({
   page,
   loadScenario,
 }) => {
@@ -54,7 +54,11 @@ test("a prompt starts a video and opens it with the idea step done by the fake r
   await page.getByLabel("Account").selectOption({ label: "@codingjourney" });
   await page.getByRole("button", { name: "Start" }).click();
   await expect(page).toHaveURL(/\/factory\/[0-9a-f-]{36}$/);
-  await expect(page.locator('[data-step="idea"]')).toHaveAttribute("data-status", "waiting");
+  // Every step is free here, so each one approves itself: the video arrives ready to schedule.
+  await expect(page.getByRole("tab", { name: /^Versions/ })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await expect(
     page.getByRole("heading", { level: 1, name: "A 60 s video about why the sea is salty" }),
   ).toBeVisible();

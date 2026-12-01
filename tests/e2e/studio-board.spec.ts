@@ -31,8 +31,8 @@ test("edit a card's seconds, move card 4 up, approve the board → the next step
   await expect(page.getByTestId("board-approved")).toBeVisible();
   await page.getByRole("tab", { name: "Make" }).click();
   await expect(page.locator('[data-step="visuals"]')).toHaveAttribute("data-status", "approved");
-  // The fake runner renders at once: the render waits for approval.
-  await expect(page.locator('[data-step="render"]')).toHaveAttribute("data-status", "waiting");
+  // The fake runner renders at once, and a free render approves itself.
+  await expect(page.locator('[data-step="render"]')).toHaveAttribute("data-status", "approved");
 });
 
 test("Redo this card on card 3 asks for a scene rework of that scene", async ({

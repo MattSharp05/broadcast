@@ -137,7 +137,8 @@ describe("factory API", () => {
       },
     });
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ status: "waiting", next_step: null });
+    // A free render approves itself by default (still never queued: posting is the dashboard's).
+    expect(await res.json()).toEqual({ status: "approved", next_step: null });
     const p = await admin
       .from("productions")
       .select("media_id, caption_options, post_id")

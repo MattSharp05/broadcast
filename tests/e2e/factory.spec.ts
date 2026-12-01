@@ -48,11 +48,9 @@ test("makes a free video from the idea to the queue", async ({ page, loadScenari
   await page.getByRole("button", { name: "Start production" }).click();
   // Free steps approve themselves by default: nothing to click from idea to render.
   for (const step of ["idea", "script", "style", "visuals", "render"]) {
-    await expect(page.locator(`[data-step="${step}"]`)).toHaveAttribute(
-      "data-status",
-      "approved",
-      { timeout: 20_000 },
-    );
+    await expect(page.locator(`[data-step="${step}"]`)).toHaveAttribute("data-status", "approved", {
+      timeout: 20_000,
+    });
   }
   await expect(page.getByTestId("recipe")).toContainText("realistic-3d");
   // Scheduling lives on Ready to post (BC-43): the Make tab links there.

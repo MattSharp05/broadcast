@@ -37,7 +37,7 @@ import { createPublishDue } from "@/lib/scheduler/publish-due";
 import { runTick } from "@/lib/scheduler/tick";
 import { getScenario } from "@/lib/scenarios";
 import { loadScenario } from "@/lib/scenarios/load";
-import { adminClient } from "./helpers";
+import { adminClient, askFirst } from "./helpers";
 
 // BC-36: versions, revise batches and intents (docs/factory-api.md → Versions and revise) against
 // the local stack. The Sandbox's fake runner answers sent batches at once.
@@ -51,6 +51,7 @@ async function load(name: string) {
   const s = getScenario(name);
   if (!s) throw new Error(name);
   await loadScenario(admin, s, { fixedNow: NOW });
+  await askFirst(admin, SANDBOX);
 }
 
 function call<P>(

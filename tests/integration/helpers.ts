@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/db/types";
+import { ALL_STEPS } from "@/lib/domain/factory/steps";
 
 export type Db = SupabaseClient<Database>;
 export type TableName = keyof Database["public"]["Tables"];
@@ -124,4 +125,16 @@ export async function deleteUser(email: string): Promise<void> {
   const { data } = await adminClient().auth.admin.listUsers({ perPage: 1000 });
   const user = data.users.find((u) => u.email === email);
   if (user) await adminClient().auth.admin.deleteUser(user.id);
+}
+
+/**
+ * Every factory step on "Ask me first" for a workspace: the approval tests walk each step by hand
+ * (free steps otherwise approve themselves by default).
+ */
+export async function askFirst(db: Db, workspaceId: string): Promise<void> {
+  const { error } = await db
+    .from("factory_settings")
+    .update({ step_modes: Object.fromEntries(ALL_STEPS.map((s) => [s, "wait"])) })
+    .eq("workspace_id", workspaceId);
+  if (error) throw error;
 }

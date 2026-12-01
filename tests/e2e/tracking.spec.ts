@@ -43,7 +43,8 @@ test("Refresh fetches the latest numbers and keeps the history", async ({ page, 
 
   await page.getByTestId("tracking-refresh").click();
   await expect(page.getByTestId("tracking-refresh")).toBeEnabled({ timeout: 20_000 });
-  await expect(page.getByText("Updated just now")).toBeVisible();
+  // In the header's stats line (hidden on phones, like every tab's).
+  await expect(page.getByText("Updated just now")).toBeAttached();
   // The fake provider agrees with the scenario's history, so nothing moves.
   await expect(total).toHaveText(before);
 });

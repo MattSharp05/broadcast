@@ -13,7 +13,7 @@ import { GenError, listGenKeys, saveGenKey, submitFaceJob, testGenKey } from "@/
 import { getScenario } from "@/lib/scenarios";
 import { loadScenario } from "@/lib/scenarios/load";
 import { stableUuid } from "@/lib/hash";
-import { adminClient } from "./helpers";
+import { adminClient, askFirst } from "./helpers";
 
 // A key generated for this run (never a real TOKEN_ENC_KEY).
 process.env.TOKEN_ENC_KEY = randomBytes(32).toString("base64");
@@ -28,6 +28,7 @@ async function load(name: string) {
   const scenario = getScenario(name);
   if (!scenario) throw new Error(`no scenario ${name}`);
   await loadScenario(admin, scenario, { fixedNow: NOW });
+  await askFirst(admin, SANDBOX);
 }
 
 async function statuses(id: string) {

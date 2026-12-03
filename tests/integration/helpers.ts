@@ -21,6 +21,7 @@ export const ALL_TABLES = [
   "content_uploads",
   "delivery_packs",
   "factory_music",
+  "factory_usage",
   "factory_settings",
   "factory_tokens",
   "factory_voices",

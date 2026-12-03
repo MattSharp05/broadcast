@@ -1,6 +1,7 @@
 import "server-only";
 import { nowFor } from "@/lib/clock";
 import { capsFor, checkBudget, spendOf } from "@/lib/domain/factory/budget";
+import { NO_TOKENS, addTotals, type TokenTotals } from "@/lib/domain/factory/usage";
 import { FACE_MODELS, isFree, isSelectable } from "@/lib/domain/factory/models";
 import { recipeRows, type RecipeRow } from "@/lib/domain/factory/recipe";
 import {
@@ -210,6 +211,8 @@ export interface ProductionPage {
     capMonthUsd: number;
     remainingUsd: number;
   };
+  /** Claude tokens its sessions reported (ADR 0010 → Tokens); null before any report. */
+  tokens: TokenTotals | null;
   jobs: {
     id: string;
     slot: string;
@@ -408,7 +411,7 @@ export async function loadProductionPage(id: string): Promise<ProductionPage | n
   } catch {
     return null;
   }
-  const [steps, jobs, reworks, settings, spend, media, post, avatar] = await Promise.all([
+  const [steps, jobs, reworks, settings, spend, media, post, avatar, usage] = await Promise.all([
     db.from("production_steps").select("*").eq("workspace_id", ws).eq("production_id", id),
     db
       .from("gen_jobs")
@@ -448,8 +451,13 @@ export async function loadProductionPage(id: string): Promise<ProductionPage | n
           .eq("id", p.avatar_id)
           .maybeSingle()
       : Promise.resolve({ data: null, error: null }),
+    db
+      .from("factory_usage")
+      .select("input_tokens, output_tokens, cache_read_tokens, cache_write_tokens")
+      .eq("workspace_id", ws)
+      .eq("production_id", id),
   ]);
-  for (const r of [steps, jobs, reworks]) if (r.error) fail("reading the video", r.error);
+  for (const r of [steps, jobs, reworks, usage]) if (r.error) fail("reading the video", r.error);
   const videoModes = parseModes(p.step_modes);
   const order = stepsFor(p.use_avatar);
   const caps = capsFor(settings.caps, avatarCap(avatar.data as never));
@@ -523,6 +531,18 @@ export async function loadProductionPage(id: string): Promise<ProductionPage | n
       capMonthUsd: caps.monthlyUsd,
       remainingUsd: checkBudget(0, spend, caps).remainingUsd,
     },
+    tokens: (usage.data ?? []).length
+      ? (usage.data ?? []).reduce(
+          (t, u) =>
+            addTotals(t, {
+              input: u.input_tokens,
+              output: u.output_tokens,
+              cacheRead: u.cache_read_tokens,
+              cacheWrite: u.cache_write_tokens,
+            }),
+          NO_TOKENS,
+        )
+      : null,
     jobs: (jobs.data ?? []).map((j) => ({
       id: j.id,
       slot: j.slot,

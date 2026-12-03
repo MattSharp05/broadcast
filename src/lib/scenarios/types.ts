@@ -55,6 +55,8 @@ export interface FactorySeed {
   packs: Insert<"delivery_packs">[];
   /** Storyboard cards (BC-40). */
   cards: Insert<"board_cards">[];
+  /** Claude tokens sessions reported per video (ADR 0010 → Tokens). */
+  usage: Insert<"factory_usage">[];
   /** Routines (ADR 0009): loaded before productions (a video names its routine), slots after. */
   routineTemplates: Insert<"routine_templates">[];
   routines: Insert<"routines">[];
@@ -79,6 +81,7 @@ export function emptyFactory(): FactorySeed {
     events: [],
     packs: [],
     cards: [],
+    usage: [],
     routineTemplates: [],
     routines: [],
     routineAccounts: [],

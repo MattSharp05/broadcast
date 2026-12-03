@@ -17,6 +17,8 @@ import type { StudioData } from "@/lib/db/studio-page";
 import { STUDIO_TABS } from "./studio/tabs";
 import studio from "./studio/studio.module.css";
 import { usd } from "@/lib/domain/factory/budget";
+import { tokenBreakdown, totalTokens } from "@/lib/domain/factory/usage";
+import { compactCount } from "@/lib/domain/format";
 import { AudioPlayButton } from "./AudioPlayButton";
 import { AvatarSection } from "./AvatarSection";
 import { PipelineSection } from "./PipelineSection";
@@ -132,6 +134,18 @@ export function ProductionView({
             label: "this month",
             labelFirst: false,
           },
+          ...(video.tokens
+            ? [
+                {
+                  value: (
+                    <span title={tokenBreakdown(video.tokens, (n) => n.toLocaleString("en-GB"))}>
+                      {compactCount(totalTokens(video.tokens))}
+                    </span>
+                  ),
+                  label: "Claude tokens",
+                },
+              ]
+            : []),
         ]}
         actions={
           <>

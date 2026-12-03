@@ -38,6 +38,16 @@ age-based schedule per post (`collectStats`), so numbers lagged.
   local day (workspace timezone), from `platform_videos`, so it covers the same videos as the
   views. The page shows it as a chart metric, in each day's tooltip, and as a total with its
   average over full days.
+- **Tokens.** Claude Code sessions in video-editor make the Factory's videos, and each one's
+  transcript records the tokens of every API response. A Stop/SessionEnd hook there
+  (`scripts/claude-usage-hook.mjs`) sums them per model and posts the running total to
+  `POST /api/factory/{id}/usage` with the session's factory token; `factory_usage` keeps one row
+  per video, session and model, replaced on each report. `tracking_video_tokens` (migration 0023)
+  sums them per post, so Tracking shows tokens per video (and links to it), a period total with
+  the average a video, and views per 1K tokens. Totals include cache reads and writes; the
+  breakdown is in each figure's tooltip. Only videos made after the hook is installed get counts:
+  the server can't read past sessions. The routine planner's tokens aren't counted (it makes no
+  single video).
 - **Scenario.** `tracking` seeds three Sandbox accounts with 90 days of history from the fake
   insight curve, so a sync agrees with the history.
 

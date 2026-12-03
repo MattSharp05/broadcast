@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./types";
+import type { TokenTotals } from "@/lib/domain/factory/usage";
 import type { DayTotal } from "@/lib/domain/tracking";
 
 type Db = SupabaseClient<Database>;
@@ -38,6 +39,10 @@ export interface TrackedVideo {
   bestDay: string | null;
   bestDayViews: number | null;
   statsAt: string | null;
+  /** Claude tokens the Content Factory used to make it; null when no session reported any. */
+  tokens: TokenTotals | null;
+  /** The Content Factory video that made it, if any. */
+  productionId: string | null;
 }
 
 export interface TrackingData {
@@ -59,7 +64,7 @@ export async function loadTracking(
   range: { prevFrom: string; from: string; to: string },
   timezone: string,
 ): Promise<TrackingData> {
-  const [accounts, daily, videos, gains, posts] = await Promise.all([
+  const [accounts, daily, videos, gains, posts, tokens] = await Promise.all([
     db
       .from("social_accounts")
       .select("id, handle, platform, tags, followers, videos_synced_at, brands(name)")
@@ -89,11 +94,13 @@ export async function loadTracking(
       p_to: range.to,
       p_tz: timezone,
     }),
+    db.rpc("tracking_video_tokens", { p_workspace_id: workspaceId }),
   ]);
-  for (const r of [accounts, daily, videos, gains, posts]) {
+  for (const r of [accounts, daily, videos, gains, posts, tokens]) {
     if (r.error) throw new Error(`Loading Tracking failed: ${r.error.message}`);
   }
   const gainBy = new Map((gains.data ?? []).map((g) => [g.video_id, g]));
+  const tokensBy = new Map((tokens.data ?? []).map((t) => [t.post_id, t]));
   return {
     accounts: (accounts.data ?? []).map((a) => ({
       id: a.id,
@@ -119,6 +126,7 @@ export async function loadTracking(
     ),
     videos: (videos.data ?? []).map((v) => {
       const g = gainBy.get(v.id);
+      const t = v.post_id ? tokensBy.get(v.post_id) : undefined;
       return {
         id: v.id,
         accountId: v.account_id,
@@ -137,6 +145,15 @@ export async function loadTracking(
         bestDay: g?.best_day ?? null,
         bestDayViews: g?.best_views ?? null,
         statsAt: v.stats_at,
+        tokens: t
+          ? {
+              input: t.input_tokens,
+              output: t.output_tokens,
+              cacheRead: t.cache_read_tokens,
+              cacheWrite: t.cache_write_tokens,
+            }
+          : null,
+        productionId: t?.production_id ?? null,
       };
     }),
   };

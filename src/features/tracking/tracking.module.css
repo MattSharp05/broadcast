@@ -519,6 +519,16 @@
   font-weight: 500;
 }
 
+.table a.tokens {
+  color: var(--ink);
+  text-decoration: underline dotted var(--line-2);
+  text-underline-offset: 3px;
+}
+
+.table a.tokens:hover {
+  color: var(--accent);
+}
+
 .video {
   display: flex;
   align-items: center;

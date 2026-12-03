@@ -7,6 +7,7 @@ import { GET as briefGet } from "@/app/api/factory/[id]/brief/route";
 import { POST as checkpointPost } from "@/app/api/factory/[id]/checkpoint/route";
 import { POST as failPost } from "@/app/api/factory/[id]/fail/route";
 import { POST as progressPost } from "@/app/api/factory/[id]/progress/route";
+import { POST as usagePost } from "@/app/api/factory/[id]/usage/route";
 import { GET as jobGet } from "@/app/api/gen/face-jobs/[jobId]/route";
 import { POST as jobPost } from "@/app/api/gen/face-jobs/route";
 import { GET as modelsGet } from "@/app/api/gen/models/route";
@@ -67,6 +68,36 @@ describe("factory API", () => {
     const other = await call(briefGet, { id: script }, token);
     expect(other.status).toBe(403);
     expect(await other.json()).toMatchObject({ error: "wrong_video" });
+  });
+
+  it("stores a session's token totals; a later report replaces them", async () => {
+    const report = (output: number, models = ["claude-opus-5-5", "claude-haiku-5-5"]) => ({
+      session_id: "sess_usage_1",
+      step: "render",
+      models: models.map((model) => ({
+        model,
+        input_tokens: 10,
+        output_tokens: output,
+        cache_read_tokens: 1000,
+        cache_write_tokens: 100,
+      })),
+    });
+    expect((await call(usagePost, { id: render }, token, report(50))).status).toBe(204);
+    // The hook runs after every turn: the running total replaces the last one, and a model the
+    // session no longer reports is dropped.
+    expect(
+      (await call(usagePost, { id: render }, token, report(80, ["claude-opus-5-5"]))).status,
+    ).toBe(204);
+    const { data } = await admin
+      .from("factory_usage")
+      .select("model, step, output_tokens")
+      .eq("production_id", render);
+    expect(data).toEqual([{ model: "claude-opus-5-5", step: "render", output_tokens: 80 }]);
+
+    expect((await call(usagePost, { id: script }, token, report(1))).status).toBe(403);
+    const bad = await call(usagePost, { id: render }, token, { session_id: "s", models: [] });
+    expect(bad.status).toBe(422);
+    expect(await bad.json()).toMatchObject({ error: "bad_usage" });
   });
 
   it("gives the brief, takes progress, and fails a step with a message", async () => {

@@ -144,6 +144,38 @@ render and revise sessions build from the approved board (Matthew's edits includ
 `{"step": "style", "message": "Remotion couldn't load the paper texture."}` → `204`. The page
 shows the message and a Redo button.
 
+### `POST /api/factory/{id}/usage`
+A session's Claude token totals so far, per model (ADR 0010 → Tokens). Sent by the usage hook,
+not by hand:
+
+```json
+{"session_id": "…", "step": "script",
+ "models": [{"model": "claude-opus-5-5", "input_tokens": 915, "output_tokens": 6120,
+             "cache_read_tokens": 431200, "cache_write_tokens": 38800}]}
+-> 204
+```
+
+Each report replaces that session's earlier one (keyed by `session_id` and `model`), so sending
+the running total after every turn never double counts. Tracking shows the totals per video and
+for the period; the video's page shows them next to what it spent.
+
+**The usage hook.** `scripts/claude-usage-hook.mjs` in this repo (plain Node, no dependencies)
+goes into video-editor as `.claude/hooks/broadcast-usage.mjs`, registered in video-editor's
+`.claude/settings.json`:
+
+```json
+{"hooks": {
+  "Stop": [{"hooks": [{"type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/broadcast-usage.mjs\""}]}],
+  "SessionEnd": [{"hooks": [{"type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/broadcast-usage.mjs\""}]}]
+}}
+```
+
+It reads the session's transcript (and its subagents'), sums the tokens per model (one count per
+API response), takes `BROADCAST_URL`, `BROADCAST_TOKEN`, `BROADCAST_VIDEO_ID` and `STEP` from the
+session's prompt, and posts the totals here. Sessions without those lines (the routine planner,
+anything else in video-editor) are skipped. It never fails the session. Videos made before the
+hook was installed have no counts.
+
 ## Scheduling (BC-43)
 Sessions never schedule. On the video's **Ready to post** tab Matthew marks a version ready, then
 **Assign and schedule** creates its one post: the video's account (another account offers "Remake

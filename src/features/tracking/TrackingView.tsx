@@ -7,6 +7,7 @@ import { Button } from "@/components/Button";
 import { PageHeader } from "@/components/PageHeader";
 import { PlatformGlyph } from "@/components/PlatformGlyph";
 import type { TrackedVideo, TrackingData } from "@/lib/db/tracking";
+import { NO_TOKENS, addTotals, tokenBreakdown, totalTokens } from "@/lib/domain/factory/usage";
 import { compactCount } from "@/lib/domain/format";
 import { RANGES, freshness, summarize, type DayTotal, type RangeId } from "@/lib/domain/tracking";
 import { DailyChart, type Metric } from "./DailyChart";
@@ -45,6 +46,7 @@ const SORTS = [
   { id: "total", label: "All-time views" },
   { id: "newest", label: "Newest" },
   { id: "engagement", label: "Engagement" },
+  { id: "tokens", label: "Most tokens" },
 ] as const;
 type SortId = (typeof SORTS)[number]["id"];
 
@@ -186,9 +188,25 @@ export function TrackingView({
       total: (v) => v.views ?? -1,
       newest: (v) => (v.publishedAt ? Date.parse(v.publishedAt) : 0),
       engagement: (v) => engagement(v) ?? -1,
+      tokens: (v) => (v.tokens ? totalTokens(v.tokens) : -1),
     };
     return [...list].sort((a, b) => by[sort](b) - by[sort](a));
   }, [data.videos, inView, query, sort]);
+
+  // Claude tokens for the videos in view published in the period (ADR 0010 → Tokens).
+  const tokenStats = useMemo(() => {
+    const made = data.videos.filter(
+      (v) =>
+        inView.has(v.accountId) &&
+        v.publishedAt !== null &&
+        v.publishedAt.slice(0, 10) >= days.from,
+    );
+    const reported = made.filter((v) => v.tokens !== null);
+    const sum = reported.reduce((t, v) => addTotals(t, v.tokens ?? NO_TOKENS), NO_TOKENS);
+    const views = reported.reduce((n, v) => n + v.rangeViews, 0);
+    return { posted: made.length, reported: reported.length, sum, views };
+  }, [data.videos, inView, days.from]);
+  const tokensUsed = totalTokens(tokenStats.sum);
 
   const accountById = new Map(data.accounts.map((a) => [a.id, a]));
   const syncedTimes = data.accounts
@@ -485,6 +503,68 @@ export function TrackingView({
               </section>
             </div>
 
+            <section className={styles.card} aria-label="Claude tokens">
+              <header className={styles.cardHead}>
+                <div>
+                  <h2>Claude tokens</h2>
+                  <p>
+                    What the Content Factory&apos;s sessions used to make the videos posted{" "}
+                    {rangeLabel.toLowerCase().replace(/^last/, "in the last")}.
+                  </p>
+                </div>
+              </header>
+              {tokenStats.reported > 0 ? (
+                <dl className={styles.totals} data-testid="tokens">
+                  <div>
+                    <dt>Tokens used</dt>
+                    <dd data-testid="tokens-total" title={tokenBreakdown(tokenStats.sum, full)}>
+                      {compactCount(tokensUsed)}
+                    </dd>
+                    <small>
+                      {tokenStats.reported} of {tokenStats.posted}{" "}
+                      {tokenStats.posted === 1 ? "video" : "videos"} reported
+                    </small>
+                  </div>
+                  <div>
+                    <dt>A video</dt>
+                    <dd>{compactCount(Math.round(tokensUsed / tokenStats.reported))}</dd>
+                    <small>on average</small>
+                  </div>
+                  <div>
+                    <dt>Output</dt>
+                    <dd>{compactCount(tokenStats.sum.output)}</dd>
+                    <small>tokens Claude wrote</small>
+                  </div>
+                  <div>
+                    <dt>New input</dt>
+                    <dd>{compactCount(tokenStats.sum.input + tokenStats.sum.cacheWrite)}</dd>
+                    <small>prompt tokens, cache writes included</small>
+                  </div>
+                  <div>
+                    <dt>Cache reads</dt>
+                    <dd>{compactCount(tokenStats.sum.cacheRead)}</dd>
+                    <small>prompt reused from the cache</small>
+                  </div>
+                  <div>
+                    <dt>Views per 1K tokens</dt>
+                    <dd>
+                      {tokensUsed > 0
+                        ? (tokenStats.views / (tokensUsed / 1000)).toLocaleString("en-GB", {
+                            maximumFractionDigits: 1,
+                          })
+                        : "—"}
+                    </dd>
+                    <small>views these videos gained in the period</small>
+                  </div>
+                </dl>
+              ) : (
+                <p className={styles.foot} data-testid="tokens-empty">
+                  No token counts for these videos yet. Sessions report them as they work, so videos
+                  made from now on get a count; older ones stay without one.
+                </p>
+              )}
+            </section>
+
             <section className={`${styles.card} ${styles.tableCard}`} aria-label="Videos">
               <header className={styles.cardHead}>
                 <div>
@@ -547,6 +627,9 @@ export function TrackingView({
                       <th scope="col" className={styles.num}>
                         Engagement
                       </th>
+                      <th scope="col" className={styles.num}>
+                        Tokens
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -602,12 +685,25 @@ export function TrackingView({
                           <td className={styles.num}>
                             {e === null ? "—" : `${(e * 100).toFixed(1)}%`}
                           </td>
+                          <td className={styles.num}>
+                            {v.tokens && v.productionId ? (
+                              <a
+                                className={styles.tokens}
+                                href={`/factory/${v.productionId}`}
+                                title={tokenBreakdown(v.tokens, full)}
+                              >
+                                {compactCount(totalTokens(v.tokens))}
+                              </a>
+                            ) : (
+                              "—"
+                            )}
+                          </td>
                         </tr>
                       );
                     })}
                     {videos.length === 0 ? (
                       <tr>
-                        <td colSpan={9} className={styles.none}>
+                        <td colSpan={10} className={styles.none}>
                           No videos match.
                         </td>
                       </tr>

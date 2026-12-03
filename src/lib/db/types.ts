@@ -557,6 +557,64 @@ export type Database = {
           },
         ];
       };
+      factory_usage: {
+        Row: {
+          cache_read_tokens: number;
+          cache_write_tokens: number;
+          created_at: string;
+          input_tokens: number;
+          model: string;
+          output_tokens: number;
+          production_id: string;
+          session_id: string;
+          step: string | null;
+          updated_at: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cache_read_tokens?: number;
+          cache_write_tokens?: number;
+          created_at?: string;
+          input_tokens?: number;
+          model: string;
+          output_tokens?: number;
+          production_id: string;
+          session_id: string;
+          step?: string | null;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          cache_read_tokens?: number;
+          cache_write_tokens?: number;
+          created_at?: string;
+          input_tokens?: number;
+          model?: string;
+          output_tokens?: number;
+          production_id?: string;
+          session_id?: string;
+          step?: string | null;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "factory_usage_production_id_workspace_id_fkey";
+            columns: ["production_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "productions";
+            referencedColumns: ["id", "workspace_id"];
+          },
+          {
+            foreignKeyName: "factory_usage_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       factory_voices: {
         Row: {
           credit: string;
@@ -2670,6 +2728,18 @@ export type Database = {
           likes: number;
           video_id: string;
           views: number;
+        }[];
+      };
+      tracking_video_tokens: {
+        Args: { p_workspace_id: string };
+        Returns: {
+          cache_read_tokens: number;
+          cache_write_tokens: number;
+          input_tokens: number;
+          output_tokens: number;
+          post_id: string;
+          production_id: string;
+          sessions: number;
         }[];
       };
       unschedule_tick: { Args: Record<PropertyKey, never>; Returns: string };

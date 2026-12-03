@@ -63,3 +63,22 @@ test("searching the videos window", async ({ page, loadScenario }) => {
   await expect(rows.first()).toContainText("How the moon causes tides");
   for (const text of await rows.allInnerTexts()) expect(text).toContain("moon");
 });
+
+test("tokens: the period's total and each Factory video's count, linking to the video", async ({
+  page,
+  loadScenario,
+}) => {
+  await loadScenario("tracking", { path: "/tracking" });
+  await expect(page.getByTestId("tokens-total")).toHaveText(/^\d+(\.\d)?[KM]$/);
+  await page.getByLabel("Sort videos").selectOption("tokens");
+  const first = page.getByTestId("tracking-videos").locator("tbody tr").first();
+  const count = first.getByRole("link", { name: /^\d+(\.\d)?[KM]$/ });
+  await expect(count).toHaveAttribute("href", /^\/factory\/[0-9a-f-]{36}$/);
+  await count.click();
+  await expect(page.locator("header")).toContainText("Claude tokens");
+
+  // Another account's videos weren't made by the Factory: no counts yet.
+  await page.goto("/tracking");
+  await page.getByRole("combobox", { name: "Account" }).selectOption({ label: "@trip.app" });
+  await expect(page.getByTestId("tokens-empty")).toBeVisible();
+});

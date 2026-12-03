@@ -2,7 +2,7 @@ import { addDays as addIsoDays, dayRows, type Counts } from "@/lib/domain/tracki
 import { followerDay } from "@/lib/domain/stats-schedule";
 import { stableUuid } from "@/lib/hash";
 import { FAKE_PERMALINK_BASE, fakeInsights, fakeUserId } from "@/lib/providers/fake";
-import { emptySeed, type Scenario } from "./types";
+import { emptySeed, type SandboxSeed, type Scenario } from "./types";
 
 const NAME = "tracking";
 const TIMEZONE = "Europe/London";
@@ -50,6 +50,93 @@ const ACCOUNTS = [
   },
 ] as const;
 
+/** @codingjourney's videos from the last 30 days: every other one was made by the Factory. */
+const FACTORY_DAYS = 30;
+
+/**
+ * A Content Factory video behind a published post, with the tokens its sessions reported (one
+ * session per step, Opus with a little Haiku in subagents). Returns the post's id.
+ */
+function factoryVideo(
+  seed: SandboxSeed,
+  v: {
+    accountId: string;
+    n: number;
+    caption: string;
+    publishedAt: Date;
+    mediaId: string;
+    permalink: string;
+    rng: () => number;
+  },
+): string {
+  const key = String(v.n);
+  const postId = stableUuid(NAME, "post", key);
+  const mediaAssetId = stableUuid(NAME, "media", key);
+  const productionId = stableUuid(NAME, "production", key);
+  const iso = v.publishedAt.toISOString();
+  seed.media.push({
+    id: mediaAssetId,
+    storage_path: `sandbox/${NAME}/${key}.mp4`,
+    duration_s: 38,
+    width: 1080,
+    height: 1920,
+    bytes: 8_000_000,
+  });
+  seed.posts.push({
+    id: postId,
+    account_id: v.accountId,
+    media_id: mediaAssetId,
+    caption: v.caption,
+    timing: "queue",
+    scheduled_at: iso,
+    status: "published",
+    attempts: 1,
+    published_at: iso,
+    container_id: `fake_container_${NAME}_cj_${key}`,
+    media_ig_id: v.mediaId,
+    permalink: v.permalink,
+  });
+  seed.factory.productions.push({
+    id: productionId,
+    created_at: new Date(v.publishedAt.getTime() - DAY_MS).toISOString(),
+    title: v.caption,
+    idea: v.caption,
+    account_id: v.accountId,
+    status: "scheduled",
+    caption: v.caption,
+    media_id: mediaAssetId,
+    post_id: postId,
+  });
+  for (const step of ["idea", "script", "style", "visuals", "render"]) {
+    const scale = step === "render" ? 3 : step === "visuals" ? 2 : 1;
+    const session = `session_${NAME}_${key}_${step}`;
+    const opus = (base: number) => Math.round(base * scale * (0.7 + v.rng() * 0.6));
+    seed.factory.usage.push({
+      production_id: productionId,
+      session_id: session,
+      model: "claude-opus-5-5",
+      step,
+      input_tokens: opus(900),
+      output_tokens: opus(6_000),
+      cache_read_tokens: opus(420_000),
+      cache_write_tokens: opus(38_000),
+    });
+    if (step === "render") {
+      seed.factory.usage.push({
+        production_id: productionId,
+        session_id: session,
+        model: "claude-haiku-5-5",
+        step,
+        input_tokens: opus(400),
+        output_tokens: opus(2_000),
+        cache_read_tokens: opus(60_000),
+        cache_write_tokens: opus(9_000),
+      });
+    }
+  }
+  return postId;
+}
+
 /**
  * Tracking (ADR 0010): three accounts with a video every 2–4 days for the last 90 days and a row
  * per video per day, as if the hourly sync had run all along. The numbers follow the fake
@@ -58,7 +145,8 @@ const ACCOUNTS = [
  */
 export const tracking: Scenario = {
   name: NAME,
-  description: "Three accounts with 90 days of daily views on every video. Opens Tracking.",
+  description:
+    "Three accounts with 90 days of daily views on every video; @codingjourney's recent Factory videos have token counts. Opens Tracking.",
   page: "/tracking",
   build: ({ now, rng }) => {
     const seed = emptySeed(TIMEZONE);
@@ -104,6 +192,10 @@ export const tracking: Scenario = {
           a.followers,
           (now.getTime() - publishedAt.getTime()) / HOUR_MS,
         );
+        const made = a.key === "cj" && n % 2 === 0 && ageDays < FACTORY_DAYS;
+        const postId = made
+          ? factoryVideo(seed, { accountId, n, caption, publishedAt, mediaId, permalink, rng })
+          : null;
         seed.platformVideos.push({
           id: videoId,
           account_id: accountId,
@@ -114,6 +206,7 @@ export const tracking: Scenario = {
           published_at: publishedAt.toISOString(),
           ...latest,
           stats_at: now.toISOString(),
+          post_id: postId,
         });
         // One row per day from the publish day to today: the numbers at the end of each day.
         const first = followerDay(publishedAt, TIMEZONE);

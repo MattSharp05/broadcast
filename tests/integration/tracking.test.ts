@@ -144,6 +144,28 @@ describe("video sync", () => {
     expect(new Map(data.map((r) => [`${r.account_id}|${r.day}`, r.posts]))).toEqual(expected);
   });
 
+  it("adds up each posted Factory video's tokens", async () => {
+    const { data, error } = await admin.rpc("tracking_video_tokens", { p_workspace_id: SANDBOX });
+    if (error) throw error;
+    expect(data.length).toBeGreaterThan(3);
+    const { data: usage } = await admin
+      .from("factory_usage")
+      .select("output_tokens")
+      .eq("workspace_id", SANDBOX);
+    const total = (usage ?? []).reduce((n, u) => n + u.output_tokens, 0);
+    expect(data.reduce((n, r) => n + r.output_tokens, 0)).toBe(total);
+    expect(data.every((r) => r.sessions === 5)).toBe(true);
+    // Each is on a tracked video through its post.
+    const { data: videos } = await admin
+      .from("platform_videos")
+      .select("post_id")
+      .in(
+        "post_id",
+        data.map((r) => r.post_id),
+      );
+    expect(videos).toHaveLength(data.length);
+  });
+
   it("leaves accounts synced in the last hour alone", async () => {
     const stale = await staleAccounts(admin, {
       staleMs: 60 * 60_000,

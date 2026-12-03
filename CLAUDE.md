@@ -6,8 +6,9 @@ backlog of videos. A scheduler publishes due posts through the platforms' offici
 (Instagram Reels in the MVP, TikTok in v1) and collects stats afterwards. Videos arrive through
 the dashboard's **Add content** or `POST /api/content` (used by video-editor sessions). The
 dashboard has six tabs: Workflow (a pan/zoom canvas of every account's timeline around "now"),
-Tracking (daily and total views for every video on the accounts, synced hourly and on page load,
-filterable by period, platform and account; ADR 0010),
+Tracking (daily and total views and posts for every video on the accounts, synced hourly and on
+page load, filterable by period, platform and account, plus the Claude tokens each Factory video
+used, reported by a hook in video-editor; ADR 0010),
 Accounts (a table with tags, descriptions and the Add account wizard), Content Factory (one page
 per video: idea → style → avatar → voice → music → render → rework → caption → schedule, run by
 Claude sessions; ADR 0007), Posts (every post with its video's genre, style, voice, song, routine,

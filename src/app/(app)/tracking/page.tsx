@@ -30,7 +30,7 @@ export default async function TrackingPage({
   const today = followerDay(now, timezone);
   const days = rangeDays(range, today);
   const db = await createServerSupabase();
-  const data = await loadTracking(db, workspace.id, days);
+  const data = await loadTracking(db, workspace.id, days, timezone);
   return (
     <TrackingView
       data={data}

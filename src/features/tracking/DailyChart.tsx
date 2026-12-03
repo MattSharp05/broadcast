@@ -5,7 +5,7 @@ import { compactCount } from "@/lib/domain/format";
 import type { DayTotal } from "@/lib/domain/tracking";
 import styles from "./tracking.module.css";
 
-export type Metric = "views" | "likes" | "comments" | "shares" | "saves";
+export type Metric = "views" | "posts" | "likes" | "comments" | "shares" | "saves";
 
 const HEIGHT = 260;
 const PAD = { top: 28, right: 12, bottom: 26, left: 44 };
@@ -169,7 +169,10 @@ export function DailyChart({
               className={styles.avgLine}
             />
             <text x={PAD.left + 6} y={y(avg) - 6} textAnchor="start" className={styles.avgLabel}>
-              Average {compactCount(Math.round(avg))}
+              Average{" "}
+              {avg < 10
+                ? avg.toLocaleString("en-GB", { maximumFractionDigits: 1 })
+                : compactCount(Math.round(avg))}
             </text>
           </g>
         ) : null}
@@ -179,15 +182,22 @@ export function DailyChart({
           className={styles.tip}
           style={{
             left: Math.min(width - 90, Math.max(90, PAD.left + hover * slot + slot / 2)),
-            top: Math.max(4, y(values[hover] ?? 0) - 52),
+            top: Math.max(4, y(values[hover] ?? 0) - (metric === "posts" ? 52 : 68)),
           }}
           role="status"
         >
-          <b>{(values[hover] ?? 0).toLocaleString("en-GB")}</b> {metric}
+          <span>
+            <b>{(values[hover] ?? 0).toLocaleString("en-GB")}</b> {metric}
+          </span>
           <span>
             {longDay(h.day)}
             {h.day === today ? ", so far" : ""}
           </span>
+          {metric === "posts" ? null : (
+            <span>
+              {h.posts} {h.posts === 1 ? "post" : "posts"} that day
+            </span>
+          )}
         </div>
       ) : null}
       <table className={styles.srOnly}>

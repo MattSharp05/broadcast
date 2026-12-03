@@ -49,13 +49,17 @@ export interface TrackingData {
 
 const VIDEO_ROWS = 1000;
 
-/** Everything the Tracking page shows for the days `prevFrom`…`to`, as the signed-in user. */
+/**
+ * Everything the Tracking page shows for the days `prevFrom`…`to`, as the signed-in user. Days are
+ * local to `timezone` (the workspace's), which also buckets the posts per day.
+ */
 export async function loadTracking(
   db: Db,
   workspaceId: string,
   range: { prevFrom: string; from: string; to: string },
+  timezone: string,
 ): Promise<TrackingData> {
-  const [accounts, daily, videos, gains] = await Promise.all([
+  const [accounts, daily, videos, gains, posts] = await Promise.all([
     db
       .from("social_accounts")
       .select("id, handle, platform, tags, followers, videos_synced_at, brands(name)")
@@ -79,8 +83,14 @@ export async function loadTracking(
       p_from: range.from,
       p_to: range.to,
     }),
+    db.rpc("tracking_posts", {
+      p_workspace_id: workspaceId,
+      p_from: range.prevFrom,
+      p_to: range.to,
+      p_tz: timezone,
+    }),
   ]);
-  for (const r of [accounts, daily, videos, gains]) {
+  for (const r of [accounts, daily, videos, gains, posts]) {
     if (r.error) throw new Error(`Loading Tracking failed: ${r.error.message}`);
   }
   const gainBy = new Map((gains.data ?? []).map((g) => [g.video_id, g]));
@@ -94,15 +104,19 @@ export async function loadTracking(
       followers: a.followers,
       syncedAt: a.videos_synced_at,
     })),
-    days: (daily.data ?? []).map((d) => ({
-      accountId: d.account_id,
-      day: d.day,
-      views: d.views,
-      likes: d.likes,
-      comments: d.comments,
-      shares: d.shares,
-      saves: d.saves,
-    })),
+    days: withPosts(
+      (daily.data ?? []).map((d) => ({
+        accountId: d.account_id,
+        day: d.day,
+        views: d.views,
+        likes: d.likes,
+        comments: d.comments,
+        shares: d.shares,
+        saves: d.saves,
+        posts: 0,
+      })),
+      posts.data ?? [],
+    ),
     videos: (videos.data ?? []).map((v) => {
       const g = gainBy.get(v.id);
       return {
@@ -126,4 +140,31 @@ export async function loadTracking(
       };
     }),
   };
+}
+
+/** Adds each account's posts per day to its day rows (a day with posts but no gains gets a row). */
+function withPosts(
+  days: AccountDay[],
+  posts: readonly { account_id: string; day: string; posts: number }[],
+): AccountDay[] {
+  const byKey = new Map(days.map((d) => [`${d.accountId}|${d.day}`, d]));
+  for (const p of posts) {
+    const row = byKey.get(`${p.account_id}|${p.day}`);
+    if (row) row.posts = p.posts;
+    else {
+      const added = {
+        accountId: p.account_id,
+        day: p.day,
+        views: 0,
+        likes: 0,
+        comments: 0,
+        shares: 0,
+        saves: 0,
+        posts: p.posts,
+      };
+      byKey.set(`${p.account_id}|${p.day}`, added);
+      days.push(added);
+    }
+  }
+  return days;
 }

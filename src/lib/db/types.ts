@@ -2654,6 +2654,14 @@ export type Database = {
           views: number;
         }[];
       };
+      tracking_posts: {
+        Args: { p_from: string; p_to: string; p_tz: string; p_workspace_id: string };
+        Returns: {
+          account_id: string;
+          day: string;
+          posts: number;
+        }[];
+      };
       tracking_video_gains: {
         Args: { p_from: string; p_to: string; p_workspace_id: string };
         Returns: {

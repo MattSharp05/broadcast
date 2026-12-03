@@ -19,13 +19,14 @@ const c = (views: number | null, likes: number | null = 0): Counts => ({
   saves: 0,
 });
 
-const day = (d: string, views: number): DayTotal => ({
+const day = (d: string, views: number, posts = 0): DayTotal => ({
   day: d,
   views,
   likes: 0,
   comments: 0,
   shares: 0,
   saves: 0,
+  posts,
 });
 
 describe("dates", () => {
@@ -165,6 +166,25 @@ describe("summarize", () => {
       to: "2026-12-05",
     });
     expect(s.streak).toBe(2);
+  });
+
+  it("counts posts per day across accounts, averaged over full days", () => {
+    const s = summarize({
+      rows: [
+        day("2026-12-01", 0, 2),
+        day("2026-12-01", 0, 1),
+        day("2026-12-03", 0, 3),
+        day("2026-12-04", 0, 4),
+      ],
+      previousRows: [],
+      from: "2026-12-01",
+      to: "2026-12-04",
+    });
+    expect(s.series.map((d) => d.posts)).toEqual([3, 0, 3, 4]);
+    expect(s.total.posts).toBe(10);
+    // Today (4) is still running: the average covers the three full days.
+    expect(s.postsPerDay).toBe(2);
+    expect(s.postingDays).toBe(3);
   });
 });
 

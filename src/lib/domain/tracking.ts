@@ -129,6 +129,8 @@ export interface DayTotal {
   comments: number;
   shares: number;
   saves: number;
+  /** Videos the accounts published that day. */
+  posts: number;
 }
 
 export interface TrackingSummary {
@@ -150,10 +152,14 @@ export interface TrackingSummary {
   engagementRate: number | null;
   /** Full days in a row (ending yesterday) above the range's average. */
   streak: number;
+  /** Videos published a day, over the range's full days (like averageDaily). */
+  postsPerDay: number;
+  /** Days of the range with at least one video published. */
+  postingDays: number;
 }
 
 function zero(day: string): DayTotal {
-  return { day, views: 0, likes: 0, comments: 0, shares: 0, saves: 0 };
+  return { day, views: 0, likes: 0, comments: 0, shares: 0, saves: 0, posts: 0 };
 }
 
 /** Sums per-account day rows into one total per day. */
@@ -166,6 +172,7 @@ export function sumByDay(rows: readonly DayTotal[]): Map<string, DayTotal> {
     t.comments += r.comments;
     t.shares += r.shares;
     t.saves += r.saves;
+    t.posts += r.posts;
     out.set(r.day, t);
   }
   return out;
@@ -186,6 +193,7 @@ export function summarize(input: {
     total.comments += d.comments;
     total.shares += d.shares;
     total.saves += d.saves;
+    total.posts += d.posts;
   }
   const today = series.at(-1)?.views ?? 0;
   const yesterday = series.at(-2)?.views ?? 0;
@@ -216,6 +224,11 @@ export function summarize(input: {
     change: previous > 0 ? total.views / previous - 1 : null,
     engagementRate: total.views > 0 ? engaged / total.views : null,
     streak,
+    postsPerDay:
+      full.length > 0
+        ? full.reduce((s, d) => s + d.posts, 0) / full.length
+        : (series.at(-1)?.posts ?? 0),
+    postingDays: series.filter((d) => d.posts > 0).length,
   };
 }
 

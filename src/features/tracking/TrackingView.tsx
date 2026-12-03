@@ -370,23 +370,29 @@ export function TrackingView({
               <header className={styles.cardHead}>
                 <div>
                   <h2>Daily {metric}</h2>
-                  <p>What every video in view gained each day, {rangeLabel.toLowerCase()}.</p>
+                  <p>
+                    {metric === "posts"
+                      ? `Videos published each day, ${rangeLabel.toLowerCase()}.`
+                      : `What every video in view gained each day, ${rangeLabel.toLowerCase()}.`}
+                  </p>
                 </div>
                 <div className={styles.seg} role="tablist" aria-label="Metric">
-                  {(["views", "likes", "comments", "shares", "saves"] as const).map((m) => (
-                    <button
-                      key={m}
-                      type="button"
-                      role="tab"
-                      aria-selected={metric === m}
-                      onClick={() => {
-                        setMetric(m);
-                      }}
-                    >
-                      {m[0]?.toUpperCase()}
-                      {m.slice(1)}
-                    </button>
-                  ))}
+                  {(["views", "posts", "likes", "comments", "shares", "saves"] as const).map(
+                    (m) => (
+                      <button
+                        key={m}
+                        type="button"
+                        role="tab"
+                        aria-selected={metric === m}
+                        onClick={() => {
+                          setMetric(m);
+                        }}
+                      >
+                        {m[0]?.toUpperCase()}
+                        {m.slice(1)}
+                      </button>
+                    ),
+                  )}
                 </div>
               </header>
               <DailyChart series={summary.series} metric={metric} today={days.to} />
@@ -404,6 +410,14 @@ export function TrackingView({
                   {summary.change === null
                     ? "No earlier period"
                     : `${pct(summary.change)} on the ${days.days} days before`}
+                </small>
+              </div>
+              <div>
+                <dt>Posts</dt>
+                <dd data-testid="posts-total">{full(summary.total.posts)}</dd>
+                <small data-testid="posts-per-day">
+                  {summary.postsPerDay.toLocaleString("en-GB", { maximumFractionDigits: 1 })} a day
+                  on average
                 </small>
               </div>
               <Total label="Likes" value={summary.total.likes} />

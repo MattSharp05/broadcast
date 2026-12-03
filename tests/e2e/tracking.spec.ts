@@ -13,6 +13,13 @@ test("today's views lead, and the filters narrow everything", async ({ page, loa
   await expect(page.getByTestId("views-best")).not.toHaveText("—");
   await expect(page.getByTestId("daily-chart")).toBeVisible();
 
+  // Posts a day: the total and its average, and a chart of its own.
+  await expect(page.getByTestId("posts-total")).toHaveText(/^[1-9]\d*$/);
+  await expect(page.getByTestId("posts-per-day")).toHaveText(/^\d+(\.\d)? a day on average$/);
+  await page.getByRole("tab", { name: "Posts" }).click();
+  await expect(page.getByRole("heading", { name: "Daily posts" })).toBeVisible();
+  await page.getByRole("tab", { name: "Views" }).click();
+
   const rows = page.getByTestId("tracking-videos").locator("tbody tr");
   const allRows = await rows.count();
   expect(allRows).toBeGreaterThan(50);

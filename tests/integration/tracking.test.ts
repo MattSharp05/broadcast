@@ -119,6 +119,31 @@ describe("video sync", () => {
     expect(rows[0]?.views_gain).toBeNull();
   });
 
+  it("counts the videos published per local day", async () => {
+    const from = addDays(TODAY, -27);
+    const { data, error } = await admin.rpc("tracking_posts", {
+      p_workspace_id: SANDBOX,
+      p_from: from,
+      p_to: TODAY,
+      p_tz: "Europe/London",
+    });
+    if (error) throw error;
+    const { data: videos } = await admin
+      .from("platform_videos")
+      .select("account_id, published_at")
+      .eq("workspace_id", SANDBOX);
+    const expected = new Map<string, number>();
+    for (const v of videos ?? []) {
+      if (!v.published_at) continue;
+      const day = followerDay(new Date(v.published_at), "Europe/London");
+      if (day < from || day > TODAY) continue;
+      const key = `${v.account_id}|${day}`;
+      expected.set(key, (expected.get(key) ?? 0) + 1);
+    }
+    expect(expected.size).toBeGreaterThan(10);
+    expect(new Map(data.map((r) => [`${r.account_id}|${r.day}`, r.posts]))).toEqual(expected);
+  });
+
   it("leaves accounts synced in the last hour alone", async () => {
     const stale = await staleAccounts(admin, {
       staleMs: 60 * 60_000,

@@ -34,6 +34,10 @@ age-based schedule per post (`collectStats`), so numbers lagged.
   `tracking_video_gains` (gains in the range and the best day per video). Summaries (today,
   yesterday, average of full days, best day, last 7 days, streak, change against the period
   before, engagement) are pure functions in `src/lib/domain/tracking.ts`.
+- **Posts a day.** `tracking_posts` (migration 0022) counts the videos each account published per
+  local day (workspace timezone), from `platform_videos`, so it covers the same videos as the
+  views. The page shows it as a chart metric, in each day's tooltip, and as a total with its
+  average over full days.
 - **Scenario.** `tracking` seeds three Sandbox accounts with 90 days of history from the fake
   insight curve, so a sync agrees with the history.
 

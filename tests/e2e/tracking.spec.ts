@@ -1,7 +1,7 @@
 import { expect, test } from "./fixtures";
 
-// Tracking (ADR 0010): daily views first, filters by period, platform and account, the videos
-// window, and Refresh fetching the latest numbers (scenario tracking: 3 accounts, 90 days).
+// Tracking (ADR 0010): daily views first, filters by period, platform, account and routine, the
+// videos window, and Refresh fetching the latest numbers (scenario tracking: 3 accounts, 90 days).
 
 test("today's views lead, and the filters narrow everything", async ({ page, loadScenario }) => {
   await loadScenario("tracking", { path: "/tracking" });
@@ -83,4 +83,42 @@ test("tokens: the period's total and each Factory video's count, linking to the 
   await page.goto("/tracking");
   await page.getByRole("combobox", { name: "Account" }).selectOption({ label: "@trip.app" });
   await expect(page.getByTestId("tokens-empty")).toBeVisible();
+});
+
+test("filtering by routine: what it's about first, then only its videos", async ({
+  page,
+  loadScenario,
+}) => {
+  await loadScenario("tracking", { path: "/tracking" });
+  const posts = page.getByTestId("posts-total");
+  const allPosts = Number(await posts.innerText());
+  await expect(page.getByTestId("routine-about")).toHaveCount(0);
+
+  await page
+    .getByRole("combobox", { name: "Routine" })
+    .selectOption({ label: "Dev explainers, 6 weeks" });
+  await expect(page).toHaveURL(/routine=[0-9a-f-]{36}/);
+  const about = page.getByTestId("routine-about");
+  await expect(about.getByRole("heading", { name: "Dev explainers, 6 weeks" })).toBeVisible();
+  await expect(about).toContainText("Short explainers on how developer tools work");
+  await expect(about).toContainText("@codingjourney");
+  await expect(about).toContainText("Explainer 75%, brainteaser 25%");
+  await expect(about.getByRole("link", { name: "Open routine" })).toHaveAttribute(
+    "href",
+    /^\/routines\/[0-9a-f-]{36}$/,
+  );
+  await expect(posts).not.toHaveText(String(allPosts));
+  const routinePosts = Number(await posts.innerText());
+  expect(routinePosts).toBeGreaterThan(0);
+  expect(routinePosts).toBeLessThan(allPosts);
+  // Every video in the window is one of the routine's Factory videos.
+  const rows = page.getByTestId("tracking-videos").locator("tbody tr");
+  await expect(rows).toHaveCount(routinePosts);
+
+  // The filter survives a reload; "Not from a routine" drops the description.
+  await page.reload();
+  await expect(page.getByTestId("routine-about")).toBeVisible();
+  await page.getByRole("combobox", { name: "Routine" }).selectOption("none");
+  await expect(page.getByTestId("routine-about")).toHaveCount(0);
+  await expect(posts).toHaveText(String(allPosts - routinePosts));
 });

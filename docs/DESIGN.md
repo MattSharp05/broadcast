@@ -142,7 +142,9 @@ in `src/` other than `tokens.css` holds a literal colour.
     10h 46m", "Paused" (account needs attention or its queue is paused) or "Nothing queued".
   - The Tag select filters columns and then fits the remaining ones in view.
 - **Tracking:** views first. Filters in one row (period 7/28/90/365 days, platform, account or
-  brand), all in the URL. A deep-teal block leads with today's views as the one big number, how
+  brand, routine), all in the URL. With a routine chosen, a white card above the hero says what
+  it's about (name, status, a sentence or two, then dates, cadence, accounts, genre mix, approval
+  and tags in grey, and Open routine). A deep-teal block leads with today's views as the one big number, how
   it compares with the average day, and yesterday; beside it average a day, best day, the last 7
   days and the above-average streak. Then the daily chart (columns, the best day in gold and
   labelled, today lighter, the average as a hairline; a metric switch that includes posts

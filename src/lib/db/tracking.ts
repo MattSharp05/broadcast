@@ -1,6 +1,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./types";
 import type { TokenTotals } from "@/lib/domain/factory/usage";
+import {
+  parseConfig,
+  routineAbout,
+  genreMixLabel,
+  type RoutineStatus,
+} from "@/lib/domain/routines";
 import type { DayTotal } from "@/lib/domain/tracking";
 
 type Db = SupabaseClient<Database>;
@@ -15,9 +21,27 @@ export interface TrackedAccount {
   syncedAt: string | null;
 }
 
-/** One account's gains on one day. */
+/** One account's gains on one day, from one routine's videos (null: videos outside a routine). */
 export interface AccountDay extends DayTotal {
   accountId: string;
+  routineId: string | null;
+}
+
+/** A routine to filter on, and what it's about (ADR 0010 → Routines). */
+export interface TrackedRoutine {
+  id: string;
+  name: string;
+  status: RoutineStatus;
+  startsAt: string;
+  endsAt: string;
+  postsPerDay: number;
+  approval: "auto" | "review";
+  accountIds: string[];
+  /** The template's description, else the start of the planner rules; may be empty. */
+  about: string;
+  /** "Explainer 60%, brainteaser 40%"; empty without a mix. */
+  genres: string;
+  tags: string[];
 }
 
 export interface TrackedVideo {
@@ -43,6 +67,8 @@ export interface TrackedVideo {
   tokens: TokenTotals | null;
   /** The Content Factory video that made it, if any. */
   productionId: string | null;
+  /** The routine that made it, if any. */
+  routineId: string | null;
 }
 
 export interface TrackingData {
@@ -50,6 +76,8 @@ export interface TrackingData {
   /** Per account per day, from the start of the previous period to today. */
   days: AccountDay[];
   videos: TrackedVideo[];
+  /** Routines with tracked videos, or running now; newest first. */
+  routines: TrackedRoutine[];
 }
 
 const VIDEO_ROWS = 1000;
@@ -64,43 +92,65 @@ export async function loadTracking(
   range: { prevFrom: string; from: string; to: string },
   timezone: string,
 ): Promise<TrackingData> {
-  const [accounts, daily, videos, gains, posts, tokens] = await Promise.all([
-    db
-      .from("social_accounts")
-      .select("id, handle, platform, tags, followers, videos_synced_at, brands(name)")
-      .eq("workspace_id", workspaceId)
-      .order("created_at"),
-    db.rpc("tracking_daily", {
-      p_workspace_id: workspaceId,
-      p_from: range.prevFrom,
-      p_to: range.to,
-    }),
-    db
-      .from("platform_videos")
-      .select(
-        "id, account_id, platform, caption, permalink, thumbnail_url, published_at, post_id, views, likes, comments, shares, saves, stats_at",
-      )
-      .eq("workspace_id", workspaceId)
-      .order("published_at", { ascending: false, nullsFirst: false })
-      .limit(VIDEO_ROWS),
-    db.rpc("tracking_video_gains", {
-      p_workspace_id: workspaceId,
-      p_from: range.from,
-      p_to: range.to,
-    }),
-    db.rpc("tracking_posts", {
-      p_workspace_id: workspaceId,
-      p_from: range.prevFrom,
-      p_to: range.to,
-      p_tz: timezone,
-    }),
-    db.rpc("tracking_video_tokens", { p_workspace_id: workspaceId }),
-  ]);
-  for (const r of [accounts, daily, videos, gains, posts, tokens]) {
+  const [accounts, daily, videos, gains, posts, tokens, videoRoutines, routines, routineAccounts] =
+    await Promise.all([
+      db
+        .from("social_accounts")
+        .select("id, handle, platform, tags, followers, videos_synced_at, brands(name)")
+        .eq("workspace_id", workspaceId)
+        .order("created_at"),
+      db.rpc("tracking_daily", {
+        p_workspace_id: workspaceId,
+        p_from: range.prevFrom,
+        p_to: range.to,
+      }),
+      db
+        .from("platform_videos")
+        .select(
+          "id, account_id, platform, caption, permalink, thumbnail_url, published_at, post_id, views, likes, comments, shares, saves, stats_at",
+        )
+        .eq("workspace_id", workspaceId)
+        .order("published_at", { ascending: false, nullsFirst: false })
+        .limit(VIDEO_ROWS),
+      db.rpc("tracking_video_gains", {
+        p_workspace_id: workspaceId,
+        p_from: range.from,
+        p_to: range.to,
+      }),
+      db.rpc("tracking_posts", {
+        p_workspace_id: workspaceId,
+        p_from: range.prevFrom,
+        p_to: range.to,
+        p_tz: timezone,
+      }),
+      db.rpc("tracking_video_tokens", { p_workspace_id: workspaceId }),
+      db.rpc("tracking_video_routines", { p_workspace_id: workspaceId }),
+      db
+        .from("routines")
+        .select(
+          "id, name, status, starts_at, ends_at, posts_per_day, approval, config, tags, routine_templates(description)",
+        )
+        .eq("workspace_id", workspaceId)
+        .order("starts_at", { ascending: false }),
+      db.from("routine_accounts").select("routine_id, account_id").eq("workspace_id", workspaceId),
+    ]);
+  for (const r of [
+    accounts,
+    daily,
+    videos,
+    gains,
+    posts,
+    tokens,
+    videoRoutines,
+    routines,
+    routineAccounts,
+  ]) {
     if (r.error) throw new Error(`Loading Tracking failed: ${r.error.message}`);
   }
   const gainBy = new Map((gains.data ?? []).map((g) => [g.video_id, g]));
   const tokensBy = new Map((tokens.data ?? []).map((t) => [t.post_id, t]));
+  const routineBy = new Map((videoRoutines.data ?? []).map((r) => [r.video_id, r.routine_id]));
+  const withVideos = new Set(routineBy.values());
   return {
     accounts: (accounts.data ?? []).map((a) => ({
       id: a.id,
@@ -114,6 +164,7 @@ export async function loadTracking(
     days: withPosts(
       (daily.data ?? []).map((d) => ({
         accountId: d.account_id,
+        routineId: d.routine_id,
         day: d.day,
         views: d.views,
         likes: d.likes,
@@ -154,23 +205,51 @@ export async function loadTracking(
             }
           : null,
         productionId: t?.production_id ?? null,
+        routineId: routineBy.get(v.id) ?? null,
       };
     }),
+    routines: (routines.data ?? [])
+      .filter((r) => withVideos.has(r.id) || r.status === "running" || r.status === "paused")
+      .map((r) => {
+        const config = parseConfig(r.config);
+        const template = r.routine_templates;
+        return {
+          id: r.id,
+          name: r.name,
+          status: r.status as RoutineStatus,
+          startsAt: r.starts_at,
+          endsAt: r.ends_at,
+          postsPerDay: r.posts_per_day,
+          approval: r.approval as "auto" | "review",
+          accountIds: (routineAccounts.data ?? [])
+            .filter((l) => l.routine_id === r.id)
+            .map((l) => l.account_id),
+          about: routineAbout({
+            templateDescription: template?.description ?? null,
+            rules: config.rules,
+          }),
+          genres: genreMixLabel(config.genreMix),
+          tags: r.tags,
+        };
+      }),
   };
 }
 
-/** Adds each account's posts per day to its day rows (a day with posts but no gains gets a row). */
+/** Adds each account's (and routine's) posts per day to its day rows (a day with posts but no gains gets a row). */
 function withPosts(
   days: AccountDay[],
-  posts: readonly { account_id: string; day: string; posts: number }[],
+  posts: readonly { account_id: string; routine_id: string | null; day: string; posts: number }[],
 ): AccountDay[] {
-  const byKey = new Map(days.map((d) => [`${d.accountId}|${d.day}`, d]));
+  const key = (accountId: string, routineId: string | null, day: string) =>
+    `${accountId}|${routineId ?? ""}|${day}`;
+  const byKey = new Map(days.map((d) => [key(d.accountId, d.routineId, d.day), d]));
   for (const p of posts) {
-    const row = byKey.get(`${p.account_id}|${p.day}`);
+    const row = byKey.get(key(p.account_id, p.routine_id, p.day));
     if (row) row.posts = p.posts;
     else {
       const added = {
         accountId: p.account_id,
+        routineId: p.routine_id,
         day: p.day,
         views: 0,
         likes: 0,
@@ -179,7 +258,7 @@ function withPosts(
         saves: 0,
         posts: p.posts,
       };
-      byKey.set(`${p.account_id}|${p.day}`, added);
+      byKey.set(key(p.account_id, p.routine_id, p.day), added);
       days.push(added);
     }
   }

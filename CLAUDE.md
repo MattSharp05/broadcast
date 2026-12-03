@@ -7,7 +7,7 @@ backlog of videos. A scheduler publishes due posts through the platforms' offici
 the dashboard's **Add content** or `POST /api/content` (used by video-editor sessions). The
 dashboard has six tabs: Workflow (a pan/zoom canvas of every account's timeline around "now"),
 Tracking (daily and total views and posts for every video on the accounts, synced hourly and on
-page load, filterable by period, platform and account, plus the Claude tokens each Factory video
+page load, filterable by period, platform, account and routine (with a note on what the routine is about), plus the Claude tokens each Factory video
 used, reported by a hook in video-editor; ADR 0010),
 Accounts (a table with tags, descriptions and the Add account wizard), Content Factory (one page
 per video: idea → style → avatar → voice → music → render → rework → caption → schedule, run by

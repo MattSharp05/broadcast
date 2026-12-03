@@ -2707,6 +2707,7 @@ export type Database = {
           comments: number;
           day: string;
           likes: number;
+          routine_id: string;
           saves: number;
           shares: number;
           views: number;
@@ -2718,6 +2719,7 @@ export type Database = {
           account_id: string;
           day: string;
           posts: number;
+          routine_id: string;
         }[];
       };
       tracking_video_gains: {
@@ -2728,6 +2730,13 @@ export type Database = {
           likes: number;
           video_id: string;
           views: number;
+        }[];
+      };
+      tracking_video_routines: {
+        Args: { p_workspace_id: string };
+        Returns: {
+          routine_id: string;
+          video_id: string;
         }[];
       };
       tracking_video_tokens: {

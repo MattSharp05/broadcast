@@ -834,3 +834,41 @@ export function fromLocalInput(value: string, timezone: string): Date | null {
   if (mo < 1 || mo > 12 || d < 1 || d > 31 || h > 23 || mi > 59) return null;
   return zonedTimeToUtc({ year: y, month: mo, day: d }, h * 60 + mi, timezone);
 }
+
+// ───────────────────────────── describing a routine ─────────────────────────────
+
+const ABOUT_MAX = 240;
+
+/** "Explainer 60%, brainteaser 40%" (shares rounded; empty for no mix). */
+export function genreMixLabel(mix: readonly GenreShare[]): string {
+  const total = mix.reduce((s, g) => s + Math.max(0, g.weight), 0);
+  if (total <= 0) return "";
+  return mix
+    .filter((g) => g.weight > 0)
+    .map((g, i) => {
+      const name = i === 0 ? g.genre.charAt(0).toUpperCase() + g.genre.slice(1) : g.genre;
+      return `${name} ${Math.round((g.weight / total) * 100)}%`;
+    })
+    .join(", ");
+}
+
+/**
+ * What a routine is about, for Tracking's routine filter (ADR 0010 → Routines): its template's
+ * description, else the start of its planner rules (whole sentences, up to ~240 characters).
+ * Empty when neither says anything.
+ */
+export function routineAbout(r: { templateDescription: string | null; rules: string }): string {
+  const description = r.templateDescription?.trim();
+  if (description) return description;
+  const rules = r.rules.replace(/\s+/g, " ").trim();
+  if (rules.length <= ABOUT_MAX) return rules;
+  const sentences = rules.match(/[^.!?]+[.!?]+(\s|$)/g) ?? [];
+  let out = "";
+  for (const s of sentences) {
+    if ((out + s).trim().length > ABOUT_MAX) break;
+    out += s;
+  }
+  if (out.trim()) return out.trim();
+  const cut = rules.slice(0, ABOUT_MAX);
+  return `${cut.slice(0, cut.lastIndexOf(" ") > 0 ? cut.lastIndexOf(" ") : ABOUT_MAX)}…`;
+}

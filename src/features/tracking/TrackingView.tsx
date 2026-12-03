@@ -1,14 +1,25 @@
 "use client";
 
-import { ExternalLink, RefreshCw, Search, TrendingDown, TrendingUp } from "lucide-react";
+import {
+  ArrowRight,
+  ExternalLink,
+  RefreshCw,
+  Search,
+  TrendingDown,
+  TrendingUp,
+} from "lucide-react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/Button";
 import { PageHeader } from "@/components/PageHeader";
 import { PlatformGlyph } from "@/components/PlatformGlyph";
-import type { TrackedVideo, TrackingData } from "@/lib/db/tracking";
+import { StatusDot } from "@/components/StatusDot";
+import { ROUTINE_TONES } from "@/features/routines/tones";
+import type { TrackedRoutine, TrackedVideo, TrackingData } from "@/lib/db/tracking";
 import { NO_TOKENS, addTotals, tokenBreakdown, totalTokens } from "@/lib/domain/factory/usage";
-import { compactCount } from "@/lib/domain/format";
+import { compactCount, shortDate } from "@/lib/domain/format";
+import { ROUTINE_STATUS_LABELS } from "@/lib/domain/routines";
 import {
   RANGES,
   freshness,
@@ -68,6 +79,9 @@ interface TrackingViewProps {
   days: { from: string; to: string; prevFrom: string; prevTo: string; days: number };
   initialAccount: string;
   initialPlatform: string;
+  /** "all", "none" (videos outside a routine) or a routine id. */
+  initialRoutine: string;
+  timezone: string;
   refresh: (force: boolean) => Promise<{ synced: number; failed: number }>;
 }
 
@@ -77,12 +91,20 @@ export function TrackingView({
   days,
   initialAccount,
   initialPlatform,
+  initialRoutine,
+  timezone,
   refresh,
 }: TrackingViewProps) {
   const router = useRouter();
   const pathname = usePathname();
   const [platform, setPlatform] = useState(initialPlatform);
   const [account, setAccount] = useState(initialAccount);
+  const [routine, setRoutine] = useState(
+    initialRoutine === "none" || data.routines.some((r) => r.id === initialRoutine)
+      ? initialRoutine
+      : "all",
+  );
+  const routineShown = data.routines.find((r) => r.id === routine) ?? null;
   const [metric, setMetric] = useState<Metric>("views");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortId>("range");
@@ -146,27 +168,35 @@ export function TrackingView({
     );
   }, [data.accounts, platform, account]);
 
+  // In view: the accounts above, and the routine that made the video (ADR 0010 → Routines).
+  const shown = useMemo(() => {
+    const routineOk = (id: string | null) =>
+      routine === "all" ? true : routine === "none" ? id === null : id === routine;
+    return (x: { accountId: string; routineId: string | null }) =>
+      inView.has(x.accountId) && routineOk(x.routineId);
+  }, [inView, routine]);
+
   const summary = useMemo(() => {
-    const rows = data.days.filter((d) => inView.has(d.accountId));
+    const rows = data.days.filter(shown);
     return summarize({
       rows: rows.filter((d) => d.day >= days.from),
       previousRows: rows.filter((d) => d.day <= days.prevTo),
       from: days.from,
       to: days.to,
     });
-  }, [data.days, inView, days]);
+  }, [data.days, shown, days]);
 
   const byAccount = useMemo(() => {
     const totals = new Map<string, number>();
     for (const d of data.days) {
-      if (!inView.has(d.accountId) || d.day < days.from) continue;
+      if (!shown(d) || d.day < days.from) continue;
       totals.set(d.accountId, (totals.get(d.accountId) ?? 0) + d.views);
     }
     return data.accounts
-      .filter((a) => inView.has(a.id))
+      .filter((a) => inView.has(a.id) && (routine === "all" || totals.has(a.id)))
       .map((a) => ({ account: a, views: totals.get(a.id) ?? 0 }))
       .sort((a, b) => b.views - a.views);
-  }, [data.days, data.accounts, inView, days.from]);
+  }, [data.days, data.accounts, inView, shown, routine, days.from]);
 
   const byWeekday = useMemo(() => {
     const sums = Array.from({ length: 7 }, () => ({ total: 0, n: 0 }));
@@ -187,9 +217,7 @@ export function TrackingView({
 
   const videos = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = data.videos
-      .filter((v) => inView.has(v.accountId))
-      .filter((v) => !q || v.caption.toLowerCase().includes(q));
+    const list = data.videos.filter(shown).filter((v) => !q || v.caption.toLowerCase().includes(q));
     const by: Record<SortId, (v: TrackedVideo) => number> = {
       range: (v) => v.rangeViews,
       total: (v) => v.views ?? -1,
@@ -198,21 +226,18 @@ export function TrackingView({
       tokens: (v) => (v.tokens ? totalTokens(v.tokens) : -1),
     };
     return [...list].sort((a, b) => by[sort](b) - by[sort](a));
-  }, [data.videos, inView, query, sort]);
+  }, [data.videos, shown, query, sort]);
 
   // Claude tokens for the videos in view published in the period (ADR 0010 → Tokens).
   const tokenStats = useMemo(() => {
     const made = data.videos.filter(
-      (v) =>
-        inView.has(v.accountId) &&
-        v.publishedAt !== null &&
-        v.publishedAt.slice(0, 10) >= days.from,
+      (v) => shown(v) && v.publishedAt !== null && v.publishedAt.slice(0, 10) >= days.from,
     );
     const reported = made.filter((v) => v.tokens !== null);
     const sum = reported.reduce((t, v) => addTotals(t, v.tokens ?? NO_TOKENS), NO_TOKENS);
     const views = reported.reduce((n, v) => n + v.rangeViews, 0);
     return { posted: made.length, reported: reported.length, sum, views };
-  }, [data.videos, inView, days.from]);
+  }, [data.videos, shown, days.from]);
   const tokensUsed = totalTokens(tokenStats.sum);
 
   // Lifetime views of the videos in view posted in the period.
@@ -221,14 +246,11 @@ export function TrackingView({
       viewsPerVideo(
         data.videos
           .filter(
-            (v) =>
-              inView.has(v.accountId) &&
-              v.publishedAt !== null &&
-              v.publishedAt.slice(0, 10) >= days.from,
+            (v) => shown(v) && v.publishedAt !== null && v.publishedAt.slice(0, 10) >= days.from,
           )
           .map((v) => v.views),
       ),
-    [data.videos, inView, days.from],
+    [data.videos, shown, days.from],
   );
 
   const accountById = new Map(data.accounts.map((a) => [a.id, a]));
@@ -253,7 +275,7 @@ export function TrackingView({
             label: "",
           },
           { value: full(videos.length), label: videos.length === 1 ? "video" : "videos" },
-          { value: inView.size, label: inView.size === 1 ? "account" : "accounts" },
+          { value: byAccount.length, label: byAccount.length === 1 ? "account" : "accounts" },
         ]}
         actions={
           <Button onClick={refreshNow} disabled={refreshing} data-testid="tracking-refresh">
@@ -337,8 +359,39 @@ export function TrackingView({
               </optgroup>
             ))}
           </select>
+          {data.routines.length > 0 ? (
+            <select
+              className={styles.select}
+              aria-label="Routine"
+              value={routine}
+              onChange={(e) => {
+                setRoutine(e.target.value);
+                setParam("routine", e.target.value, "all");
+              }}
+            >
+              <option value="all">All videos</option>
+              <option value="none">Not from a routine</option>
+              <optgroup label="Routines">
+                {data.routines.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}
+                  </option>
+                ))}
+              </optgroup>
+            </select>
+          ) : null}
           {refreshNote ? <p className={styles.note}>{refreshNote}</p> : null}
         </div>
+
+        {routineShown ? (
+          <RoutineAbout
+            routine={routineShown}
+            handles={data.accounts
+              .filter((a) => routineShown.accountIds.includes(a.id))
+              .map((a) => `@${a.handle}`)}
+            timezone={timezone}
+          />
+        ) : null}
 
         {noData ? (
           <section className={styles.empty}>
@@ -768,3 +821,50 @@ function Total({ label, value }: { label: string; value: number }) {
 }
 
 export type { DayTotal };
+
+/** What the routine in view is about, above its numbers (ADR 0010 → Routines). */
+function RoutineAbout({
+  routine,
+  handles,
+  timezone,
+}: {
+  routine: TrackedRoutine;
+  handles: string[];
+  timezone: string;
+}) {
+  const facts = [
+    `${shortDate(new Date(routine.startsAt), timezone)} to ${shortDate(new Date(routine.endsAt), timezone)}`,
+    `${routine.postsPerDay} ${routine.postsPerDay === 1 ? "post" : "posts"} a day`,
+    handles.join(", "),
+    routine.genres,
+    routine.approval === "auto" ? "Posts automatically" : "Each video waits for your review",
+  ].filter(Boolean);
+  return (
+    <section className={styles.routine} aria-label="Routine" data-testid="routine-about">
+      <div className={styles.routineHead}>
+        <h2>{routine.name}</h2>
+        <StatusDot tone={ROUTINE_TONES[routine.status]}>
+          {ROUTINE_STATUS_LABELS[routine.status]}
+        </StatusDot>
+        <Link href={`/routines/${routine.id}`} className={styles.routineLink}>
+          Open routine
+          <ArrowRight aria-hidden="true" />
+        </Link>
+      </div>
+      <p className={routine.about ? undefined : styles.routineQuiet}>
+        {routine.about ||
+          "No description yet. Its template's description or the planner rules would show here."}
+      </p>
+      <ul className={styles.routineFacts}>
+        {facts.map((f) => (
+          <li key={f}>{f}</li>
+        ))}
+        {routine.tags.map((t) => (
+          <li key={`tag:${t}`} className={styles.routineTag}>
+            {t}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

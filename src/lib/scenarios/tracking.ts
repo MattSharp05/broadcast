@@ -53,6 +53,51 @@ const ACCOUNTS = [
 /** @codingjourney's videos from the last 30 days: every other one was made by the Factory. */
 const FACTORY_DAYS = 30;
 
+/** Every other Factory video (every 4th of @codingjourney's) came from this routine. */
+const ROUTINE_ID = stableUuid(NAME, "routine", "explainers");
+const ROUTINE_TEMPLATE_ID = stableUuid(NAME, "routine-template", "explainers");
+
+/** A month-long routine on @codingjourney, part way through, with its template's description. */
+function explainerRoutine(seed: SandboxSeed, accountId: string, now: Date): void {
+  const config = {
+    references: [],
+    styles: [],
+    genreMix: [
+      { genre: "explainer", weight: 3 },
+      { genre: "brainteaser", weight: 1 },
+    ],
+    voices: [],
+    music: [],
+    useAvatar: false,
+    avatarId: null,
+    rules: "One idea a video, under 45 seconds. Open on the question, answer by second 20.",
+  };
+  seed.factory.routineTemplates.push({
+    id: ROUTINE_TEMPLATE_ID,
+    name: "Dev explainers",
+    description:
+      "Short explainers on how developer tools work (git, context windows, embeddings), with a brainteaser every fourth video to test whether questions hook better than answers.",
+    config,
+  });
+  seed.factory.routines.push({
+    id: ROUTINE_ID,
+    template_id: ROUTINE_TEMPLATE_ID,
+    name: "Dev explainers, 6 weeks",
+    status: "running",
+    starts_at: new Date(now.getTime() - FACTORY_DAYS * DAY_MS).toISOString(),
+    ends_at: new Date(now.getTime() + 12 * DAY_MS).toISOString(),
+    posts_per_day: 1,
+    window_start: "17:00",
+    window_end: "20:00",
+    approval: "auto",
+    config,
+    tags: ["Explainers"],
+    planned_at: new Date(now.getTime() - (FACTORY_DAYS + 1) * DAY_MS).toISOString(),
+    approved_at: new Date(now.getTime() - (FACTORY_DAYS + 1) * DAY_MS).toISOString(),
+  });
+  seed.factory.routineAccounts.push({ routine_id: ROUTINE_ID, account_id: accountId });
+}
+
 /**
  * A Content Factory video behind a published post, with the tokens its sessions reported (one
  * session per step, Opus with a little Haiku in subagents). Returns the post's id.
@@ -106,6 +151,7 @@ function factoryVideo(
     caption: v.caption,
     media_id: mediaAssetId,
     post_id: postId,
+    routine_id: v.n % 4 === 0 ? ROUTINE_ID : null,
   });
   for (const step of ["idea", "script", "style", "visuals", "render"]) {
     const scale = step === "render" ? 3 : step === "visuals" ? 2 : 1;
@@ -146,7 +192,7 @@ function factoryVideo(
 export const tracking: Scenario = {
   name: NAME,
   description:
-    "Three accounts with 90 days of daily views on every video; @codingjourney's recent Factory videos have token counts. Opens Tracking.",
+    "Three accounts with 90 days of daily views on every video; @codingjourney's recent Factory videos have token counts, and half of them came from a running routine. Opens Tracking.",
   page: "/tracking",
   build: ({ now, rng }) => {
     const seed = emptySeed(TIMEZONE);
@@ -169,6 +215,7 @@ export const tracking: Scenario = {
         created_at: new Date(now.getTime() - (90 - ai) * DAY_MS).toISOString(),
       });
       seed.fakeAccounts.push({ account_id: accountId, failure_mode: null, failures_left: null });
+      if (a.key === "cj") explainerRoutine(seed, accountId, now);
 
       for (let n = 0; n * a.every < TRACKING_DAYS; n += 1) {
         const ageDays = n * a.every + rng() * 0.8;

@@ -208,6 +208,80 @@
   gap: 20px;
 }
 
+/* ───── routine in view ───── */
+.routine {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 22px;
+  border-radius: var(--r);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.routineHead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.routineHead h2 {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+
+.routineLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+
+.routineLink:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.routineLink svg {
+  width: 14px;
+  height: 14px;
+}
+
+.routine > p {
+  max-width: 760px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.routine > p.routineQuiet {
+  color: var(--ink-3);
+}
+
+.routineFacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.routineFacts li + li::before {
+  content: "·";
+  margin: 0 8px;
+}
+
+.routineFacts li.routineTag {
+  color: var(--ink-2);
+}
+
 /* ───── chart ───── */
 .chart {
   position: relative;

@@ -141,7 +141,50 @@ describe("video sync", () => {
       expected.set(key, (expected.get(key) ?? 0) + 1);
     }
     expect(expected.size).toBeGreaterThan(10);
-    expect(new Map(data.map((r) => [`${r.account_id}|${r.day}`, r.posts]))).toEqual(expected);
+    const got = new Map<string, number>();
+    for (const r of data) {
+      const key = `${r.account_id}|${r.day}`;
+      got.set(key, (got.get(key) ?? 0) + r.posts);
+    }
+    expect(got).toEqual(expected);
+  });
+
+  it("splits the days and posts by the routine that made each video", async () => {
+    const routine = stableUuid("tracking", "routine", "explainers");
+    const { data: links, error } = await admin.rpc("tracking_video_routines", {
+      p_workspace_id: SANDBOX,
+    });
+    if (error) throw error;
+    // Every 4th @codingjourney video of the last 30 days, through its Factory video.
+    expect(links.length).toBeGreaterThan(3);
+    expect(links.every((l) => l.routine_id === routine)).toBe(true);
+    const mine = new Set(links.map((l) => l.video_id));
+
+    const rows = await daily();
+    const fromRoutine = rows.filter((r) => r.routine_id === routine);
+    expect(fromRoutine.length).toBeGreaterThan(0);
+    expect(fromRoutine.every((r) => r.account_id === CJ)).toBe(true);
+    // The routine's rows hold exactly its videos' gains.
+    const { data: gains } = await admin
+      .from("platform_video_days")
+      .select("video_id, views_gain")
+      .eq("workspace_id", SANDBOX)
+      .gte("day", addDays(TODAY, -27))
+      .in("video_id", [...mine]);
+    const expected = (gains ?? []).reduce((n, g) => n + (g.views_gain ?? 0), 0);
+    expect(fromRoutine.reduce((n, r) => n + r.views, 0)).toBe(expected);
+
+    const { data: posts } = await admin.rpc("tracking_posts", {
+      p_workspace_id: SANDBOX,
+      p_from: addDays(TODAY, -27),
+      p_to: TODAY,
+      p_tz: "Europe/London",
+    });
+    const routinePosts = (posts ?? [])
+      .filter((r) => r.routine_id === routine)
+      .reduce((n, r) => n + r.posts, 0);
+    expect(routinePosts).toBeGreaterThan(0);
+    expect(routinePosts).toBeLessThanOrEqual(links.length);
   });
 
   it("adds up each posted Factory video's tokens", async () => {

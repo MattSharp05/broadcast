@@ -14,8 +14,8 @@ export const metadata: Metadata = {
 
 /**
  * Tracking (ADR 0010): views and metrics for every video on every connected account, daily views
- * first. The range comes from the URL (?range=7d|28d|90d|365d); platform and account filters are
- * applied in the browser. Opening the page fetches fresh numbers for accounts older than 15 min.
+ * first. The range comes from the URL (?range=7d|28d|90d|365d); platform, account and routine filters
+ * are applied in the browser. Opening the page fetches fresh numbers for accounts older than 15 min.
  */
 export default async function TrackingPage({
   searchParams,
@@ -38,6 +38,8 @@ export default async function TrackingPage({
       days={days}
       initialAccount={typeof params.account === "string" ? params.account : "all"}
       initialPlatform={typeof params.platform === "string" ? params.platform : "all"}
+      initialRoutine={typeof params.routine === "string" ? params.routine : "all"}
+      timezone={timezone}
       refresh={refreshVideos}
     />
   );

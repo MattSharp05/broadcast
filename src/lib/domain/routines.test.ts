@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  genreMixLabel,
+  routineAbout,
   cadenceLabel,
   duplicateOf,
   fakePlan,
@@ -339,5 +341,33 @@ describe("local inputs", () => {
     expect(at?.toISOString()).toBe("2026-11-26T08:30:00.000Z");
     expect(toLocalInput(at ?? new Date(0), "Europe/Madrid")).toBe("2026-11-26T09:30");
     expect(fromLocalInput("nope", "UTC")).toBeNull();
+  });
+});
+
+describe("describing a routine", () => {
+  it("labels the genre mix", () => {
+    expect(
+      genreMixLabel([
+        { genre: "explainer", weight: 3 },
+        { genre: "brainteaser", weight: 2 },
+      ]),
+    ).toBe("Explainer 60%, brainteaser 40%");
+    expect(genreMixLabel([])).toBe("");
+  });
+
+  it("prefers the template's description, then the start of the rules", () => {
+    expect(routineAbout({ templateDescription: " Trip tips. ", rules: "x" })).toBe("Trip tips.");
+    expect(routineAbout({ templateDescription: null, rules: "Short  rules.\n" })).toBe(
+      "Short rules.",
+    );
+    const long = `${"First sentence that sets the tone. ".repeat(10)}Last.`;
+    const about = routineAbout({ templateDescription: "", rules: long });
+    expect(about.length).toBeLessThanOrEqual(240);
+    expect(about.endsWith("tone.")).toBe(true);
+    const noStops = "word ".repeat(80);
+    expect(routineAbout({ templateDescription: null, rules: noStops }).endsWith("word…")).toBe(
+      true,
+    );
+    expect(routineAbout({ templateDescription: null, rules: "" })).toBe("");
   });
 });

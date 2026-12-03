@@ -41,6 +41,14 @@ age-based schedule per post (`collectStats`), so numbers lagged.
 - **Views a video.** The average lifetime views of the videos in view posted in the period
   (`viewsPerVideo`), with the median beside it, since one viral video can pull the average far
   above the typical one. Videos whose counts haven't been fetched yet are left out.
+- **Routines.** A video belongs to a routine through Broadcast's post: the routine slot that
+  posted it, else the Factory video behind it (`productions.routine_id`).
+  `tracking_video_routines` (migration 0024) lists them, and `tracking_daily` and
+  `tracking_posts` group by routine too (null outside one), so a routine filters every figure
+  like an account does. The filter offers routines with tracked videos or running now, plus "Not
+  from a routine". With one chosen, a card at the top says what it's about (`routineAbout`: its
+  template's description, else the start of its planner rules), its dates, cadence, accounts,
+  genre mix, approval and tags, and links to it.
 - **Tokens.** Claude Code sessions in video-editor make the Factory's videos, and each one's
   transcript records the tokens of every API response. A Stop/SessionEnd hook there
   (`scripts/claude-usage-hook.mjs`) sums them per model and posts the running total to

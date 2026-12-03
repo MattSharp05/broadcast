@@ -7,6 +7,7 @@ import {
   parseRange,
   rangeDays,
   summarize,
+  viewsPerVideo,
   type Counts,
   type DayTotal,
 } from "./tracking";
@@ -195,5 +196,13 @@ describe("freshness", () => {
     expect(freshness(new Date("2026-12-01T11:59:40Z"), now)).toBe("Updated just now");
     expect(freshness(new Date("2026-12-01T11:57:00Z"), now)).toBe("Updated 3 min ago");
     expect(freshness(new Date("2026-12-01T09:00:00Z"), now)).toBe("Updated 3 h ago");
+  });
+});
+
+describe("viewsPerVideo", () => {
+  it("averages known views and gives the median", () => {
+    expect(viewsPerVideo([100, null, 300, 2000])).toEqual({ videos: 3, average: 800, median: 300 });
+    expect(viewsPerVideo([10, 20, 30, 40])).toMatchObject({ median: 25 });
+    expect(viewsPerVideo([null])).toEqual({ videos: 0, average: null, median: null });
   });
 });

@@ -232,6 +232,27 @@ export function summarize(input: {
   };
 }
 
+/**
+ * Views a video: lifetime views of the videos posted in the period (null views, not fetched
+ * yet, are left out). The median shows the typical video when one goes viral.
+ */
+export function viewsPerVideo(views: readonly (number | null)[]): {
+  videos: number;
+  average: number | null;
+  median: number | null;
+} {
+  const known = views.filter((v): v is number => v !== null).sort((a, b) => a - b);
+  if (known.length === 0) return { videos: 0, average: null, median: null };
+  const mid = Math.floor(known.length / 2);
+  const median =
+    known.length % 2 === 1 ? (known[mid] ?? 0) : ((known[mid - 1] ?? 0) + (known[mid] ?? 0)) / 2;
+  return {
+    videos: known.length,
+    average: known.reduce((s, v) => s + v, 0) / known.length,
+    median,
+  };
+}
+
 /** "Updated 3 min ago" for the page header. */
 export function freshness(syncedAt: Date | null, now: Date): string {
   if (!syncedAt) return "Not updated yet";

@@ -9,7 +9,14 @@ import { PlatformGlyph } from "@/components/PlatformGlyph";
 import type { TrackedVideo, TrackingData } from "@/lib/db/tracking";
 import { NO_TOKENS, addTotals, tokenBreakdown, totalTokens } from "@/lib/domain/factory/usage";
 import { compactCount } from "@/lib/domain/format";
-import { RANGES, freshness, summarize, type DayTotal, type RangeId } from "@/lib/domain/tracking";
+import {
+  RANGES,
+  freshness,
+  summarize,
+  viewsPerVideo,
+  type DayTotal,
+  type RangeId,
+} from "@/lib/domain/tracking";
 import { DailyChart, type Metric } from "./DailyChart";
 import styles from "./tracking.module.css";
 
@@ -207,6 +214,22 @@ export function TrackingView({
     return { posted: made.length, reported: reported.length, sum, views };
   }, [data.videos, inView, days.from]);
   const tokensUsed = totalTokens(tokenStats.sum);
+
+  // Lifetime views of the videos in view posted in the period.
+  const perVideo = useMemo(
+    () =>
+      viewsPerVideo(
+        data.videos
+          .filter(
+            (v) =>
+              inView.has(v.accountId) &&
+              v.publishedAt !== null &&
+              v.publishedAt.slice(0, 10) >= days.from,
+          )
+          .map((v) => v.views),
+      ),
+    [data.videos, inView, days.from],
+  );
 
   const accountById = new Map(data.accounts.map((a) => [a.id, a]));
   const syncedTimes = data.accounts
@@ -438,10 +461,17 @@ export function TrackingView({
                   on average
                 </small>
               </div>
-              <Total label="Likes" value={summary.total.likes} />
-              <Total label="Comments" value={summary.total.comments} />
-              <Total label="Shares" value={summary.total.shares} />
-              <Total label="Saves" value={summary.total.saves} />
+              <div>
+                <dt>Views a video</dt>
+                <dd data-testid="views-per-video">
+                  {perVideo.average === null ? "—" : full(perVideo.average)}
+                </dd>
+                <small>
+                  {perVideo.median === null
+                    ? "No videos posted in this period"
+                    : `median ${full(perVideo.median)}, ${perVideo.videos} ${perVideo.videos === 1 ? "video" : "videos"} posted`}
+                </small>
+              </div>
               <div>
                 <dt>Engagement</dt>
                 <dd>
@@ -451,6 +481,10 @@ export function TrackingView({
                 </dd>
                 <small>likes, comments, shares and saves per view</small>
               </div>
+              <Total label="Likes" value={summary.total.likes} />
+              <Total label="Comments" value={summary.total.comments} />
+              <Total label="Shares" value={summary.total.shares} />
+              <Total label="Saves" value={summary.total.saves} />
             </dl>
 
             <div className={styles.split}>
@@ -514,7 +548,7 @@ export function TrackingView({
                 </div>
               </header>
               {tokenStats.reported > 0 ? (
-                <dl className={styles.totals} data-testid="tokens">
+                <dl className={`${styles.totals} ${styles.six}`} data-testid="tokens">
                   <div>
                     <dt>Tokens used</dt>
                     <dd data-testid="tokens-total" title={tokenBreakdown(tokenStats.sum, full)}>

@@ -16,6 +16,8 @@ test("today's views lead, and the filters narrow everything", async ({ page, loa
   // Posts a day: the total and its average, and a chart of its own.
   await expect(page.getByTestId("posts-total")).toHaveText(/^[1-9]\d*$/);
   await expect(page.getByTestId("posts-per-day")).toHaveText(/^\d+(\.\d)? a day on average$/);
+  // Views a video: the average lifetime views of the videos posted in the period.
+  await expect(page.getByTestId("views-per-video")).toHaveText(/^[\d,]+$/);
   await page.getByRole("tab", { name: "Posts" }).click();
   await expect(page.getByRole("heading", { name: "Daily posts" })).toBeVisible();
   await page.getByRole("tab", { name: "Views" }).click();

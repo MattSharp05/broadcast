@@ -38,6 +38,9 @@ age-based schedule per post (`collectStats`), so numbers lagged.
   local day (workspace timezone), from `platform_videos`, so it covers the same videos as the
   views. The page shows it as a chart metric, in each day's tooltip, and as a total with its
   average over full days.
+- **Views a video.** The average lifetime views of the videos in view posted in the period
+  (`viewsPerVideo`), with the median beside it, since one viral video can pull the average far
+  above the typical one. Videos whose counts haven't been fetched yet are left out.
 - **Tokens.** Claude Code sessions in video-editor make the Factory's videos, and each one's
   transcript records the tokens of every API response. A Stop/SessionEnd hook there
   (`scripts/claude-usage-hook.mjs`) sums them per model and posts the running total to

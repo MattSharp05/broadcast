@@ -61,6 +61,13 @@ test("Refresh fetches the latest numbers and keeps the history", async ({ page, 
 test("searching the videos window", async ({ page, loadScenario }) => {
   await loadScenario("tracking", { path: "/tracking" });
   const rows = page.getByTestId("tracking-videos").locator("tbody tr");
+  // Newest first by default.
+  await expect(page.getByLabel("Sort videos")).toHaveValue("newest");
+  const dates = await rows
+    .locator("time")
+    .evaluateAll((els) => els.map((e) => e.getAttribute("datetime") ?? ""));
+  expect(dates.length).toBeGreaterThan(1);
+  expect(dates).toEqual([...dates].sort().reverse());
   await page.getByRole("searchbox", { name: "Search videos" }).fill("moon");
   await expect(rows.first()).toContainText("How the moon causes tides");
   for (const text of await rows.allInnerTexts()) expect(text).toContain("moon");

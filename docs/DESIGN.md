@@ -151,7 +151,7 @@ in `src/` other than `tokens.css` holds a literal colour.
   published a day; the tooltip also says how many posts went out that day), a hairline-topped
   totals row (views, posts with their average a day, views a video (average lifetime views of the videos posted in the period, with the median), engagement, then likes, comments, shares and saves), by account and by weekday, a Claude tokens card (tokens used by the Factory videos posted in the period, the
   average a video, output, input, cache reads, views per 1K tokens), and the videos table as a
-  440px scrolling window with search and sort (a Tokens column links to the Factory video). Opening the page fetches fresh numbers when the last sync is over 15 minutes old.
+  440px scrolling window with search and sort (newest first by default; a Tokens column links to the Factory video). Opening the page fetches fresh numbers when the last sync is over 15 minutes old.
 - **Accounts:** a table in one bordered surface, grouped by brand (group rows). Columns: Account
   (avatar, handle linked to the profile, platform), Status (dot + word + reason), Tags (inline
   add/remove), Description (inline textarea, autosaves), Followers, Slots a day, Backlog,

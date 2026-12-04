@@ -60,9 +60,9 @@ function dayName(day: string, style: "long" | "short" = "short"): string {
 }
 
 const SORTS = [
+  { id: "newest", label: "Newest" },
   { id: "range", label: "Views in period" },
   { id: "total", label: "All-time views" },
-  { id: "newest", label: "Newest" },
   { id: "engagement", label: "Engagement" },
   { id: "tokens", label: "Most tokens" },
 ] as const;
@@ -107,7 +107,7 @@ export function TrackingView({
   const routineShown = data.routines.find((r) => r.id === routine) ?? null;
   const [metric, setMetric] = useState<Metric>("views");
   const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<SortId>("range");
+  const [sort, setSort] = useState<SortId>("newest");
   const [refreshing, startRefresh] = useTransition();
   const [refreshNote, setRefreshNote] = useState<string | null>(null);
   const loaded = useRef(false);
@@ -752,7 +752,15 @@ export function TrackingView({
                               </span>
                             </span>
                           </th>
-                          <td>{v.publishedAt ? dayName(v.publishedAt.slice(0, 10)) : "—"}</td>
+                          <td>
+                            {v.publishedAt ? (
+                              <time dateTime={v.publishedAt}>
+                                {dayName(v.publishedAt.slice(0, 10))}
+                              </time>
+                            ) : (
+                              "—"
+                            )}
+                          </td>
                           <td className={styles.num}>
                             <b>{full(v.rangeViews)}</b>
                           </td>

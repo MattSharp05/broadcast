@@ -106,6 +106,15 @@ describe("brand kits", () => {
     });
     expect(badPath.error).not.toBeNull();
 
+    const otherBrand = await owner.from("brand_assets").insert({
+      workspace_id: SANDBOX,
+      brand_id: brandId,
+      kind: "logo",
+      format: "png",
+      storage_path: "brands/00000000-0000-4000-8000-0000000000ff/logo.png",
+    });
+    expect(otherBrand.error).not.toBeNull();
+
     await admin.from("brands").delete().eq("id", brandId);
     const left = await admin.from("brand_assets").select("id").eq("brand_id", brandId);
     expect(left.data).toEqual([]);

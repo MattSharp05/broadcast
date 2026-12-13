@@ -26,10 +26,12 @@ create table public.brand_assets (
   format public.brand_asset_format not null,
   width integer check (width is null or width > 0),
   height integer check (height is null or height > 0),
-  storage_path text not null check (storage_path like 'brands/%'),
+  storage_path text not null,
   chosen boolean not null default false,
   created_at timestamptz not null default now(),
   unique (storage_path),
+  -- Each asset's file sits under its own brand's folder.
+  check (storage_path like 'brands/' || brand_id::text || '/%'),
   foreign key (brand_id, workspace_id)
     references public.brands (id, workspace_id) on delete cascade
 );

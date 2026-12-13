@@ -249,6 +249,9 @@ describe("planner API", () => {
     expect(techniques).toContain("refutation");
     const structures = brief.allowed.structures.map((s) => s.id);
     expect(structures).toContain("misconception-correction-demo");
+    // What the numbers say (ADR 0012); the routine scenarios have no snapshots yet.
+    expect(brief).toHaveProperty("insights.readings", []);
+    expect(brief).toHaveProperty("insights.stats.by_structure", []);
     expect(Object.values(brief.routine.genre_targets).reduce((a, b) => a + b, 0)).toBe(
       brief.slots.length,
     );

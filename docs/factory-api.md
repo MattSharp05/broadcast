@@ -20,7 +20,8 @@ NOTE=shorter hook            (only on a redo)
 BATCH=<review batch id>      (only on STEP=revise)
 ```
 
-`STEP` is one of the pipeline steps below; `revise`: answer a batch of Matthew's notes on a
+`STEP` is one of the pipeline steps below; `insights` (the daily readings session, see "Insights
+readings"); `revise`: answer a batch of Matthew's notes on a
 version with a new version (see "Versions and revise"); or, for a routine (ADR 0009), `all` (run
 every step of the video) or `plan` (write a routine's briefs). See "Routines".
 
@@ -368,6 +369,64 @@ checkpoint carries four more fields:
 
 Broadcast then saves the pack, runs the ready-to-post checks and, depending on the routine's
 approval, schedules the video at its slot or leaves it for Matthew. Still never queue it yourself.
+
+### Insights in the planner brief (ADR 0012)
+The brief also has `insights`: what the numbers say so far.
+
+```
+"insights": {
+  "readings": [{"post_id","title","account","age","hook_technique","structure","style","routine",
+                "observed":["…"],"hypotheses":["…"],"created_at"}],          latest 20, newest first
+  "stats": {"by_technique": [{"key","count","median_watch_pct","median_skip_rate","median_sends_per_reach"}],
+            "by_structure": […], "by_style": […], "by_routine": […]}         medians of the 7-day snapshots
+}
+```
+
+`key` is the technique or structure id, the style key or the routine's name; `count` the videos
+behind the medians (a rate is `null` when no video had the numbers for it). Prefer what the stats
+favour, but keep rotating techniques and structures; change a house rule only on repeated evidence
+(several videos, more than one reading).
+
+## Insights readings (ADR 0012)
+Broadcast freezes each posted video's numbers at **24 h, 72 h, 7 d and 28 d** (`post_snapshots`,
+captured by the hourly video sync) and, once a day when snapshots wait for a reading, fires one
+session through the same routines trigger:
+
+```
+Broadcast insights readings. Follow .claude/skills/broadcast-factory/SKILL.md (Insights readings).
+BROADCAST_URL=https://broadcast-iota-murex.vercel.app
+BROADCAST_TOKEN=bcf_live_…          insights-scoped (24 h); a video's or a routine's token is refused
+STEP=insights
+```
+
+```
+GET  /api/insights/due
+  -> {"rates": {"watch_pct": "Watch % (avg watch ÷ length)", …},
+      "due": [{"post_id","age","captured_at","published_at",
+               "post": {"account","caption","permalink"},
+               "video": {"id","title","hook","script":["…"],"hook_technique","structure","style",
+                         "routine","length_s","recipe"},
+               "counts": {"views","reach","likes","comments","shares","saves","avg_watch_s","skip_rate","follows"},
+               "rates": {"watch_pct","skip_rate","sends_per_reach","likes_per_reach","follows_per_1k_views","views_per_viewer"},
+               "account_medians": {"videos", …the same rates…}}]}      the account's medians at the same age
+POST /api/insights/readings
+  {"post_id","age":"24h"|"72h"|"7d"|"28d","observed":["…"],"hypotheses":["…"]}
+  -> 200 {"status":"saved"}                                 replaces an earlier reading of that snapshot
+  -> 422 {"error":"bad_reading"|"causal_claim","message"}   nothing saved
+  -> 404 {"error":"unknown_snapshot"}                        no such snapshot in this workspace
+```
+
+- One reading per due snapshot: `observed` (at least one line) says what the numbers show against
+  the account's same-age medians; `hypotheses` what might explain it. At most 6 lines each, 300
+  characters a line.
+- **No causal claims**: a line with "caused", "drove", "because of" or "made it go viral" (and
+  close forms) is refused. One video can't show a cause.
+- Rates are computed from raw counts, never stored; a rate is `null` ("n/a" on the page) when a
+  number is missing or a denominator is zero. Instagram's sync stores views, reach, likes,
+  comments, shares and saves; watch time, skip rate and follows aren't fetched yet, so watch %,
+  skip rate and follows per 1,000 views are `null` for live posts until the provider reports them.
+- In the Sandbox no session runs: a fake runner writes canned, non-causal readings at once
+  (Insights → "Write readings now", or the tick).
 
 ## Sandbox
 In the Sandbox workspace no session runs: a fake runner posts canned outputs (and a canned intent)

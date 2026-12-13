@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getProduction, getSteps } from "@/lib/db/factory";
 import type { Json } from "@/lib/db/types";
+import { parseVersionReport } from "@/lib/domain/factory/reports";
 import { isStep, nextStep } from "@/lib/domain/factory/steps";
 import { recordCheckpoint } from "@/lib/factory/engine";
 import { nudgeRoutine } from "@/lib/routines/builder";
@@ -56,6 +57,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
           "output.git_sha is required: send `git rev-parse HEAD` after committing the film.",
         );
       }
+      // The version report (qa, visual_score, stills, contact_sheet, revisions): checked before
+      // the upload is stored, so a malformed one costs nothing.
+      const report = parseVersionReport(out);
+      if (!report.ok) return apiError(422, "bad_report", `output.${report.error}`);
       if (out.proxy !== undefined && out.proxy !== null) {
         const proxyError = await checkProxy(ctx, id, out.proxy);
         if (proxyError) return proxyError;

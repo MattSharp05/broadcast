@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { FactoryError } from "@/lib/db/factory";
 import type { NoteAnswer } from "@/lib/domain/factory/notes";
+import { parseVersionReport } from "@/lib/domain/factory/reports";
 import { getSteps } from "@/lib/db/factory";
 import type { Json } from "@/lib/db/types";
 import { recordCheckpoint } from "@/lib/factory/engine";
@@ -34,6 +35,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const req = await factoryRequest(request, id, { body: true });
   if (!req.ok) return req.response;
   const { ctx, body } = req.value;
+  const report = parseVersionReport(body);
+  if (!report.ok) return apiError(422, "bad_report", report.error);
 
   if (body.batch_id === undefined || body.batch_id === null) return importVersion(id, req.value);
   if (typeof body.batch_id !== "string" || !body.batch_id)
@@ -80,6 +83,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       bytes,
       loudnessLufs: num(body.loudness_lufs),
       truePeakDb: num(body.true_peak_db),
+      report: report.value,
     }).catch(async (err: unknown) => {
       // Nothing points at the stored render: drop its row (the session can upload again).
       await ctx.db
@@ -145,6 +149,12 @@ async function importVersion(id: string, req: FactoryRequest) {
           imagery_credits: Array.isArray(body.imagery_credits)
             ? (body.imagery_credits as Json)
             : [],
+          // The version report, as sent (recordCheckpoint parses it).
+          qa: (body.qa ?? null) as Json,
+          visual_score: (body.visual_score ?? null) as Json,
+          stills: (body.stills ?? null) as Json,
+          contact_sheet: (body.contact_sheet ?? null) as Json,
+          revisions: (body.revisions ?? null) as Json,
         },
         { mediaId: stored.value.mediaId, intent: body.intent, madeBy: "import" },
       );

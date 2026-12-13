@@ -809,12 +809,15 @@ export type BuildNext =
   | { kind: "wait"; message: string | null }
   | { kind: "retry"; step: string; note: string }
   | { kind: "fail"; message: string }
+  | { kind: "skip"; message: string }
   | { kind: "finish" }
   | { kind: "scheduled" };
 
 /**
  * What a building slot does next, from its video's state: keep waiting, redo (once) after a
  * failed step or a failed self-review, give up, or finish (cover, caption, checks, schedule).
+ * A render whose measured checks still fail (`qaFails`, after the session's own fix passes) and
+ * whose self-review failed is skipped: never redone, never posted (playbook Ch 2).
  */
 export function nextForBuild(input: {
   productionStatus: "draft" | "running" | "waiting" | "ready" | "scheduled" | "failed";
@@ -822,6 +825,8 @@ export function nextForBuild(input: {
   waitingStep: { step: string; message: string | null } | null;
   review: SelfReview | null;
   retries: number;
+  /** Ids of the render's `qa` records with status fail. */
+  qaFails?: readonly string[];
 }): BuildNext {
   const canRetry = input.retries < MAX_RETRIES;
   switch (input.productionStatus) {
@@ -846,6 +851,16 @@ export function nextForBuild(input: {
     }
     case "ready": {
       if (input.review && !input.review.passed) {
+        const fails = input.qaFails ?? [];
+        if (fails.length)
+          return {
+            kind: "skip",
+            message:
+              `Skipped: measured checks still fail after the fix passes (${fails.join(", ")}). Not redone, never posted.`.slice(
+                0,
+                1000,
+              ),
+          };
         const notes = input.review.notes.join(" ") || "the session's own check failed";
         if (canRetry)
           return {

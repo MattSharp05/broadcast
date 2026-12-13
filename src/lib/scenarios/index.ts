@@ -8,6 +8,7 @@ import { postFailed } from "./post-failed";
 import { postsTable } from "./posts-table";
 import { publishDueNow } from "./publish-due-now";
 import { publishContainerError, publishQuotaExhausted } from "./publish-failures";
+import { REPORT_SCENARIOS } from "./reports";
 import { ROUTINE_SCENARIOS } from "./routines";
 import { statsDue } from "./stats-due";
 import { STUDIO_SCENARIOS } from "./studio";
@@ -33,6 +34,7 @@ export const SCENARIOS: readonly Scenario[] = [
   ...FACTORY_SCENARIOS,
   ...STUDIO_SCENARIOS,
   ...ROUTINE_SCENARIOS,
+  ...REPORT_SCENARIOS,
   postsTable,
   tracking,
 ];

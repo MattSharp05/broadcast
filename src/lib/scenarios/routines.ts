@@ -63,7 +63,7 @@ function withTemplate(name: string, now: Date) {
  * A routine on @codingjourney: every 2 hours, all day, for a day and a half from about now. Its
  * first two slots are inside the 4-hour lead time, so they build as soon as it runs.
  */
-function routineSeed(
+export function routineSeed(
   name: string,
   now: Date,
   opts: { status: "draft" | "planned" | "running"; approval: "auto" | "review"; past?: boolean },

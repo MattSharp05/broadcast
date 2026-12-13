@@ -42,7 +42,10 @@ import {
 } from "@/lib/domain/factory/steps";
 import { FAKE_INTENTS } from "@/lib/domain/factory/events";
 import { nextVersionNumber } from "@/lib/domain/factory/versions";
+import { parseVersionReport } from "@/lib/domain/factory/reports";
+import { parseReview } from "@/lib/domain/routines";
 import { submitFaceJob } from "./gen";
+import { finishRuns, startRun } from "./runs";
 import { fireRoutine, type FireResult } from "./runner";
 import { FAKE_GIT_SHA, addVersion, fakeProxy, listVersions, logEvent } from "./studio";
 
@@ -173,6 +176,7 @@ export async function fireStep(
     started_at: ctx.now.toISOString(),
     finished_at: null,
   });
+  await startRun(ctx, id, step, row.attempt === 0 ? "first" : "redo", note);
   await refreshStatus(ctx, id);
 
   if (sandbox(ctx)) {
@@ -211,6 +215,7 @@ export async function fireStep(
     return result;
   }
   await updateStep(ctx.db, ws, id, step, { status: "failed", message: result.message });
+  await finishRuns(ctx, id, step, "failed");
   await refreshStatus(ctx, id);
   return result;
 }
@@ -249,6 +254,7 @@ async function runFake(ctx: EngineContext, id: string, step: FactoryStep, attemp
       } catch (e) {
         const message = e instanceof Error ? e.message : String(e);
         await updateStep(ctx.db, ctx.workspaceId, id, step, { status: "failed", message });
+        await finishRuns(ctx, id, step, "failed");
         await refreshStatus(ctx, id);
         return;
       }
@@ -367,6 +373,12 @@ export async function recordCheckpoint(
         bytes: media.data.bytes,
         loudnessLufs: n("loudness_lufs"),
         truePeakDb: n("true_peak_db"),
+        // The checkpoint route refuses a malformed report; here a bad one is simply left out.
+        report: (() => {
+          const r = parseVersionReport(out);
+          return r.ok ? r.value : null;
+        })(),
+        selfReview: parseReview(out.review),
       });
       out.version_id = version.id;
       out.version = version.number;
@@ -380,6 +392,7 @@ export async function recordCheckpoint(
     finished_at: ctx.now.toISOString(),
     message: null,
   });
+  await finishRuns(ctx, id, step, "done");
 
   const settings = await loadFactorySettings(ctx.db, ws);
   const mode = modeFor(step, parseModes(p.step_modes), settings.stepModes);
@@ -549,6 +562,7 @@ export async function approveStep(
           session_id: p.session_id,
           session_url: p.session_url,
         });
+        await startRun(ctx, id, next, nextRow.attempt === 0 ? "first" : "redo", null);
         await refreshStatus(ctx, id);
         return { kind: "session", sessionUrl: p.session_url ?? "" };
       }
@@ -663,6 +677,7 @@ export async function failStep(
     message: message.slice(0, 1000),
     finished_at: ctx.now.toISOString(),
   });
+  await finishRuns(ctx, id, step, "failed");
   await refreshStatus(ctx, id);
 }
 

@@ -35,7 +35,15 @@ import {
   versionLabel,
   type VersionMadeBy,
 } from "@/lib/domain/factory/versions";
+import {
+  parseVersionReport,
+  reportColumns,
+  type VersionReport,
+} from "@/lib/domain/factory/reports";
+import { fakeReport } from "@/lib/domain/factory/fake-outputs";
+import type { SelfReview } from "@/lib/domain/routines";
 import { parseRef } from "./assets";
+import { finishRuns, startRun } from "./runs";
 import type { EngineContext, StartOutcome } from "./engine";
 import { fireRoutine } from "./runner";
 
@@ -135,6 +143,10 @@ export interface NewVersion {
   bytes?: number | null;
   loudnessLufs?: number | null;
   truePeakDb?: number | null;
+  /** What the render's checks found, its review stills and revision log (playbook Ch 2, 6, 9). */
+  report?: VersionReport | null;
+  /** A routine render's own check (`review`). */
+  selfReview?: SelfReview | null;
 }
 
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
@@ -175,6 +187,7 @@ export async function addVersion(
         bytes: num(v.bytes),
         loudness_lufs: num(v.loudnessLufs),
         true_peak_db: num(v.truePeakDb),
+        ...reportFields(v),
         created_at: ctx.now.toISOString(),
       })
       .select("id, number")
@@ -198,6 +211,20 @@ export async function addVersion(
   }
   await pruneVersions(ctx, productionId);
   return inserted;
+}
+
+/** The report columns of a new version (set at insert: versions never change after). */
+function reportFields(v: NewVersion) {
+  if (!v.report) return { self_review: (v.selfReview ?? null) as unknown as Json };
+  const c = reportColumns(v.report);
+  return {
+    qa: c.qa as unknown as Json,
+    visual_score: c.visual_score as unknown as Json,
+    stills: c.stills as unknown as NonNullable<Json>,
+    contact_sheet_path: c.contact_sheet_path,
+    revisions: c.revisions as unknown as Json,
+    self_review: (v.selfReview ?? null) as unknown as Json,
+  };
 }
 
 /** Removes a stored file given as a storage ref, a videos-bucket path, or a public URL (kept). */
@@ -385,6 +412,7 @@ export async function sendNotes(
       .eq("workspace_id", ws)
       .in("id", picked.noteIds);
     if (undoError) console.error("Putting the notes back to drafts failed:", undoError.message);
+    await finishRuns(ctx, productionId, "revise", "failed");
   };
   try {
     return await startBatch(
@@ -422,6 +450,13 @@ async function startBatch(
     step: "revise",
     intent: `Sent ${n} ${n === 1 ? "note" : "notes"} on ${versionLabel(versionNumber)}.`,
   });
+  await startRun(
+    ctx,
+    productionId,
+    "revise",
+    "revise",
+    `${n} ${n === 1 ? "note" : "notes"} on ${versionLabel(versionNumber)}`,
+  );
 
   if (sandbox(ctx)) {
     await fakeRevise(ctx, productionId, batch);
@@ -549,6 +584,7 @@ export async function applyRevision(
     .eq("workspace_id", ws)
     .eq("id", prepared.batch.id);
   if (error) fail("closing the batch", error);
+  await finishRuns(ctx, productionId, "revise", "done");
   await logEvent(ctx, productionId, {
     actor: "session",
     step: "revise",
@@ -618,6 +654,10 @@ async function fakeRevise(ctx: EngineContext, productionId: string, batch: Batch
     bytes: prev.bytes,
     loudnessLufs: prev.loudness_lufs,
     truePeakDb: prev.true_peak_db,
+    report: (() => {
+      const r = parseVersionReport(fakeReport(1));
+      return r.ok ? r.value : null;
+    })(),
   });
 }
 
@@ -989,7 +1029,7 @@ export async function packChecks(
   const ws = ctx.workspaceId;
   const version = await getVersion(ctx.db, ws, productionId, versionId);
   const p = await getProduction(ctx.db, ws, productionId);
-  const [pack, credits] = await Promise.all([
+  const [pack, credits, account] = await Promise.all([
     ctx.db
       .from("delivery_packs")
       .select("*")
@@ -997,8 +1037,17 @@ export async function packChecks(
       .eq("version_id", version.id)
       .maybeSingle(),
     videoCredits(ctx.db, ws, p),
+    p.account_id
+      ? ctx.db
+          .from("social_accounts")
+          .select("platform")
+          .eq("workspace_id", ws)
+          .eq("id", p.account_id)
+          .maybeSingle()
+      : Promise.resolve({ data: null, error: null }),
   ]);
   if (pack.error) fail("reading the pack", pack.error);
+  if (account.error) fail("reading the account", account.error);
   const caption = pack.data?.caption ?? p.caption ?? "";
   const hashtags = pack.data?.hashtags ?? [];
   const checks = deliveryChecks({
@@ -1013,6 +1062,7 @@ export async function packChecks(
     hashtags,
     avatar: p.use_avatar,
     aiFlag: p.use_avatar,
+    platform: account.data?.platform ?? null,
     // Left out (no cover check) when a routine posts without one: Instagram picks a frame.
     coverChosen:
       opts.coverOptional && !pack.data?.cover_path ? undefined : Boolean(pack.data?.cover_path),

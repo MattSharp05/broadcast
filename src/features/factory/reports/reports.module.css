@@ -1,0 +1,335 @@
+/* A video's reports page and the QA chips (BC-60/61; docs/DESIGN.md: tokens only, colour for state). */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 980px;
+  padding: 20px var(--gutter) 48px;
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+  min-width: 0;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+
+.sectionHead {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sectionHead h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.help {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.meta {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.empty {
+  margin: 0;
+  padding: 12px;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-s);
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--r-xs);
+  background: var(--hover);
+  color: var(--ink-2);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.chip[data-tone="good"] {
+  background: var(--good-soft);
+  color: var(--good);
+}
+
+.chip[data-tone="warn"] {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.chip[data-tone="bad"] {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.versions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.version {
+  border: 1px solid var(--line);
+  border-radius: var(--r-s);
+  padding: 10px 12px;
+  background: var(--surface-2);
+}
+
+.version > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.version[open] > summary {
+  margin-bottom: 10px;
+}
+
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.group h3,
+.stillsBlock h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 12.5px;
+}
+
+/* The same columns in every group, so the tables line up. */
+.table th:nth-child(1) {
+  width: 44%;
+}
+
+.table th:nth-child(2) {
+  width: 12%;
+}
+
+.table td {
+  overflow-wrap: anywhere;
+}
+
+.table th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--ink-3);
+  padding: 4px 8px 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.table td {
+  padding: 6px 8px 6px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.table tr[data-status="fail"] td:first-child {
+  color: var(--bad);
+}
+
+.note {
+  display: block;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.rubric {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+}
+
+.rubric li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+  padding: 3px 0;
+}
+
+.rubric li[data-score="0"] b {
+  color: var(--bad);
+}
+
+.notes {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+
+.stillsBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stills {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stills li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stills img,
+.gone {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--line);
+  background: var(--canvas);
+}
+
+.gone {
+  display: grid;
+  place-items: center;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.sheet {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 420px;
+}
+
+.sheet img {
+  width: 100%;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--line);
+}
+
+.log {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.log li {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.log li[data-bad] .logTitle {
+  color: var(--bad);
+}
+
+.logWhen {
+  color: var(--ink-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.logBody {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.totals dt {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.totals dd {
+  margin: 2px 0 0;
+  font-size: 20px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.totals small {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.reportsLink {
+  font-size: 12.5px;
+}
+
+@media (max-width: 640px) {
+  .log li {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}

@@ -7,6 +7,7 @@ import { workspaceKindOf } from "@/lib/db/workspaces";
 import { spendOf } from "@/lib/domain/factory/budget";
 import { withCredits } from "@/lib/domain/factory/captions";
 import { ALL_STEPS, isStep, type StepModes } from "@/lib/domain/factory/steps";
+import { failingIds, parseQa } from "@/lib/domain/factory/reports";
 import { versionLabel } from "@/lib/domain/factory/versions";
 import { whenLabel } from "@/lib/domain/format";
 import {
@@ -173,6 +174,7 @@ function renderExtras(output: unknown) {
   const o = (output ?? {}) as Record<string, unknown>;
   return {
     review: parseReview(o.review),
+    qaFails: Array.isArray(o.qa) ? failingIds(parseQa(o.qa)) : [],
     cover: typeof o.cover === "string" ? o.cover : null,
     coverTs: typeof o.cover_t_s === "number" && o.cover_t_s >= 0 ? o.cover_t_s : 0,
     caption: typeof o.caption === "string" ? o.caption : null,
@@ -236,6 +238,7 @@ async function advanceBuild(
     waitingStep: waiting ? { step: waiting.step, message: waiting.message } : null,
     review: extras.review,
     retries: slot.retries,
+    qaFails: extras.qaFails,
   });
 
   if (next.kind === "wait") {
@@ -263,6 +266,14 @@ async function advanceBuild(
   if (next.kind === "fail") {
     await updateSlot(ctx.db, ws, slot.id, { status: "failed", message: next.message });
     bump(counts, "failed");
+    return;
+  }
+  if (next.kind === "skip") {
+    // Playbook Ch 2: still failing its measured checks after the fix passes. The video stays in
+    // the Content Factory; the routine moves on.
+    await updateSlot(ctx.db, ws, slot.id, { status: "skipped", message: next.message });
+    await logEvent(ctx, p.id, { actor: "system", intent: next.message.slice(0, 160) });
+    bump(counts, "skipped");
     return;
   }
 

@@ -42,7 +42,7 @@ export interface FactorySeed {
   avatarVersions: Insert<"avatar_versions">[];
   productions: (Insert<"productions"> & { created_at?: string })[];
   steps: Insert<"production_steps">[];
-  reworks: Insert<"production_reworks">[];
+  reworks: (Insert<"production_reworks"> & { created_at?: string })[];
   genJobs: (Insert<"gen_jobs"> & { created_at?: string })[];
   heroProposals: Insert<"hero_proposals">[];
   heroDecisions: Insert<"hero_decisions">[];
@@ -57,6 +57,8 @@ export interface FactorySeed {
   cards: Insert<"board_cards">[];
   /** Claude tokens sessions reported per video (ADR 0010 → Tokens). */
   usage: Insert<"factory_usage">[];
+  /** Timed step runs (first runs, redos, revise sessions; migration 0040). */
+  stepRuns: Insert<"production_step_runs">[];
   /** Routines (ADR 0009): loaded before productions (a video names its routine), slots after. */
   routineTemplates: Insert<"routine_templates">[];
   routines: Insert<"routines">[];
@@ -82,6 +84,7 @@ export function emptyFactory(): FactorySeed {
     packs: [],
     cards: [],
     usage: [],
+    stepRuns: [],
     routineTemplates: [],
     routines: [],
     routineAccounts: [],

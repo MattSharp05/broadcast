@@ -1969,6 +1969,61 @@ export type Database = {
           },
         ];
       };
+      production_step_runs: {
+        Row: {
+          created_at: string;
+          finished_at: string | null;
+          id: string;
+          kind: string;
+          outcome: string;
+          production_id: string;
+          reason: string | null;
+          started_at: string;
+          step: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          finished_at?: string | null;
+          id?: string;
+          kind: string;
+          outcome?: string;
+          production_id: string;
+          reason?: string | null;
+          started_at: string;
+          step: string;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          finished_at?: string | null;
+          id?: string;
+          kind?: string;
+          outcome?: string;
+          production_id?: string;
+          reason?: string | null;
+          started_at?: string;
+          step?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "production_step_runs_production_id_workspace_id_fkey";
+            columns: ["production_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "productions";
+            referencedColumns: ["id", "workspace_id"];
+          },
+          {
+            foreignKeyName: "production_step_runs_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       production_steps: {
         Row: {
           attempt: number;
@@ -2055,7 +2110,12 @@ export type Database = {
           production_id: string;
           proxy_path: string | null;
           pruned_at: string | null;
+          qa: Json | null;
+          revisions: Json | null;
+          self_review: Json | null;
+          stills: NonNullable<Json>;
           true_peak_db: number | null;
+          visual_score: Json | null;
           width: number | null;
           workspace_id: string;
         };
@@ -2078,7 +2138,12 @@ export type Database = {
           production_id: string;
           proxy_path?: string | null;
           pruned_at?: string | null;
+          qa?: Json | null;
+          revisions?: Json | null;
+          self_review?: Json | null;
+          stills?: NonNullable<Json>;
           true_peak_db?: number | null;
+          visual_score?: Json | null;
           width?: number | null;
           workspace_id: string;
         };
@@ -2100,7 +2165,12 @@ export type Database = {
           production_id?: string;
           proxy_path?: string | null;
           pruned_at?: string | null;
+          qa?: Json | null;
+          revisions?: Json | null;
+          self_review?: Json | null;
+          stills?: NonNullable<Json>;
           true_peak_db?: number | null;
+          visual_score?: Json | null;
           width?: number | null;
           workspace_id?: string;
         };
@@ -2974,6 +3044,18 @@ export type Database = {
           day: string;
           posts: number;
           routine_id: string;
+        }[];
+      };
+      tracking_video_costs: {
+        Args: { p_workspace_id: string };
+        Returns: {
+          fix_seconds: number;
+          post_id: string;
+          production_id: string;
+          render_attempts: number;
+          routine_id: string;
+          spend_usd: number;
+          total_seconds: number;
         }[];
       };
       tracking_video_gains: {

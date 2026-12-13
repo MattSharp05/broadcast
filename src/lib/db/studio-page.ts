@@ -3,6 +3,12 @@ import { ago, whenLabel } from "@/lib/domain/format";
 import type { EventActor } from "@/lib/domain/factory/events";
 import type { NoteBox, NoteKind, NoteStatus } from "@/lib/domain/factory/notes";
 import { DEFAULT_FPS } from "@/lib/domain/factory/player";
+import {
+  failingIds,
+  storedReport,
+  summarizeQa,
+  type QaSummary,
+} from "@/lib/domain/factory/reports";
 import { signedUrlFor } from "@/lib/factory/assets";
 import { videoCredits } from "@/lib/factory/studio";
 import { createAdminSupabase } from "./admin";
@@ -37,6 +43,12 @@ export interface VersionView {
   truePeakDb: number | null;
   /** The full file's media asset (scheduling and covers use it). */
   mediaId: string | null;
+  /** Pass / warn / fail counts of the render's measured checks; null when it sent none. */
+  qa: QaSummary | null;
+  /** Ids of the failing checks. */
+  qaFails: string[];
+  /** The visual reviewer's score, when one came. */
+  visual: { total: number; max: number; passed: boolean } | null;
 }
 
 export interface PackView {
@@ -243,6 +255,7 @@ export async function loadStudio(productionId: string): Promise<StudioData> {
         loudnessLufs: v.loudness_lufs,
         truePeakDb: v.true_peak_db,
         mediaId: v.media_id,
+        ...versionQa(v),
       })),
     ),
     notes: await Promise.all(
@@ -294,6 +307,17 @@ export async function loadStudio(productionId: string): Promise<StudioData> {
     ),
     credits,
     aiFlag: production.data.use_avatar,
+  };
+}
+
+function versionQa(v: Parameters<typeof storedReport>[0]) {
+  const r = storedReport(v);
+  return {
+    qa: r.qa ? summarizeQa(r.qa) : null,
+    qaFails: failingIds(r.qa),
+    visual: r.visualScore
+      ? { total: r.visualScore.total, max: r.visualScore.max, passed: r.visualScore.passed }
+      : null,
   };
 }
 

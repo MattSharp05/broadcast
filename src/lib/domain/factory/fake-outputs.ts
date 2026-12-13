@@ -45,6 +45,24 @@ export interface RenderOutput {
   duration_s: number;
   face_share: number | null;
   imagery_credits: string[];
+  /** The version report (playbook Ch 2, 6, 9): checks, visual rubric, stills, revisions. */
+  qa?: FakeQaRecord[];
+  visual_score?: {
+    scores: Record<string, number>;
+    total: number;
+    passed: boolean;
+    notes: string[];
+  };
+  stills?: { url: string; t_s: number; caption: string }[];
+  contact_sheet?: string;
+  revisions?: {
+    voice_takes: number;
+    renders: number;
+    sessions: number;
+    fix_passes: number;
+    minutes: number;
+    notes: { stage: string; reason: string }[];
+  };
   /** Set by the server once the upload is stored. */
   media_id?: string;
 }
@@ -181,7 +199,146 @@ export function fakeOutput(step: FactoryStep, ctx: FakeContext): StepOutput {
         duration_s: FAKE_DURATION_S,
         face_share: ctx.useAvatar ? faceS / FAKE_DURATION_S : null,
         imagery_credits: [],
+        ...fakeReport(ctx.attempt),
       };
     }
   }
+}
+
+export interface FakeQaRecord {
+  id: string;
+  category: string;
+  status: "pass" | "warn" | "fail";
+  measured: string;
+  threshold: string;
+  note?: string;
+}
+
+/**
+ * What a session's qa.py, visual reviewer and revision count would send with a render, so the
+ * Sandbox shows version reports. `attempt` counts earlier renders: the first one carries a warning
+ * and one fix pass; later ones pass clean. `fail: true` adds a failing timing check (a skipped
+ * routine video).
+ */
+export function fakeReport(attempt: number, opts: { fail?: boolean } = {}) {
+  const first = attempt === 0;
+  const qa: FakeQaRecord[] = [
+    {
+      id: "pacing.wordsPerMinute",
+      category: "pacing",
+      status: "pass",
+      measured: "158 wpm",
+      threshold: "≤ 180 wpm",
+    },
+    {
+      id: "pacing.ideaUnits",
+      category: "pacing",
+      status: "pass",
+      measured: "1.4 per line",
+      threshold: "≤ 2 per line",
+    },
+    {
+      id: "timing.firstSentence",
+      category: "timing",
+      status: first ? "warn" : "pass",
+      measured: first ? "3.4 s" : "2.6 s",
+      threshold: "≤ 3 s",
+      ...(first ? { note: "The first sentence ends after 3 s; tighten the hook line." } : {}),
+    },
+    opts.fail
+      ? {
+          id: "timing.lastWord",
+          category: "timing",
+          status: "fail",
+          measured: "0.1 s before the end",
+          threshold: "≥ 0.5 s",
+          note: "The last word is cut by the end of the video.",
+        }
+      : {
+          id: "timing.lastWord",
+          category: "timing",
+          status: "pass",
+          measured: "0.8 s before the end",
+          threshold: "≥ 0.5 s",
+        },
+    {
+      id: "sync.captions",
+      category: "sync",
+      status: "pass",
+      measured: "max drift 40 ms",
+      threshold: "≤ 120 ms",
+    },
+    {
+      id: "sound.loudness",
+      category: "sound",
+      status: "pass",
+      measured: "−14.1 LUFS",
+      threshold: "−16…−12 LUFS",
+    },
+    {
+      id: "sound.truePeak",
+      category: "sound",
+      status: "pass",
+      measured: "−1.6 dBTP",
+      threshold: "≤ −1 dBTP",
+    },
+    {
+      id: "script.sentenceLength",
+      category: "script",
+      status: "pass",
+      measured: "max 14 words",
+      threshold: "≤ 20 words",
+    },
+    {
+      id: "facts.cited",
+      category: "facts",
+      status: "pass",
+      measured: "3 of 3 numbers cited",
+      threshold: "every number",
+    },
+    {
+      id: "visual.safeArea",
+      category: "visual",
+      status: "pass",
+      measured: "0 boxes outside",
+      threshold: "0",
+    },
+  ];
+  const scores = {
+    frame0: 2,
+    safe_area: 2,
+    contrast: first ? 1 : 2,
+    tokens: 2,
+    highlight: 2,
+    script: 2,
+    facts: first ? 1 : 2,
+  };
+  const total = Object.values(scores).reduce((a, b) => a + b, 0);
+  return {
+    qa,
+    visual_score: {
+      scores,
+      total,
+      passed: total >= 12,
+      notes: first
+        ? ["The label in scene 3 sits close to the background; raise its contrast."]
+        : ["Reads cleanly at phone size."],
+    },
+    stills: [0, 6, 18, 34, 52].map((t, i) => ({
+      url: `/factory/fake/still-${(i % 4) + 1}.svg`,
+      t_s: t,
+      caption: i === 0 ? "frame 0" : `${t} s`,
+    })),
+    contact_sheet: "/factory/fake/still-3.svg",
+    revisions: {
+      voice_takes: first ? 3 : 1,
+      renders: first ? 2 : 1,
+      sessions: 1,
+      fix_passes: first ? 1 : 0,
+      minutes: first ? 54 : 18,
+      notes: first
+        ? [{ stage: "render", reason: "qa timing.lastWord fail: last word 0.1 s before the end" }]
+        : [],
+    },
+  };
 }

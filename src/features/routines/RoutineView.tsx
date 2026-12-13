@@ -462,6 +462,11 @@ function SlotRows({
         <td>
           <StatusDot tone={SLOT_TONES[s.status]}>{SLOT_STATUS_LABELS[s.status]}</StatusDot>
           {s.message ? <div className={styles.sub}>{s.message}</div> : null}
+          {s.productionId && (s.status === "skipped" || s.status === "failed") ? (
+            <div className={styles.sub}>
+              <Link href={`/factory/${s.productionId}/reports`}>See its reports</Link>
+            </div>
+          ) : null}
         </td>
         <td className={styles.nowrap}>
           {s.status === "review" ? (

@@ -59,6 +59,11 @@ age-based schedule per post (`collectStats`), so numbers lagged.
   breakdown is in each figure's tooltip. Only videos made after the hook is installed get counts:
   the server can't read past sessions. The routine planner's tokens aren't counted (it makes no
   single video).
+- **Costs (2026-12-13, [ADR 0013](0013-version-reports.md)).** A "Cost and revisions" card: cost
+  a published Factory video (paid generation in USD, Claude tokens beside it), time on fixes (redo
+  and revise step time ÷ all step time), renders a video, the same per routine, and a warning when a
+  routine's or account's last three videos each spent over 30% of their time on fixes
+  (`tracking_video_costs`, migration 0042; pure maths in `src/lib/domain/costs.ts`).
 - **Scenario.** `tracking` seeds three Sandbox accounts with 90 days of history from the fake
   insight curve, so a sync agrees with the history.
 

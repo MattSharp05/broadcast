@@ -446,7 +446,7 @@ export function PostsView({
                             </span>
                             <span className={styles.title} data-testid="post-title">
                               {r.productionId ? (
-                                <Link href={`/factory/${r.productionId}`}>{r.title}</Link>
+                                <Link href={`/factory/${r.productionId}/reports`}>{r.title}</Link>
                               ) : (
                                 r.title
                               )}

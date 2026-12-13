@@ -45,6 +45,7 @@ export const ALL_TABLES = [
   "posts",
   "production_events",
   "production_reworks",
+  "production_step_runs",
   "production_steps",
   "production_versions",
   "productions",

@@ -449,6 +449,34 @@ describe("nextForBuild", () => {
       "fail",
     );
   });
+  it("skips a render whose checks still fail and whose self-review failed: no redo", () => {
+    const review = { passed: false, notes: ["Last word cut."] };
+    const qaFails = ["timing.lastWord", "sync.captions"];
+    const skip = {
+      kind: "skip",
+      message:
+        "Skipped: measured checks still fail after the fix passes (timing.lastWord, sync.captions). Not redone, never posted.",
+    };
+    expect(nextForBuild({ ...base, productionStatus: "ready", review, qaFails })).toEqual(skip);
+    // Skipped on the first render as on a retry.
+    expect(
+      nextForBuild({ ...base, productionStatus: "ready", review, qaFails, retries: 1 }),
+    ).toEqual(skip);
+  });
+  it("keeps the single redo when the review fails but no check does, and finishes on a passed review", () => {
+    const failed = { passed: false, notes: ["Odd frame."] };
+    expect(
+      nextForBuild({ ...base, productionStatus: "ready", review: failed, qaFails: [] }).kind,
+    ).toBe("retry");
+    expect(
+      nextForBuild({
+        ...base,
+        productionStatus: "ready",
+        review: { passed: true, notes: [] },
+        qaFails: ["timing.lastWord"],
+      }).kind,
+    ).toBe("finish");
+  });
   it("retries a failed step once", () => {
     const failedStep = { step: "visuals", message: "Remotion crashed" };
     expect(nextForBuild({ ...base, productionStatus: "failed", failedStep }).kind).toBe("retry");

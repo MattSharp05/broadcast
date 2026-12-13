@@ -7,7 +7,18 @@
 import { REELS, checkVideo, sizeLabel } from "@/lib/media/checks";
 import { CAPTION_MAX } from "./captions";
 
+/** What a pack can hold (and the platforms' hard limit). */
 export const HASHTAGS_MAX = 30;
+/**
+ * Ready to post on Instagram takes at most 5 (playbook Ch 10: the factory writes 2–5 descriptive
+ * hashtags; more reads as spam). Other platforms keep HASHTAGS_MAX.
+ */
+export const INSTAGRAM_HASHTAGS_MAX = 5;
+
+/** The most hashtags the ready-to-post check allows on a platform (Instagram when unknown). */
+export function hashtagLimit(platform: string | null | undefined): number {
+  return !platform || platform === "instagram" ? INSTAGRAM_HASHTAGS_MAX : HASHTAGS_MAX;
+}
 export const LOUDNESS_LUFS = { min: -16, max: -12 } as const;
 export const TRUE_PEAK_MAX_DB = -1;
 
@@ -48,6 +59,8 @@ export interface DeliveryInput {
   aiFlag: boolean;
   /** A cover frame was picked (the Ready to post tab); left out, no cover check. */
   coverChosen?: boolean;
+  /** The account's platform; left out, Instagram (the MVP's only one). */
+  platform?: string | null;
 }
 
 /** What each check is about, for the checks panel. */
@@ -174,9 +187,16 @@ export function deliveryChecks(input: DeliveryInput): DeliveryCheck[] {
   );
 
   const tags = countHashtags(caption, input.hashtags);
+  const limit = hashtagLimit(input.platform);
+  const instagram = limit === INSTAGRAM_HASHTAGS_MAX;
   checks.push(
-    tags > HASHTAGS_MAX
-      ? fail("hashtags", `There are ${tags} hashtags. Instagram allows ${HASHTAGS_MAX}.`)
+    tags > limit
+      ? fail(
+          "hashtags",
+          instagram
+            ? `There are ${tags} hashtags. Keep Instagram posts to ${limit} descriptive ones.`
+            : `There are ${tags} hashtags. This platform allows ${limit}.`,
+        )
       : pass("hashtags"),
   );
 

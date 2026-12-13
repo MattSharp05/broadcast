@@ -114,7 +114,7 @@ Outputs per step (extra fields are kept):
 | `style` | `{"frames": [{"url", "caption", "style"?, "recommended"?}]}`: one frame, or when comparing (`video.style_compare`) the **same beat** in 2–3 styles, one frame each with its `style` key and one `recommended` |
 | `visuals` | `{"stills": [{"url", "scene", "caption"}], "cards"?: [{"scene", "text", "seconds", "still"}]}` (`scene` ids `s1`…, used by "redo a scene"; `cards` is the storyboard, below) |
 | `face_quote` | `{"model", "slots": [{"slot", "seconds"}], "quote": {"model", "seconds", "baseUsd", "rerollUsd", "totalUsd", "free"}}`, from `gen_face.py quote` |
-| `render` | `{"upload": "<path from /assets>", "proxy"?: "<path from /assets>", "git_sha", "duration_s", "fps"?, "loudness_lufs"?, "true_peak_db"?, "face_share", "imagery_credits": ["Earth imagery: NASA."], "caption_options"?: ["…"]}` |
+| `render` | `{"upload": "<path from /assets>", "proxy"?: "<path from /assets>", "git_sha", "duration_s", "fps"?, "loudness_lufs"?, "true_peak_db"?, "face_share", "imagery_credits": ["Earth imagery: NASA."], "caption_options"?: ["…"], "qa"?, "visual_score"?, "stills"?, "contact_sheet"?, "revisions"?}` (the last five: the version report, below) |
 
 For `render`, upload the final MP4 through `/assets` first (`content_type: "video/mp4"`); Broadcast
 checks it like any Reel (9:16, MP4, ≤ 50 MB), stores it with the video's **recipe** (style, avatar
@@ -125,6 +125,39 @@ film) and the optional `proxy` (a 720p MP4 ≤ 15 MB, also through `/assets`) ar
 version; `loudness_lufs` / `true_peak_db` come from `ffmpeg … ebur128` and feed the ready-to-post
 checks. Each render becomes a new numbered **version** (see below). Do **not** queue it: posting
 happens only from the dashboard.
+
+### Version reports (BC-54, playbook Ch 2, 6, 8, 9)
+The render checkpoint's `output` and `POST /versions` both take these optional fields. Broadcast
+keeps them **per version** (they never change after), shows pass/warn/fail chips on each version
+and everything on the video's **reports page** (`/factory/{id}/reports`, opened from the video,
+its card on the Content Factory page, the Posts page, and a skipped or failed routine slot):
+
+```json
+"qa": [{"id": "timing.lastWord", "category": "timing", "status": "fail",
+        "measured": "0.1 s before the end", "threshold": "≥ 0.5 s", "note": "…"}],
+"visual_score": {"scores": {"frame0": 2, "safe_area": 2, "contrast": 1, "tokens": 2,
+                            "highlight": 2, "script": 2, "facts": 2},
+                 "total": 13, "passed": true, "notes": ["…"]},
+"stills": [{"url": "storage:factory/…/s01.jpg", "t_s": 1.2, "caption": "frame 0"}],
+"contact_sheet": "storage:factory/…/sheet.jpg",
+"revisions": {"voice_takes": 3, "renders": 2, "sessions": 1, "fix_passes": 1, "minutes": 54,
+              "notes": [{"stage": "render", "reason": "qa timing.lastWord fail: …"}]}
+```
+
+- `qa`: the checks of `qa-render.json`, at most 80. A record needs an `id` and a `status`
+  (`pass` | `warn` | `fail`); `category` is one of `pacing`, `timing`, `sync`, `sound`, `script`,
+  `facts`, `visual` (anything else is kept as `other`); `measured` / `threshold` are strings
+  (numbers are turned into strings), `note` ≤ 300. Records without an id or status are dropped.
+- `visual_score`: the fresh visual reviewer's 0–2 per criterion. Broadcast recomputes `total`
+  and `passed` from the scores: passed = all seven scored, total ≥ 12, none at 0.
+- `stills` (≤ 40) and `contact_sheet`: JPEGs uploaded through `/assets` (`storage:` paths; https
+  URLs are kept as they are). The page shows them through short-lived signed URLs.
+- `revisions`: the session's own count for this version (Ch 6 revision log). The page shows it
+  beside what Broadcast already knows: every step run with its time (first runs, redos with their
+  note, routine retries, revise sessions), Matthew's reworks, failing checks per version, and the
+  routine slot's end.
+- A field of the wrong shape (`qa` not a list, `visual_score` not an object, `contact_sheet` not a
+  path…) → `422 bad_report`, before the upload is stored; fix it and post again.
 
 **Comparing styles (BC-41).** `video.style_compare` is set when Matthew asked to compare styles
 (the default for a video with no style yet): `style` is then null and the style step shows the same
@@ -206,6 +239,7 @@ full MP4 and the proxy through `/assets`, then posts the new version with one an
 ```json
 {
   "batch_id": "…", "upload": "storage:videos/…", "proxy": "storage:videos/…",
+  "qa": [ … ], "visual_score": { … }, "stills": [ … ], "contact_sheet": "storage:…", "revisions": { … },
   "git_sha": "3f2c1ab", "duration_s": 58.4, "fps": 30, "loudness_lufs": -14.2, "true_peak_db": -1.5,
   "intent": "Moved the title in 6 frames and enlarged the label; music left as is.",
   "answers": [
@@ -220,6 +254,9 @@ full MP4 and the proxy through `/assets`, then posts the new version with one an
   `reply`). Missing, duplicate or unknown notes → `422 answers_incomplete` and nothing is saved.
 - The upload is checked like a render (9:16, MP4, ≤ 50 MB; the proxy ≤ 15 MB). `git_sha` is
   required.
+- The version report fields (`qa`, `visual_score`, `stills`, `contact_sheet`, `revisions`) are
+  optional and kept with the new version, as for a render (see "Version reports"); an import's v1
+  takes them too.
 - A batch of another video → `403 wrong_batch`; a batch that isn't open → `409 batch_closed`.
 - The notes get your verdict and reply ("in v3"), the batch is answered, and the activity feed
   shows your intent. Still never queued.
@@ -365,7 +402,14 @@ checkpoint carries four more fields:
 |---|---|
 | `review` | `{"passed": true|false, "notes": ["…"]}`: your own check of the render (watch the contact sheet: text cut off, wrong order, silence, a frame that breaks the style). `false` redoes the render once with your notes as `NOTE`. |
 | `cover`, `cover_t_s` | a 1080×1920 JPEG of the best frame, uploaded through `/assets` (`image/jpeg`), and its time. Without one the video still posts, with Instagram's own frame. |
-| `caption`, `hashtags` | the caption (≤ 2200 with hashtags; credit lines are added if missing) and up to 30 hashtags. |
+| `caption`, `hashtags` | the caption (≤ 2200 with hashtags; credit lines are added if missing) and **2–5 descriptive hashtags**: Ready to post refuses more than 5 on Instagram (BC-57), counting the caption's own. |
+| `qa`, `visual_score`, `stills`, `contact_sheet`, `revisions` | the version report (above). |
+
+**Skip rule (BC-54, playbook Ch 2).** When the render carries any `qa` record with
+`status: "fail"` **and** `review.passed` is `false`, the slot is **skipped**: the measured checks
+still fail after your fix passes, so Broadcast neither redoes it nor posts it, and the slot's
+message names the failing check ids. The video stays in the Content Factory with its reports. Any
+other failed `review` keeps the single redo with your notes as `NOTE`.
 
 Broadcast then saves the pack, runs the ready-to-post checks and, depending on the routine's
 approval, schedules the video at its slot or leaves it for Matthew. Still never queue it yourself.

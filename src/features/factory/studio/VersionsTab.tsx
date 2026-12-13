@@ -1,6 +1,7 @@
 "use client";
 
 import { MessageSquarePlus, Send } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { addNote, sendNotes } from "@/app/(app)/factory/actions";
@@ -9,6 +10,7 @@ import { TextArea } from "@/components/TextArea";
 import type { NoteBox, NoteKind } from "@/lib/domain/factory/notes";
 import { cropRect, cropSize, timecode } from "@/lib/domain/factory/player";
 import { PromptBox } from "../PipelineSection";
+import { QaChips } from "../reports/QaChips";
 import { ActivityFeed } from "./ActivityFeed";
 import { NotesList } from "./NotesList";
 import { Player, type Gesture } from "./Player";
@@ -140,6 +142,7 @@ export function VersionsTab({ video, studio, run, notify, pending }: StudioTabPr
               <span className={styles.meta}>
                 {v.when}, {v.madeBy === "revise" ? "revised" : v.madeBy}
               </span>
+              <QaChips summary={v.qa} visual={v.visual} />
             </button>
           ))}
         </div>
@@ -156,6 +159,16 @@ export function VersionsTab({ video, studio, run, notify, pending }: StudioTabPr
         {selected.intent ? (
           <p className={styles.help} data-testid="version-intent">
             v{selected.number}: {selected.intent}
+          </p>
+        ) : null}
+        {selected.qa || selected.visual ? (
+          <p className={styles.versionQa} data-testid="version-qa">
+            <span className={styles.meta}>Checks on v{selected.number}:</span>
+            <QaChips summary={selected.qa} visual={selected.visual} />
+            {selected.qaFails.length ? (
+              <span className={styles.meta}>Failing: {selected.qaFails.join(", ")}</span>
+            ) : null}
+            <Link href={`/factory/${video.id}/reports`}>See the reports</Link>
           </p>
         ) : null}
 

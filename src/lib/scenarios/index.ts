@@ -3,6 +3,7 @@ import { canvasBusy } from "./canvas-busy";
 import { connectMissingPermission } from "./connect-missing-permission";
 import { empty } from "./empty";
 import { FACTORY_SCENARIOS } from "./factory";
+import { INSIGHTS_SCENARIOS } from "./insights";
 import { noAccounts } from "./no-accounts";
 import { postFailed } from "./post-failed";
 import { postsTable } from "./posts-table";
@@ -37,6 +38,7 @@ export const SCENARIOS: readonly Scenario[] = [
   ...REPORT_SCENARIOS,
   postsTable,
   tracking,
+  ...INSIGHTS_SCENARIOS,
 ];
 
 export function getScenario(name: string): Scenario | undefined {

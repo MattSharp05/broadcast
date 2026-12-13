@@ -1,3 +1,4 @@
+import { MAX_ROTATION_SHARE, rotationIssues } from "./rotation";
 import mirror from "@/lib/factory/hook-types.data";
 
 /**
@@ -50,7 +51,7 @@ export function hookLabel(id: string | null | undefined): string | null {
 }
 
 /** At most this share of a plan may use one verbal technique (rounded up, at least 1). */
-export const MAX_TECHNIQUE_SHARE = 1 / 3;
+export const MAX_TECHNIQUE_SHARE = MAX_ROTATION_SHARE;
 
 export interface TechniqueSlot {
   slotId: string;
@@ -67,36 +68,9 @@ export interface TechniqueSlot {
 export function techniqueRotationIssues(
   slots: readonly TechniqueSlot[],
 ): { slotId: string; message: string }[] {
-  const issues: { slotId: string; message: string }[] = [];
-  const withTech = slots.filter((s) => s.technique);
-  const byAccount = new Map<string, TechniqueSlot[]>();
-  for (const s of withTech) byAccount.set(s.accountId, [...(byAccount.get(s.accountId) ?? []), s]);
-  for (const list of byAccount.values()) {
-    list.sort((a, b) => a.position - b.position);
-    for (let i = 1; i < list.length; i++) {
-      const prev = list[i - 1];
-      const cur = list[i];
-      if (cur && prev?.technique === cur.technique)
-        issues.push({
-          slotId: cur.slotId,
-          message: `hook_technique "${cur.technique}" follows itself on this account: rotate techniques.`,
-        });
-    }
-  }
-  // Small plans (under 4 slots) are exempt from the share rule: a third of 2 is still 1.
-  if (withTech.length >= 4) {
-    const cap = Math.max(1, Math.ceil(withTech.length * MAX_TECHNIQUE_SHARE));
-    const counts = new Map<string, TechniqueSlot[]>();
-    for (const s of withTech) counts.set(s.technique, [...(counts.get(s.technique) ?? []), s]);
-    for (const [tech, list] of counts) {
-      if (list.length <= cap) continue;
-      const over = [...list].sort((a, b) => a.position - b.position).slice(cap);
-      for (const s of over)
-        issues.push({
-          slotId: s.slotId,
-          message: `hook_technique "${tech}" is on ${list.length} of ${withTech.length} slots (at most ${cap}): use another technique.`,
-        });
-    }
-  }
-  return issues;
+  return rotationIssues(
+    slots.map((s) => ({ ...s, value: s.technique })),
+    "hook_technique",
+    "techniques",
+  );
 }

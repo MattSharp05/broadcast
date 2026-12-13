@@ -86,6 +86,24 @@ export async function firePlanner(
   return fireText(plannerPayloadText(payload), env, fetchImpl);
 }
 
+/** What the daily Insights readings session gets (docs/factory-api.md → Insights readings). */
+export function insightsPayloadText(p: { appUrl: string; token: string }): string {
+  return [
+    "Broadcast insights readings. Follow .claude/skills/broadcast-factory/SKILL.md (Insights readings).",
+    `BROADCAST_URL=${p.appUrl}`,
+    `BROADCAST_TOKEN=${p.token}`,
+    "STEP=insights",
+  ].join("\n");
+}
+
+export async function fireInsights(
+  payload: { appUrl: string; token: string },
+  env: Record<string, string | undefined> = process.env,
+  fetchImpl: typeof fetch = fetch,
+): Promise<FireResult> {
+  return fireText(insightsPayloadText(payload), env, fetchImpl);
+}
+
 async function fireText(
   text: string,
   env: Record<string, string | undefined>,

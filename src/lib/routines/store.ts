@@ -85,6 +85,7 @@ export function briefJson(b: SlotBrief): NonNullable<Json> {
     genre: b.genre,
     hook: b.hook,
     hook_technique: b.hookTechnique,
+    structure: b.structure,
     style: b.style,
     voice_key: b.voiceKey,
     music_key: b.musicKey,

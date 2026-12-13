@@ -23,6 +23,8 @@ export interface ScriptOutput {
   visual_hook?: string;
   /** The id of the line that pays the hook off. */
   promise?: string;
+  /** The script structure (video-editor structures.json). */
+  structure?: string;
   lines: ScriptLine[];
 }
 export interface FramesOutput {
@@ -138,6 +140,7 @@ export function fakeOutput(step: FactoryStep, ctx: FakeContext): StepOutput {
         hook_technique: ctx.useAvatar ? "wrong-way-right-way" : "refutation",
         visual_hook: "subject-alive",
         promise: lines[lines.length - 1]?.id ?? "l1",
+        structure: "misconception-correction-demo",
         lines,
       };
     }

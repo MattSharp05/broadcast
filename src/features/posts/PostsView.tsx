@@ -1,6 +1,7 @@
 "use client";
 
 import { hookLabel } from "@/lib/domain/factory/hook-types";
+import { structureLabel } from "@/lib/domain/factory/structures";
 import {
   ArrowDown,
   ArrowUp,
@@ -70,6 +71,7 @@ const SELECTS: readonly { key: Exclude<FilterKey, "q" | "status">; label: string
     { key: "voice", label: "Voice", all: "All voices" },
     { key: "music", label: "Song", all: "All songs" },
     { key: "technique", label: "Hook technique", all: "All hook techniques" },
+    { key: "structure", label: "Structure", all: "All structures" },
     { key: "tag", label: "Tag", all: "All tags" },
   ];
 
@@ -520,6 +522,8 @@ export function PostsView({
                                   <Dash />
                                 )}
                               </dd>
+                              <dt>Structure</dt>
+                              <dd>{structureLabel(r.structure) ?? <Dash />}</dd>
                               <dt>Script</dt>
                               <dd>
                                 {r.script.length ? (

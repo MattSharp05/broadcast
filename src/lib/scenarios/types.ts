@@ -31,6 +31,10 @@ export interface SandboxSeed {
   /** Tracking (ADR 0010): every video on the accounts and its day rows. */
   platformVideos: Insert<"platform_videos">[];
   platformVideoDays: Insert<"platform_video_days">[];
+  /** Insights (ADR 0012): posts' numbers frozen at 24 h … 28 d, and the readings about them. */
+  postSnapshots: Insert<"post_snapshots">[];
+  postReadings: (Insert<"post_readings"> & { created_at?: string })[];
+  insightsRuns: (Insert<"insights_runs"> & { created_at?: string })[];
   /** Content Factory rows (BC-24). */
   factory: FactorySeed;
 }
@@ -124,6 +128,9 @@ export function emptySeed(timezone: string): SandboxSeed {
     jobLog: [],
     platformVideos: [],
     platformVideoDays: [],
+    postSnapshots: [],
+    postReadings: [],
+    insightsRuns: [],
     factory: emptyFactory(),
   };
 }

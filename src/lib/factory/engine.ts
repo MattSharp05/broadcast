@@ -342,6 +342,7 @@ export async function recordCheckpoint(
         hook_technique: typeof s.hook_technique === "string" ? s.hook_technique.slice(0, 60) : null,
         visual_hook: typeof s.visual_hook === "string" ? s.visual_hook.slice(0, 60) : null,
         promise: typeof s.promise === "string" ? s.promise.slice(0, 60) : null,
+        structure: typeof s.structure === "string" ? s.structure.slice(0, 60) : null,
         lines: s.lines,
       } as unknown as Json,
     });
@@ -463,6 +464,7 @@ async function attachRender(
     hook?: string;
     hook_technique?: string | null;
     visual_hook?: string | null;
+    structure?: string | null;
   } | null;
   const recipe = buildRecipe({
     productionId: p.id,
@@ -476,6 +478,7 @@ async function attachRender(
     hook: script?.hook ?? null,
     hookTechnique: script?.hook_technique ?? null,
     visualHook: script?.visual_hook ?? null,
+    structure: script?.structure ?? null,
     scriptVersion: script?.version ?? null,
     series: null,
     costUsd: spend.videoUsd,

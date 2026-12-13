@@ -95,6 +95,8 @@ test("/dev lists every scenario and each link loads it", async ({ page }) => {
     "routine-skipped",
     "posts-table",
     "tracking",
+    "insights",
+    "insights-due",
   ]);
   await expect(page.getByRole("link", { name: "Canvas engine demo" })).toHaveAttribute(
     "href",

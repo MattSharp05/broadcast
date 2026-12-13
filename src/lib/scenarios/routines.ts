@@ -149,6 +149,7 @@ export function routineSeed(
               genre: brief.genre,
               hook: brief.hook,
               hook_technique: brief.hookTechnique,
+              structure: brief.structure,
               style: brief.style,
               voice_key: brief.voiceKey,
               music_key: brief.musicKey,

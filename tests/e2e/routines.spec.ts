@@ -43,6 +43,8 @@ test("approving the plan builds the due videos; a finished one waits, then is sc
 }) => {
   await loadScenario("routine-planned", { path: routinePage("routine-planned") });
   await expect(status(page)).toHaveText("Plan ready");
+  // Every planned slot names its script structure.
+  await expect(slots(page).first()).toContainText("Structure: ");
   await page.getByRole("button", { name: "Approve plan and start" }).click();
   await expect(status(page)).toHaveText("Running");
 

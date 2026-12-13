@@ -141,6 +141,7 @@ describe("stats step", () => {
       "routines",
       "collectStats",
       "syncVideos",
+      "insightsReadings",
       "refreshTokens",
     ]);
     expect(summary.steps.collectStats).toMatchObject({ collected: 2 });

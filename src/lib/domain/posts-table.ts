@@ -1,4 +1,5 @@
 import { hookLabel } from "./factory/hook-types";
+import { structureLabel } from "./factory/structures";
 import { STAT_OFFSETS, type StatOffset } from "./details";
 
 /**
@@ -84,6 +85,8 @@ export interface PostRow {
   /** The hook's verbal technique and frame-0 approach (hook-types ids), when the script step sent them. */
   hookTechnique: string | null;
   visualHook: string | null;
+  /** The script structure (structures.json id), when the script step sent it. */
+  structure: string | null;
   script: string[];
   caption: string;
   permalink: string | null;
@@ -133,6 +136,7 @@ export const FILTER_KEYS = [
   "voice",
   "music",
   "technique",
+  "structure",
   "tag",
   "status",
 ] as const;
@@ -235,6 +239,7 @@ export function filterRows(rows: readonly PostRow[], f: Filters): PostRow[] {
     if (f.voice && r.voice !== f.voice) return false;
     if (f.music && r.music !== f.music) return false;
     if (f.technique && r.hookTechnique !== f.technique) return false;
+    if (f.structure && r.structure !== f.structure) return false;
     if (f.tag && !r.tags.some((t) => same(t, f.tag))) return false;
     if (f.status && statusGroup(r.status) !== f.status) return false;
     return true;
@@ -352,6 +357,11 @@ export function filterOptions(
     technique: collect((r) =>
       r.hookTechnique
         ? { value: r.hookTechnique, label: hookLabel(r.hookTechnique) ?? r.hookTechnique }
+        : null,
+    ),
+    structure: collect((r) =>
+      r.structure
+        ? { value: r.structure, label: structureLabel(r.structure) ?? r.structure }
         : null,
     ),
     tag: collect((r) => r.tags.map((t) => ({ value: t, label: t }))),

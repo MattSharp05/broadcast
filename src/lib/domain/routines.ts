@@ -5,6 +5,7 @@
  */
 import { cleanGenre } from "./genres";
 import { techniqueRotationIssues, techniquesFor } from "./factory/hook-types";
+import { STRUCTURE_IDS, structureRotationIssues } from "./factory/structures";
 import { parseSlotTime } from "./slot-time";
 import { addDays, toLocalDate, zonedTimeToUtc, type LocalDate } from "./time";
 
@@ -358,6 +359,8 @@ export interface SlotBrief {
   hook: string;
   /** The hook's verbal technique: an id from the explainer set, or a creator formula with an avatar. */
   hookTechnique: string;
+  /** The script structure (video-editor structures.json, Playbook ch 5). */
+  structure: string;
   style: string;
   voiceKey: string;
   musicKey: string;
@@ -394,6 +397,7 @@ export function parseBrief(value: unknown): SlotBrief | null {
     genre: cleanGenre(typeof v.genre === "string" ? v.genre : null),
     hook: str(v.hook, HOOK_MAX),
     hookTechnique: str(v.hook_technique ?? v.hookTechnique, 60),
+    structure: str(v.structure, 60),
     style: str(v.style, 60),
     voiceKey: str(v.voice_key ?? v.voiceKey, 60),
     musicKey: str(v.music_key ?? v.musicKey, 60),
@@ -403,13 +407,14 @@ export function parseBrief(value: unknown): SlotBrief | null {
 }
 
 /**
- * Checks a whole plan: every slot gets exactly one brief, each brief uses a style, voice, track and
- * hook technique the routine allows, techniques rotate (given `slots`: not twice in a row on an
- * account, none on more than a third of the plan), and no idea repeats an earlier video or another slot.
+ * Checks a whole plan: every slot gets exactly one brief, each brief uses a style, voice, track,
+ * hook technique and structure the routine allows, techniques and structures rotate (given `slots`:
+ * not twice in a row on an account, none on more than a third of the plan), and no idea repeats an
+ * earlier video or another slot.
  */
 export function planIssues(input: {
   slotIds: readonly string[];
-  /** Each slot's account and order, for the technique rotation. */
+  /** Each slot's account and order, for the technique and structure rotation. */
   slots?: readonly { id: string; accountId: string; position: number }[];
   briefs: readonly { slotId: string; brief: SlotBrief | null }[];
   config: RoutineConfig;
@@ -471,6 +476,16 @@ export function planIssues(input: {
         slotId,
         message: `hook_technique "${brief.hookTechnique}" isn't allowed. Use one of: ${techniques.join(", ")}.`,
       });
+    if (!brief.structure)
+      issues.push({
+        slotId,
+        message: `structure is required: one of ${STRUCTURE_IDS.join(", ")}.`,
+      });
+    else if (!STRUCTURE_IDS.includes(brief.structure))
+      issues.push({
+        slotId,
+        message: `structure "${brief.structure}" isn't allowed. Use one of: ${STRUCTURE_IDS.join(", ")}.`,
+      });
     if (
       input.config.genreMix.length &&
       brief.genre &&
@@ -503,6 +518,17 @@ export function planIssues(input: {
           accountId: s.accountId,
           position: s.position,
           technique: tech.get(s.id) ?? "",
+        })),
+      ),
+    );
+    const structure = new Map(input.briefs.map((b) => [b.slotId, b.brief?.structure ?? ""]));
+    issues.push(
+      ...structureRotationIssues(
+        input.slots.map((s) => ({
+          slotId: s.id,
+          accountId: s.accountId,
+          position: s.position,
+          structure: structure.get(s.id) ?? "",
         })),
       ),
     );
@@ -731,12 +757,26 @@ function bankFor(genre: string | null): Bank {
   return IDEA_BANK[genre ?? ""] ?? DEFAULT_BANK;
 }
 
+/** The fake planner's structure for slot `i`: cycles per account (or through the plan without one). */
+function fakeStructure(
+  i: number,
+  accountId: string | undefined,
+  turns: Map<string, number>,
+): string {
+  if (accountId === undefined) return STRUCTURE_IDS[i % STRUCTURE_IDS.length] ?? "";
+  const n = turns.get(accountId) ?? turns.size;
+  turns.set(accountId, n + 1);
+  return STRUCTURE_IDS[n % STRUCTURE_IDS.length] ?? "";
+}
+
 /**
  * The Sandbox's planner: what a planner session would post, at once, with no session. Follows
  * the genre mix, rotates voices, styles and music, and never repeats a past idea.
  */
 export function fakePlan(input: {
   slotIds: readonly string[];
+  /** Each slot's account, in the same order as `slotIds` (so structures rotate per account). */
+  slotAccounts?: readonly string[];
   config: RoutineConfig;
   libraries: PlanLibraries;
   past: readonly PastIdea[];
@@ -751,6 +791,7 @@ export function fakePlan(input: {
   const genres = genreSequence(input.config.genreMix, input.slotIds.length);
   const used: PastIdea[] = [...input.past];
   const counters = new Map<string, number>();
+  const structureTurns = new Map<string, number>();
   return input.slotIds.map((slotId, i) => {
     const genre = genres[i] ?? (input.config.genreMix.length ? null : "explainer");
     const bank = bankFor(genre);
@@ -771,6 +812,9 @@ export function fakePlan(input: {
       genre,
       hook: chosen.hook,
       hookTechnique: chosen.technique ?? "gap-question",
+      // Consecutive slots get different structures; with the slots' accounts, each account's own
+      // run never repeats one either.
+      structure: fakeStructure(i, input.slotAccounts?.[i], structureTurns),
       style: styles[i % styles.length] ?? "",
       voiceKey: voices[i % voices.length] ?? "",
       musicKey: music[i % music.length] ?? "",

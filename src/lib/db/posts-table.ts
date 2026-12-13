@@ -43,6 +43,7 @@ interface Recipe {
   hook?: string | null;
   hook_technique?: string | null;
   visual_hook?: string | null;
+  structure?: string | null;
 }
 
 /**
@@ -71,7 +72,10 @@ function scriptLines(script: unknown): string[] {
     .filter((t): t is string => typeof t === "string");
 }
 
-function scriptField(script: unknown, key: "hook_technique" | "visual_hook"): string | null {
+function scriptField(
+  script: unknown,
+  key: "hook_technique" | "visual_hook" | "structure",
+): string | null {
   const v = (script as Record<string, unknown> | null)?.[key];
   return typeof v === "string" && v.trim() ? v : null;
 }
@@ -163,6 +167,7 @@ export async function loadPostsTable(db: Db, workspaceId: string): Promise<PostR
       hook: scriptHook(prod?.script) ?? recipe?.hook ?? null,
       hookTechnique: scriptField(prod?.script, "hook_technique") ?? recipe?.hook_technique ?? null,
       visualHook: scriptField(prod?.script, "visual_hook") ?? recipe?.visual_hook ?? null,
+      structure: scriptField(prod?.script, "structure") ?? recipe?.structure ?? null,
       script: scriptLines(prod?.script),
       caption: p.caption,
       permalink: p.permalink,

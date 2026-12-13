@@ -1,4 +1,5 @@
 import { hookLabel } from "./hook-types";
+import { structureLabel } from "./structures";
 
 /**
  * Every factory video carries a recipe: each part as a tag, stored on its media row
@@ -21,6 +22,8 @@ export interface Recipe {
   /** The hook's verbal technique and frame-0 approach (hook-types ids); absent on older recipes. */
   hook_technique?: string | null;
   visual_hook?: string | null;
+  /** The script structure (structures.json id); absent on older recipes. */
+  structure?: string | null;
   script_version: number | null;
   series: string | null;
   cost_usd: number;
@@ -40,6 +43,7 @@ export interface RecipeInput {
   hook: string | null;
   hookTechnique?: string | null;
   visualHook?: string | null;
+  structure?: string | null;
   scriptVersion: number | null;
   series: string | null;
   costUsd: number;
@@ -61,6 +65,7 @@ export function buildRecipe(input: RecipeInput): Recipe {
     hook: input.hook,
     hook_technique: input.hookTechnique ?? null,
     visual_hook: input.visualHook ?? null,
+    structure: input.structure ?? null,
     script_version: input.scriptVersion,
     series: input.series,
     cost_usd: Math.round(input.costUsd * 10_000) / 10_000,
@@ -96,6 +101,7 @@ export function recipeRows(recipe: unknown): RecipeRow[] {
   add("Hook", r.hook);
   add("Hook technique", hookLabel(r.hook_technique));
   add("Opening picture", hookLabel(r.visual_hook));
+  add("Structure", structureLabel(r.structure));
   if (r.script_version) add("Script", `v${r.script_version}`);
   add("Series", r.series);
   if (typeof r.cost_usd === "number") add("Cost", `$${r.cost_usd.toFixed(2)}`);

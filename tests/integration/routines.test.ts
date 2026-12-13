@@ -237,12 +237,18 @@ describe("planner API", () => {
     expect(res.status).toBe(200);
     const brief = (await res.json()) as {
       slots: { id: string }[];
-      allowed: { voices: { key: string }[]; hook_techniques: { id: string }[] };
+      allowed: {
+        voices: { key: string }[];
+        hook_techniques: { id: string }[];
+        structures: { id: string }[];
+      };
       routine: { genre_targets: Record<string, number> };
     };
     expect(brief.allowed.voices.map((v) => v.key)).toEqual(["design-m2", "r3-f03"]);
     const techniques = brief.allowed.hook_techniques.map((t) => t.id);
     expect(techniques).toContain("refutation");
+    const structures = brief.allowed.structures.map((s) => s.id);
+    expect(structures).toContain("misconception-correction-demo");
     expect(Object.values(brief.routine.genre_targets).reduce((a, b) => a + b, 0)).toBe(
       brief.slots.length,
     );
@@ -257,6 +263,7 @@ describe("planner API", () => {
       genre: i % 2 ? "brainteaser" : "explainer",
       hook: "Can you solve it?",
       hook_technique: techniques[i % techniques.length],
+      structure: structures[i % structures.length],
       style: "handmade-2d",
       voice_key: "design-m2",
       music_key: "wallpaper",

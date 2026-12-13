@@ -67,7 +67,7 @@ Playwright · MSW. Details and reasons: `docs/TDD.md`, ADRs in `docs/decisions/`
   see `docs/content-api.md`.
 - Content Factory sessions: `docs/factory-api.md` (factory API + `/api/gen/*` proxy, factory tokens;
   routines: the planner session `STEP=plan` and one session per video `STEP=all`, ADR 0009);
-  the face and 3D model registries are mirrored from video-editor with `node scripts/sync-face-models.mjs` and `node scripts/sync-mesh-models.mjs`, the style list with `node scripts/sync-style-packs.mjs [../video-editor]` and the hook techniques with `node scripts/sync-hook-types.mjs [../video-editor]` (video-editor is the source of truth; sync after any price, status or style change there).
+  the face and 3D model registries are mirrored from video-editor with `node scripts/sync-face-models.mjs` and `node scripts/sync-mesh-models.mjs`, the style list with `node scripts/sync-style-packs.mjs [../video-editor]`, the hook techniques with `node scripts/sync-hook-types.mjs [../video-editor]` and the script structures with `node scripts/sync-structures.mjs [../video-editor]` (video-editor is the source of truth; sync after any price, status or style change there).
 - Scenarios: `/workflow?scenario=<name>[&now=ISO]` (signed in) resets the Sandbox and loads one;
   `/dev` lists them. Register new ones in `src/lib/scenarios/index.ts`.
 

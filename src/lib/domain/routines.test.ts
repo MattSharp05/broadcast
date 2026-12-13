@@ -1,3 +1,4 @@
+import { STRUCTURE_IDS, structureRotationIssues } from "./factory/structures";
 import { describe, expect, it } from "vitest";
 import {
   genreMixLabel,
@@ -160,6 +161,7 @@ describe("planIssues", () => {
     genre: "explainer",
     hook: "Sound vs sound.",
     hookTechnique: "hidden-mechanism",
+    structure: "question-investigation-mechanism",
     style: "handmade-2d",
     voiceKey: "v1",
     musicKey: "m1",
@@ -238,6 +240,7 @@ describe("planIssues", () => {
           title: ideas[i],
           idea: `${ideas[i]}: what really happens, step by step.`,
           hookTechnique: techs[i],
+          structure: STRUCTURE_IDS[i],
         }),
       })),
       config,
@@ -247,6 +250,65 @@ describe("planIssues", () => {
     expect(issues).toEqual([
       's1: hook_technique "refutation" follows itself on this account',
       's3: hook_technique "refutation" is on 3 of 6 slots (at most 2)',
+    ]);
+  });
+  it("requires an allowed structure and rotates structures per account", () => {
+    const one = (b: ReturnType<typeof brief>) =>
+      planIssues({
+        slotIds: ["s1"],
+        briefs: [{ slotId: "s1", brief: b }],
+        config,
+        libraries,
+        past: [],
+      }).map((i) => i.message.split(":")[0]);
+    expect(one(brief({ structure: "" }))).toEqual(["structure is required"]);
+    expect(one(brief({ structure: "hero-journey" }))).toEqual([
+      'structure "hero-journey" isn\'t allowed. Use one of',
+    ]);
+    const ideas = [
+      "Why ice floats on water",
+      "How magnets pull metal",
+      "Why the moon has phases",
+      "How bees find flowers",
+      "Why bread goes stale fast",
+      "How a fridge stays cold",
+    ];
+    const techs = [
+      "refutation",
+      "gap-question",
+      "mystery",
+      "refutation",
+      "hidden-mechanism",
+      "mystery",
+    ];
+    const structures = [
+      "before-mechanism-after",
+      "before-mechanism-after",
+      "comparison-insight-conclusion",
+      "before-mechanism-after",
+      "mystery-explanation-payoff",
+      "unexpected-fact-cause-implication",
+    ];
+    const slots = ideas.map((_, i) => ({ id: `s${i}`, accountId: i < 3 ? "a" : "b", position: i }));
+    const issues = planIssues({
+      slotIds: slots.map((s) => s.id),
+      slots,
+      briefs: slots.map((s, i) => ({
+        slotId: s.id,
+        brief: brief({
+          title: ideas[i],
+          idea: `${ideas[i]}: what really happens, step by step.`,
+          hookTechnique: techs[i],
+          structure: structures[i],
+        }),
+      })),
+      config,
+      libraries,
+      past: [],
+    }).map((i) => `${i.slotId}: ${i.message.split(":")[0]}`);
+    expect(issues).toEqual([
+      's1: structure "before-mechanism-after" follows itself on this account',
+      's3: structure "before-mechanism-after" is on 3 of 6 slots (at most 2)',
     ]);
   });
 });
@@ -317,6 +379,32 @@ describe("fakePlan", () => {
     expect(plan.map((p) => p.brief.voiceKey)).toEqual(["v1", "v2", "v1", "v2"]);
     expect(plan.filter((p) => p.brief.genre === "brainteaser")).toHaveLength(2);
     expect(plan.some((p) => p.brief.title === "Why the sky is blue")).toBe(false);
+    expect(new Set(plan.map((p) => p.brief.structure)).size).toBe(4);
+  });
+  it("rotates structures per account so its own plan passes the rotation check", () => {
+    const slots = Array.from({ length: 12 }, (_, i) => ({
+      id: `s${i}`,
+      accountId: ["a", "b", "c"][i % 3] ?? "a",
+      position: i,
+    }));
+    const plan = fakePlan({
+      slotIds: slots.map((s) => s.id),
+      slotAccounts: slots.map((s) => s.accountId),
+      config: parseConfig({}),
+      libraries: { styles: ["handmade-2d"], voices: ["v1"], music: ["m1"] },
+      past: [],
+    });
+    expect(plan.every((p) => STRUCTURE_IDS.includes(p.brief.structure))).toBe(true);
+    expect(
+      structureRotationIssues(
+        slots.map((s, i) => ({
+          slotId: s.id,
+          accountId: s.accountId,
+          position: s.position,
+          structure: plan[i]?.brief.structure ?? "",
+        })),
+      ),
+    ).toEqual([]);
   });
 });
 

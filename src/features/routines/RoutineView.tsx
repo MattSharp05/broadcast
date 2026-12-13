@@ -452,6 +452,7 @@ function SlotRows({
           </div>
           {s.idea ? <div className={styles.sub}>{s.idea}</div> : null}
           {s.hook ? <div className={styles.sub}>Hook: {s.hook}</div> : null}
+          {s.structure ? <div className={styles.sub}>Structure: {s.structure}</div> : null}
           {s.notes ? <div className={`${styles.sub} ${styles.muted}`}>{s.notes}</div> : null}
         </td>
         <td className={styles.nowrap}>{genreLabel(s.genre)}</td>

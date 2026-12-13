@@ -5,10 +5,13 @@ Broadcast is Matthew's own system for posting short videos to social media autom
 backlog of videos. A scheduler publishes due posts through the platforms' official APIs
 (Instagram Reels in the MVP, TikTok in v1) and collects stats afterwards. Videos arrive through
 the dashboard's **Add content** or `POST /api/content` (used by video-editor sessions). The
-dashboard has six tabs: Workflow (a pan/zoom canvas of every account's timeline around "now"),
+dashboard has seven tabs: Workflow (a pan/zoom canvas of every account's timeline around "now"),
 Tracking (daily and total views and posts for every video on the accounts, synced hourly and on
 page load, filterable by period, platform, account and routine (with a note on what the routine is about), plus the Claude tokens each Factory video
 used, reported by a hook in video-editor; ADR 0010),
+Insights (Broadcast's posts compared at the same age from snapshots frozen at 24 h, 72 h, 7 d and
+28 d: rates with their denominators named, medians by hook technique, structure, style and
+routine, and the daily readings a Claude session writes; ADR 0012; Tracking stays the overall view),
 Accounts (a table with tags, descriptions and the Add account wizard), Content Factory (one page
 per video: idea → style → avatar → voice → music → render → rework → caption → schedule, run by
 Claude sessions; ADR 0007), Posts (every post with its video's genre, style, voice, song, routine,
@@ -66,13 +69,14 @@ Playwright · MSW. Details and reasons: `docs/TDD.md`, ADRs in `docs/decisions/`
   video through the content API (`BROADCAST_URL` + `BROADCAST_API_KEY` from `/dev/api-keys`);
   see `docs/content-api.md`.
 - Content Factory sessions: `docs/factory-api.md` (factory API + `/api/gen/*` proxy, factory tokens;
-  routines: the planner session `STEP=plan` and one session per video `STEP=all`, ADR 0009);
-  the face and 3D model registries are mirrored from video-editor with `node scripts/sync-face-models.mjs` and `node scripts/sync-mesh-models.mjs`, the style list with `node scripts/sync-style-packs.mjs [../video-editor]` and the hook techniques with `node scripts/sync-hook-types.mjs [../video-editor]` (video-editor is the source of truth; sync after any price, status or style change there).
+  routines: the planner session `STEP=plan` and one session per video `STEP=all`, ADR 0009;
+  the daily Insights readings session `STEP=insights`, ADR 0012);
+  the face and 3D model registries are mirrored from video-editor with `node scripts/sync-face-models.mjs` and `node scripts/sync-mesh-models.mjs`, the style list with `node scripts/sync-style-packs.mjs [../video-editor]`, the hook techniques with `node scripts/sync-hook-types.mjs [../video-editor]` and the script structures with `node scripts/sync-structures.mjs [../video-editor]` (video-editor is the source of truth; sync after any price, status or style change there).
 - Scenarios: `/workflow?scenario=<name>[&now=ISO]` (signed in) resets the Sandbox and loads one;
   `/dev` lists them. Register new ones in `src/lib/scenarios/index.ts`.
 
 ## Structure
-`src/app` routes · `src/features/{canvas,accounts,content,drawers,factory,posts,routines,tracking}` · `src/components` shared UI ·
+`src/app` routes · `src/features/{canvas,accounts,content,drawers,factory,insights,posts,routines,tracking}` · `src/components` shared UI ·
 `src/lib/{domain,providers,db,crypto,scenarios}` · `src/styles/tokens.css` · `supabase/migrations` ·
 `tests/e2e` · `scripts/`. Full tree in `docs/TDD.md`.
 

@@ -1,5 +1,7 @@
 import "server-only";
 import { techniquesFor } from "@/lib/domain/factory/hook-types";
+import { STRUCTURES } from "@/lib/domain/factory/structures";
+import { plannerInsights } from "@/lib/insights/readings";
 import { configuredAppOrigin } from "@/lib/app-url";
 import { FactoryError, fail, type Db } from "@/lib/db/factory";
 import { workspaceKindOf } from "@/lib/db/workspaces";
@@ -203,9 +205,15 @@ export async function plannerBrief(ctx: RoutineCtx, id: string) {
         name: t.name,
         about: t.about,
       })),
+      // The script structures a slot may use (video-editor structures.json, Playbook ch 5); they
+      // rotate like hook techniques.
+      structures: STRUCTURES.map((s) => ({ id: s.id, name: s.name, about: s.about })),
     },
     // Never repeat one of these (checked again when the plan is posted).
     past_videos: past.slice(0, 300),
+    // What the numbers say (ADR 0012): the latest readings and median rates at 7 d by technique,
+    // structure, style and routine. Prefer what they favour, but keep rotating.
+    insights: await plannerInsights(ctx.db, ctx.workspaceId),
   };
 }
 
@@ -236,6 +244,7 @@ export async function startPlanning(
     const config = parseConfig(r.config);
     const plan = fakePlan({
       slotIds: slots.map((s) => s.id),
+      slotAccounts: slots.map((s) => s.accountId),
       config,
       libraries: await planLibraries(ctx.db),
       past: await pastIdeas(ctx.db, ws, id),

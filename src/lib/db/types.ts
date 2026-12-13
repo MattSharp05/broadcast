@@ -583,6 +583,7 @@ export type Database = {
           created_at: string;
           expires_at: string;
           id: string;
+          insights: boolean;
           last_used_at: string | null;
           production_id: string | null;
           revoked_at: string | null;
@@ -595,6 +596,7 @@ export type Database = {
           created_at?: string;
           expires_at: string;
           id?: string;
+          insights?: boolean;
           last_used_at?: string | null;
           production_id?: string | null;
           revoked_at?: string | null;
@@ -606,6 +608,7 @@ export type Database = {
           created_at?: string;
           expires_at?: string;
           id?: string;
+          insights?: boolean;
           last_used_at?: string | null;
           production_id?: string | null;
           revoked_at?: string | null;
@@ -1134,6 +1137,45 @@ export type Database = {
           },
         ];
       };
+      insights_runs: {
+        Row: {
+          created_at: string;
+          due: number;
+          id: string;
+          kind: string;
+          message: string | null;
+          session_url: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          due?: number;
+          id?: string;
+          kind: string;
+          message?: string | null;
+          session_url?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          due?: number;
+          id?: string;
+          kind?: string;
+          message?: string | null;
+          session_url?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "insights_runs_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       job_log: {
         Row: {
           account_id: string | null;
@@ -1583,6 +1625,138 @@ export type Database = {
           },
           {
             foreignKeyName: "post_metrics_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      post_readings: {
+        Row: {
+          age: string;
+          created_at: string;
+          hypotheses: string[];
+          id: string;
+          observed: string[];
+          post_id: string;
+          updated_at: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          age: string;
+          created_at?: string;
+          hypotheses?: string[];
+          id?: string;
+          observed?: string[];
+          post_id: string;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          age?: string;
+          created_at?: string;
+          hypotheses?: string[];
+          id?: string;
+          observed?: string[];
+          post_id?: string;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "post_readings_post_id_age_workspace_id_fkey";
+            columns: ["post_id", "age", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "post_snapshots";
+            referencedColumns: ["post_id", "age", "workspace_id"];
+          },
+          {
+            foreignKeyName: "post_readings_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      post_snapshots: {
+        Row: {
+          age: string;
+          avg_watch_s: number | null;
+          captured_at: string;
+          comments: number | null;
+          created_at: string;
+          follows: number | null;
+          id: string;
+          likes: number | null;
+          post_id: string;
+          published_at: string;
+          reach: number | null;
+          saves: number | null;
+          shares: number | null;
+          skip_rate: number | null;
+          video_id: string | null;
+          views: number | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          age: string;
+          avg_watch_s?: number | null;
+          captured_at: string;
+          comments?: number | null;
+          created_at?: string;
+          follows?: number | null;
+          id?: string;
+          likes?: number | null;
+          post_id: string;
+          published_at: string;
+          reach?: number | null;
+          saves?: number | null;
+          shares?: number | null;
+          skip_rate?: number | null;
+          video_id?: string | null;
+          views?: number | null;
+          workspace_id: string;
+        };
+        Update: {
+          age?: string;
+          avg_watch_s?: number | null;
+          captured_at?: string;
+          comments?: number | null;
+          created_at?: string;
+          follows?: number | null;
+          id?: string;
+          likes?: number | null;
+          post_id?: string;
+          published_at?: string;
+          reach?: number | null;
+          saves?: number | null;
+          shares?: number | null;
+          skip_rate?: number | null;
+          video_id?: string | null;
+          views?: number | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "post_snapshots_post_id_workspace_id_fkey";
+            columns: ["post_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "posts";
+            referencedColumns: ["id", "workspace_id"];
+          },
+          {
+            foreignKeyName: "post_snapshots_video_id_workspace_id_fkey";
+            columns: ["video_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "platform_videos";
+            referencedColumns: ["id", "workspace_id"];
+          },
+          {
+            foreignKeyName: "post_snapshots_workspace_id_fkey";
             columns: ["workspace_id"];
             isOneToOne: false;
             referencedRelation: "workspaces";

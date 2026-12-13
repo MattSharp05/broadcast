@@ -1,4 +1,5 @@
 import "server-only";
+import { structureLabel } from "@/lib/domain/factory/structures";
 import { fail, type Db } from "@/lib/db/factory";
 import { spendOf } from "@/lib/domain/factory/budget";
 import { STYLE_PACKS } from "@/lib/domain/factory/styles";
@@ -130,6 +131,8 @@ export interface SlotView {
   idea: string;
   genre: string | null;
   hook: string;
+  /** The script structure's name ("" before planning). */
+  structure: string;
   style: string;
   voice: string;
   music: string;
@@ -181,6 +184,7 @@ export async function loadRoutineDetail(db: Db, ws: string, routineId: string) {
     idea: s.brief?.idea ?? "",
     genre: s.brief?.genre ?? null,
     hook: s.brief?.hook ?? "",
+    structure: structureLabel(s.brief?.structure) ?? "",
     style: s.brief ? label(options.styles, s.brief.style) : "",
     voice: s.brief ? label(options.voices, s.brief.voiceKey) : "",
     music: s.brief ? label(options.music, s.brief.musicKey) : "",

@@ -20,7 +20,8 @@ NOTE=shorter hook            (only on a redo)
 BATCH=<review batch id>      (only on STEP=revise)
 ```
 
-`STEP` is one of the pipeline steps below; `revise`: answer a batch of Matthew's notes on a
+`STEP` is one of the pipeline steps below; `insights` (the daily readings session, see "Insights
+readings"); `revise`: answer a batch of Matthew's notes on a
 version with a new version (see "Versions and revise"); or, for a routine (ADR 0009), `all` (run
 every step of the video) or `plan` (write a routine's briefs). See "Routines".
 
@@ -109,7 +110,7 @@ Outputs per step (extra fields are kept):
 | Step | `output` |
 |---|---|
 | `idea` | `{"title", "brief", "audience", "hook"}` |
-| `script` | `{"version", "hook", "hook_technique"?, "visual_hook"?, "promise"?, "lines": [{"id", "text", "slot"?}]}` (`slot` marks avatar cut-in lines; `hook_technique` and `visual_hook` are the chosen hook pair's ids from `src/lib/factory/hook-types.data.ts`, `promise` the id of the line that pays the hook off) |
+| `script` | `{"version", "hook", "hook_technique"?, "visual_hook"?, "promise"?, "structure"?, "lines": [{"id", "text", "slot"?}]}` (`slot` marks avatar cut-in lines; `hook_technique` and `visual_hook` are the chosen hook pair's ids from `src/lib/factory/hook-types.data.ts`, `promise` the id of the line that pays the hook off, `structure` the script structure's id from `src/lib/factory/structures.data.ts`; each id is kept to 60 characters) |
 | `style` | `{"frames": [{"url", "caption", "style"?, "recommended"?}]}`: one frame, or when comparing (`video.style_compare`) the **same beat** in 2–3 styles, one frame each with its `style` key and one `recommended` |
 | `visuals` | `{"stills": [{"url", "scene", "caption"}], "cards"?: [{"scene", "text", "seconds", "still"}]}` (`scene` ids `s1`…, used by "redo a scene"; `cards` is the storyboard, below) |
 | `face_quote` | `{"model", "slots": [{"slot", "seconds"}], "quote": {"model", "seconds", "baseUsd", "rerollUsd", "totalUsd", "free"}}`, from `gen_face.py quote` |
@@ -117,8 +118,8 @@ Outputs per step (extra fields are kept):
 
 For `render`, upload the final MP4 through `/assets` first (`content_type: "video/mp4"`); Broadcast
 checks it like any Reel (9:16, MP4, ≤ 50 MB), stores it with the video's **recipe** (style, avatar
-and version, face model, face share, voice, music, hook, hook technique and opening picture, script
-version, cost) and drafts caption
+and version, face model, face share, voice, music, hook, hook technique and opening picture, structure,
+script version, cost) and drafts caption
 options with the credit lines. `git_sha` (required, `git rev-parse HEAD` after committing the
 film) and the optional `proxy` (a 720p MP4 ≤ 15 MB, also through `/assets`) are kept with the
 version; `loudness_lufs` / `true_peak_db` come from `ffmpeg … ebur128` and feed the ready-to-post
@@ -321,10 +322,11 @@ GET  /api/routines/{id}/brief
       "slots": [{"id","position","account","post_at"}],
       "allowed": {"styles":[{"key","label","suits"}],"voices":[{"key","label","description"}],
                   "music":[{"key","title","artist","mood","bpm"}],
-                  "hook_techniques":[{"id","name","about"}]},
+                  "hook_techniques":[{"id","name","about"}],
+                  "structures":[{"id","name","about"}]},
       "past_videos": [{"title","idea","hook","genre","style","voice","music","account","views_24h","source"}]}
 POST /api/routines/{id}/plan
-  {"slots": [{"slot_id","title","idea","genre","hook","hook_technique","style","voice_key","music_key","notes"}]}
+  {"slots": [{"slot_id","title","idea","genre","hook","hook_technique","structure","style","voice_key","music_key","notes"}]}
   -> 200 {"status":"planned","slots":20}
   -> 422 {"error":"plan_issues","issues":[{"slot_id","message"}]}   nothing saved; fix and post all again
 POST /api/routines/{id}/fail  {"message"} -> 204                       the routine goes back to draft
@@ -342,6 +344,10 @@ POST /api/routines/{id}/fail  {"message"} -> 204                       the routi
   (`video-script/references/hook-types.json`), or the creator formulas when the routine uses an
   avatar. Techniques rotate: the same one never runs twice in a row on one account, and none takes
   more than a third of a plan of four or more slots. Write the hook in its technique, from checked facts.
+- `structure` (required) comes from `allowed.structures`: video-editor's script structures
+  (`video-script/references/structures.json`, Playbook ch 5). They rotate the same way (never twice in
+  a row on one account, none on more than a third of a plan of four or more slots). The video's script
+  checkpoint sends the same id as `structure`.
 
 ### A routine's video (`STEP=all`)
 Each slot's video starts `lead_minutes` before it posts, as a production with every step on
@@ -363,6 +369,64 @@ checkpoint carries four more fields:
 
 Broadcast then saves the pack, runs the ready-to-post checks and, depending on the routine's
 approval, schedules the video at its slot or leaves it for Matthew. Still never queue it yourself.
+
+### Insights in the planner brief (ADR 0012)
+The brief also has `insights`: what the numbers say so far.
+
+```
+"insights": {
+  "readings": [{"post_id","title","account","age","hook_technique","structure","style","routine",
+                "observed":["…"],"hypotheses":["…"],"created_at"}],          latest 20, newest first
+  "stats": {"by_technique": [{"key","count","median_watch_pct","median_skip_rate","median_sends_per_reach"}],
+            "by_structure": […], "by_style": […], "by_routine": […]}         medians of the 7-day snapshots
+}
+```
+
+`key` is the technique or structure id, the style key or the routine's name; `count` the videos
+behind the medians (a rate is `null` when no video had the numbers for it). Prefer what the stats
+favour, but keep rotating techniques and structures; change a house rule only on repeated evidence
+(several videos, more than one reading).
+
+## Insights readings (ADR 0012)
+Broadcast freezes each posted video's numbers at **24 h, 72 h, 7 d and 28 d** (`post_snapshots`,
+captured by the hourly video sync) and, once a day when snapshots wait for a reading, fires one
+session through the same routines trigger:
+
+```
+Broadcast insights readings. Follow .claude/skills/broadcast-factory/SKILL.md (Insights readings).
+BROADCAST_URL=https://broadcast-iota-murex.vercel.app
+BROADCAST_TOKEN=bcf_live_…          insights-scoped (24 h); a video's or a routine's token is refused
+STEP=insights
+```
+
+```
+GET  /api/insights/due
+  -> {"rates": {"watch_pct": "Watch % (avg watch ÷ length)", …},
+      "due": [{"post_id","age","captured_at","published_at",
+               "post": {"account","caption","permalink"},
+               "video": {"id","title","hook","script":["…"],"hook_technique","structure","style",
+                         "routine","length_s","recipe"},
+               "counts": {"views","reach","likes","comments","shares","saves","avg_watch_s","skip_rate","follows"},
+               "rates": {"watch_pct","skip_rate","sends_per_reach","likes_per_reach","follows_per_1k_views","views_per_viewer"},
+               "account_medians": {"videos", …the same rates…}}]}      the account's medians at the same age
+POST /api/insights/readings
+  {"post_id","age":"24h"|"72h"|"7d"|"28d","observed":["…"],"hypotheses":["…"]}
+  -> 200 {"status":"saved"}                                 replaces an earlier reading of that snapshot
+  -> 422 {"error":"bad_reading"|"causal_claim","message"}   nothing saved
+  -> 404 {"error":"unknown_snapshot"}                        no such snapshot in this workspace
+```
+
+- One reading per due snapshot: `observed` (at least one line) says what the numbers show against
+  the account's same-age medians; `hypotheses` what might explain it. At most 6 lines each, 300
+  characters a line.
+- **No causal claims**: a line with "caused", "drove", "because of" or "made it go viral" (and
+  close forms) is refused. One video can't show a cause.
+- Rates are computed from raw counts, never stored; a rate is `null` ("n/a" on the page) when a
+  number is missing or a denominator is zero. Instagram's sync stores views, reach, likes,
+  comments, shares and saves; watch time, skip rate and follows aren't fetched yet, so watch %,
+  skip rate and follows per 1,000 views are `null` for live posts until the provider reports them.
+- In the Sandbox no session runs: a fake runner writes canned, non-causal readings at once
+  (Insights → "Write readings now", or the tick).
 
 ## Sandbox
 In the Sandbox workspace no session runs: a fake runner posts canned outputs (and a canned intent)

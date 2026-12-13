@@ -41,6 +41,7 @@ function row(id: string, over: Partial<PostRow> = {}): PostRow {
     hook: null,
     hookTechnique: null,
     visualHook: null,
+    structure: null,
     script: [],
     caption: "",
     permalink: null,
@@ -193,6 +194,23 @@ describe("hook technique", () => {
     expect(filterOptions(rows).technique).toEqual([
       { value: "predict-first", label: "Predict first" },
       { value: "refutation", label: "Refutation (most people think... but actually)" },
+    ]);
+  });
+});
+
+describe("structure", () => {
+  it("filters by it and lists it as an option with its name", () => {
+    const rows = [
+      row("a", { structure: "before-mechanism-after" }),
+      row("bb", { structure: "comparison-insight-conclusion" }),
+      row("ccc"),
+    ];
+    expect(
+      filterRows(rows, { ...emptyFilters(), structure: "before-mechanism-after" }).map((r) => r.id),
+    ).toEqual(["a"]);
+    expect(filterOptions(rows).structure).toEqual([
+      { value: "before-mechanism-after", label: "Before → mechanism → after" },
+      { value: "comparison-insight-conclusion", label: "Comparison → insight → conclusion" },
     ]);
   });
 });

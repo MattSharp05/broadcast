@@ -21,6 +21,8 @@ interface PostSpec {
     hook: string;
     /** Its hook technique (hook-types id). */
     technique?: string;
+    /** Its script structure (structures.json id). */
+    structure?: string;
     genre: string;
     style: string;
     voice: string;
@@ -45,6 +47,7 @@ export const POSTS_TABLE_POSTS: readonly PostSpec[] = [
       idea: "A three-day Paris plan that stays under €300, planned in Trip.",
       hook: "Paris for €300? Here's the plan.",
       technique: "honest-stakes",
+      structure: "before-mechanism-after",
       genre: "explainer",
       style: "motion-graphics",
       voice: "design-m2",
@@ -64,6 +67,7 @@ export const POSTS_TABLE_POSTS: readonly PostSpec[] = [
       idea: "A brainteaser: three routes across Tokyo, guess the fastest.",
       hook: "Three trains, one winner. Guess before the end.",
       technique: "predict-first",
+      structure: "comparison-insight-conclusion",
       genre: "brainteaser",
       style: "editorial-collage",
       voice: "design-f2",
@@ -265,6 +269,7 @@ export const postsTable: Scenario = {
             hook: v.hook,
             hook_technique: v.technique ?? null,
             visual_hook: v.technique ? "subject-alive" : null,
+            structure: v.structure ?? null,
             lines: [
               { id: "l1", text: v.hook, slot: "hook" },
               { id: "l2", text: v.idea },

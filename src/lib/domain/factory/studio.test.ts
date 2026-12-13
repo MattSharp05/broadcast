@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { creditLines } from "./captions";
 import {
   countHashtags,
+  hashtagLimit,
   postedCaption,
   deliveryChecks,
   deliveryReady,
@@ -244,7 +245,10 @@ describe("delivery checks", () => {
     ]);
     const many = Array.from({ length: 31 }, (_, i) => `tag${i}`);
     expect(failing({ ...good, hashtags: many })).toEqual([
-      ["hashtags", "There are 33 hashtags. Instagram allows 30."],
+      ["hashtags", "There are 33 hashtags. Keep Instagram posts to 5 descriptive ones."],
+    ]);
+    expect(failing({ ...good, hashtags: many, platform: "tiktok" })).toEqual([
+      ["hashtags", "There are 33 hashtags. This platform allows 30."],
     ]);
     expect(failing({ ...good, aiFlag: false })).toEqual([
       ["ai_flag", expect.stringMatching(/flagged as AI-generated/)],
@@ -281,6 +285,20 @@ describe("delivery checks", () => {
     expect(failing({ ...good, caption, hashtags: ["science", "physics"] })).toEqual([
       ["caption_length", expect.stringMatching(/with its hashtags is 2210 characters/)],
     ]);
+  });
+
+  it("refuses more than 5 hashtags for Instagram (pack and caption counted together)", () => {
+    // The caption carries #space and #moon; the pack adds three more: 5 in all.
+    expect(failing({ ...good, hashtags: ["science", "physics", "tides"] })).toEqual([]);
+    expect(failing({ ...good, hashtags: ["science", "physics", "tides", "ocean"] })).toEqual([
+      ["hashtags", "There are 6 hashtags. Keep Instagram posts to 5 descriptive ones."],
+    ]);
+    expect(
+      failing({ ...good, platform: "instagram", hashtags: ["a", "b", "c", "d"] }),
+    ).toHaveLength(1);
+    expect(hashtagLimit(null)).toBe(5);
+    expect(hashtagLimit("instagram")).toBe(5);
+    expect(hashtagLimit("tiktok")).toBe(30);
   });
 
   it("counts hashtags once across the pack and the caption", () => {

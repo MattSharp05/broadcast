@@ -39,6 +39,8 @@ function row(id: string, over: Partial<PostRow> = {}): PostRow {
     thumbnailUrl: null,
     idea: "",
     hook: null,
+    hookTechnique: null,
+    visualHook: null,
     script: [],
     caption: "",
     permalink: null,
@@ -175,5 +177,22 @@ describe("helpers", () => {
   it("filterOptions lists each tag once", () => {
     const o = filterOptions([row("a", { tags: ["Trip"] }), row("b", { tags: ["trip", "AI"] })]);
     expect(o.tag.map((t) => t.value)).toEqual(["AI", "Trip"]);
+  });
+});
+
+describe("hook technique", () => {
+  it("filters by it and lists it as an option with its name", () => {
+    const rows = [
+      row("a", { hookTechnique: "refutation" }),
+      row("bb", { hookTechnique: "predict-first" }),
+      row("ccc"),
+    ];
+    expect(
+      filterRows(rows, { ...emptyFilters(), technique: "refutation" }).map((r) => r.id),
+    ).toEqual(["a"]);
+    expect(filterOptions(rows).technique).toEqual([
+      { value: "predict-first", label: "Predict first" },
+      { value: "refutation", label: "Refutation (most people think... but actually)" },
+    ]);
   });
 });

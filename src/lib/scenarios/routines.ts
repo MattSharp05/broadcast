@@ -148,6 +148,7 @@ function routineSeed(
               idea: brief.idea,
               genre: brief.genre,
               hook: brief.hook,
+              hook_technique: brief.hookTechnique,
               style: brief.style,
               voice_key: brief.voiceKey,
               music_key: brief.musicKey,

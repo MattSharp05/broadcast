@@ -159,6 +159,7 @@ describe("planIssues", () => {
     idea: "Headphones play the mirror wave of outside sound so it cancels out.",
     genre: "explainer",
     hook: "Sound vs sound.",
+    hookTechnique: "hidden-mechanism",
     style: "handmade-2d",
     voiceKey: "v1",
     musicKey: "m1",
@@ -191,6 +192,61 @@ describe("planIssues", () => {
       's1: voice_key "v2" isn\'t allowed',
       's2: Repeats another slot in this plan: "How noise cancelling works"',
       "s3: This slot has no brief",
+    ]);
+  });
+  it("requires an allowed hook technique, the creator formulas with an avatar", () => {
+    const msgs = (b: ReturnType<typeof brief>, cfg = config) =>
+      planIssues({
+        slotIds: ["s1"],
+        briefs: [{ slotId: "s1", brief: b }],
+        config: cfg,
+        libraries,
+        past: [],
+      }).map((i) => i.message.split(":")[0]);
+    expect(msgs(brief({ hookTechnique: "" }))).toEqual(["hook_technique is required"]);
+    expect(msgs(brief({ hookTechnique: "cost-confession" }))).toEqual([
+      'hook_technique "cost-confession" isn\'t allowed. Use one of',
+    ]);
+    const avatar = parseConfig({ voices: ["v1"], useAvatar: true });
+    expect(msgs(brief({ hookTechnique: "cost-confession" }), avatar)).toEqual([]);
+    expect(msgs(brief({ hookTechnique: "refutation" }), avatar)).toHaveLength(1);
+  });
+  it("rotates hook techniques per account when it knows the slots", () => {
+    const ideas = [
+      "Why ice floats on water",
+      "How magnets pull metal",
+      "Why the moon has phases",
+      "How bees find flowers",
+      "Why bread goes stale fast",
+      "How a fridge stays cold",
+    ];
+    const techs = [
+      "refutation",
+      "refutation",
+      "gap-question",
+      "refutation",
+      "hidden-mechanism",
+      "mystery",
+    ];
+    const slots = ideas.map((_, i) => ({ id: `s${i}`, accountId: i < 3 ? "a" : "b", position: i }));
+    const issues = planIssues({
+      slotIds: slots.map((s) => s.id),
+      slots,
+      briefs: slots.map((s, i) => ({
+        slotId: s.id,
+        brief: brief({
+          title: ideas[i],
+          idea: `${ideas[i]}: what really happens, step by step.`,
+          hookTechnique: techs[i],
+        }),
+      })),
+      config,
+      libraries,
+      past: [],
+    }).map((i) => `${i.slotId}: ${i.message.split(":")[0]}`);
+    expect(issues).toEqual([
+      's1: hook_technique "refutation" follows itself on this account',
+      's3: hook_technique "refutation" is on 3 of 6 slots (at most 2)',
     ]);
   });
 });

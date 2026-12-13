@@ -330,7 +330,14 @@ export async function recordCheckpoint(
   if (step === "script") {
     const s = out as unknown as ScriptOutput;
     await updateProduction(ctx.db, ws, id, {
-      script: { version: s.version, hook: s.hook, lines: s.lines } as unknown as Json,
+      script: {
+        version: s.version,
+        hook: s.hook,
+        hook_technique: typeof s.hook_technique === "string" ? s.hook_technique.slice(0, 60) : null,
+        visual_hook: typeof s.visual_hook === "string" ? s.visual_hook.slice(0, 60) : null,
+        promise: typeof s.promise === "string" ? s.promise.slice(0, 60) : null,
+        lines: s.lines,
+      } as unknown as Json,
     });
   }
   if (step === "render") {
@@ -438,7 +445,12 @@ async function attachRender(
       : Promise.resolve({ data: null }),
     spendSoFar(ctx.db, ws, p.id, ctx.now),
   ]);
-  const script = p.script as { version?: number; hook?: string } | null;
+  const script = p.script as {
+    version?: number;
+    hook?: string;
+    hook_technique?: string | null;
+    visual_hook?: string | null;
+  } | null;
   const recipe = buildRecipe({
     productionId: p.id,
     style: p.style,
@@ -449,6 +461,8 @@ async function attachRender(
     voice: p.voice_key,
     music: p.music_key,
     hook: script?.hook ?? null,
+    hookTechnique: script?.hook_technique ?? null,
+    visualHook: script?.visual_hook ?? null,
     scriptVersion: script?.version ?? null,
     series: null,
     costUsd: spend.videoUsd,

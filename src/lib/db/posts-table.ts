@@ -41,6 +41,8 @@ interface Recipe {
   voice?: string | null;
   music?: string | null;
   hook?: string | null;
+  hook_technique?: string | null;
+  visual_hook?: string | null;
 }
 
 /**
@@ -67,6 +69,11 @@ function scriptLines(script: unknown): string[] {
   return lines
     .map((l) => (l && typeof l === "object" ? (l as { text?: unknown }).text : null))
     .filter((t): t is string => typeof t === "string");
+}
+
+function scriptField(script: unknown, key: "hook_technique" | "visual_hook"): string | null {
+  const v = (script as Record<string, unknown> | null)?.[key];
+  return typeof v === "string" && v.trim() ? v : null;
 }
 
 function scriptHook(script: unknown): string | null {
@@ -154,6 +161,8 @@ export async function loadPostsTable(db: Db, workspaceId: string): Promise<PostR
       thumbnailUrl: thumbs.get(imageOf(p.media_assets) ?? "") ?? null,
       idea: prod?.idea ?? "",
       hook: scriptHook(prod?.script) ?? recipe?.hook ?? null,
+      hookTechnique: scriptField(prod?.script, "hook_technique") ?? recipe?.hook_technique ?? null,
+      visualHook: scriptField(prod?.script, "visual_hook") ?? recipe?.visual_hook ?? null,
       script: scriptLines(prod?.script),
       caption: p.caption,
       permalink: p.permalink,

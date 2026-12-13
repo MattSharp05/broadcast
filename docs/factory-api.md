@@ -109,7 +109,7 @@ Outputs per step (extra fields are kept):
 | Step | `output` |
 |---|---|
 | `idea` | `{"title", "brief", "audience", "hook"}` |
-| `script` | `{"version", "hook", "lines": [{"id", "text", "slot"?}]}` (`slot` marks avatar cut-in lines) |
+| `script` | `{"version", "hook", "hook_technique"?, "visual_hook"?, "promise"?, "lines": [{"id", "text", "slot"?}]}` (`slot` marks avatar cut-in lines; `hook_technique` and `visual_hook` are the chosen hook pair's ids from `src/lib/factory/hook-types.data.ts`, `promise` the id of the line that pays the hook off) |
 | `style` | `{"frames": [{"url", "caption", "style"?, "recommended"?}]}`: one frame, or when comparing (`video.style_compare`) the **same beat** in 2–3 styles, one frame each with its `style` key and one `recommended` |
 | `visuals` | `{"stills": [{"url", "scene", "caption"}], "cards"?: [{"scene", "text", "seconds", "still"}]}` (`scene` ids `s1`…, used by "redo a scene"; `cards` is the storyboard, below) |
 | `face_quote` | `{"model", "slots": [{"slot", "seconds"}], "quote": {"model", "seconds", "baseUsd", "rerollUsd", "totalUsd", "free"}}`, from `gen_face.py quote` |
@@ -117,7 +117,8 @@ Outputs per step (extra fields are kept):
 
 For `render`, upload the final MP4 through `/assets` first (`content_type: "video/mp4"`); Broadcast
 checks it like any Reel (9:16, MP4, ≤ 50 MB), stores it with the video's **recipe** (style, avatar
-and version, face model, face share, voice, music, hook, script version, cost) and drafts caption
+and version, face model, face share, voice, music, hook, hook technique and opening picture, script
+version, cost) and drafts caption
 options with the credit lines. `git_sha` (required, `git rev-parse HEAD` after committing the
 film) and the optional `proxy` (a 720p MP4 ≤ 15 MB, also through `/assets`) are kept with the
 version; `loudness_lufs` / `true_peak_db` come from `ffmpeg … ebur128` and feed the ready-to-post
@@ -319,10 +320,11 @@ GET  /api/routines/{id}/brief
       "accounts": [{"id","handle","description","tags"}],
       "slots": [{"id","position","account","post_at"}],
       "allowed": {"styles":[{"key","label","suits"}],"voices":[{"key","label","description"}],
-                  "music":[{"key","title","artist","mood","bpm"}]},
+                  "music":[{"key","title","artist","mood","bpm"}],
+                  "hook_techniques":[{"id","name","about"}]},
       "past_videos": [{"title","idea","hook","genre","style","voice","music","account","views_24h","source"}]}
 POST /api/routines/{id}/plan
-  {"slots": [{"slot_id","title","idea","genre","hook","style","voice_key","music_key","notes"}]}
+  {"slots": [{"slot_id","title","idea","genre","hook","hook_technique","style","voice_key","music_key","notes"}]}
   -> 200 {"status":"planned","slots":20}
   -> 422 {"error":"plan_issues","issues":[{"slot_id","message"}]}   nothing saved; fix and post all again
 POST /api/routines/{id}/fail  {"message"} -> 204                       the routine goes back to draft
@@ -336,6 +338,10 @@ POST /api/routines/{id}/fail  {"message"} -> 204                       the routi
 - Follow `rules` (they often ask for an experiment, e.g. rotating voices or hook styles) and say in
   `notes` which experiment a slot belongs to. `idea` is what the video shows (20+ characters);
   `hook` is its first line.
+- `hook_technique` (required) comes from `allowed.hook_techniques`: video-editor's explainer set
+  (`video-script/references/hook-types.json`), or the creator formulas when the routine uses an
+  avatar. Techniques rotate: the same one never runs twice in a row on one account, and none takes
+  more than a third of a plan of four or more slots. Write the hook in its technique, from checked facts.
 
 ### A routine's video (`STEP=all`)
 Each slot's video starts `lead_minutes` before it posts, as a production with every step on

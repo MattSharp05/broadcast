@@ -7,9 +7,9 @@ import { routineRequest } from "../../shared";
 export const dynamic = "force-dynamic";
 
 /**
- * POST /api/routines/{id}/plan `{slots: [{slot_id, title, idea, genre, hook, style, voice_key,
- * music_key, notes}]}`: one brief per slot. Checked as a whole (every slot, allowed keys, no
- * repeated idea); any problem → 422 with every issue and nothing saved.
+ * POST /api/routines/{id}/plan `{slots: [{slot_id, title, idea, genre, hook, hook_technique, style,
+ * voice_key, music_key, notes}]}`: one brief per slot. Checked as a whole (every slot, allowed keys,
+ * hook techniques rotating, no repeated idea); any problem → 422 with every issue and nothing saved.
  */
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

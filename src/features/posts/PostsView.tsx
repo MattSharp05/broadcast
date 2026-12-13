@@ -1,5 +1,6 @@
 "use client";
 
+import { hookLabel } from "@/lib/domain/factory/hook-types";
 import {
   ArrowDown,
   ArrowUp,
@@ -68,6 +69,7 @@ const SELECTS: readonly { key: Exclude<FilterKey, "q" | "status">; label: string
     { key: "style", label: "Style", all: "All styles" },
     { key: "voice", label: "Voice", all: "All voices" },
     { key: "music", label: "Song", all: "All songs" },
+    { key: "technique", label: "Hook technique", all: "All hook techniques" },
     { key: "tag", label: "Tag", all: "All tags" },
   ];
 
@@ -508,6 +510,16 @@ export function PostsView({
                               <dd>{r.idea || <Dash />}</dd>
                               <dt>Hook</dt>
                               <dd>{r.hook ?? <Dash />}</dd>
+                              <dt>Hook technique</dt>
+                              <dd>
+                                {r.hookTechnique || r.visualHook ? (
+                                  [hookLabel(r.hookTechnique), hookLabel(r.visualHook)]
+                                    .filter(Boolean)
+                                    .join(" · ")
+                                ) : (
+                                  <Dash />
+                                )}
+                              </dd>
                               <dt>Script</dt>
                               <dd>
                                 {r.script.length ? (

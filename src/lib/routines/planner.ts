@@ -1,4 +1,5 @@
 import "server-only";
+import { techniquesFor } from "@/lib/domain/factory/hook-types";
 import { configuredAppOrigin } from "@/lib/app-url";
 import { FactoryError, fail, type Db } from "@/lib/db/factory";
 import { workspaceKindOf } from "@/lib/db/workspaces";
@@ -195,6 +196,13 @@ export async function plannerBrief(ctx: RoutineCtx, id: string) {
       ),
       voices: pick(voices.data, config.voices).filter((v) => libraries.voices.includes(v.key)),
       music: pick(music.data, config.music),
+      // The verbal hook techniques a slot may use (video-editor hook-types.json; creator formulas
+      // with an avatar). Rotate them: never twice in a row on one account, none on over a third.
+      hook_techniques: techniquesFor(config.useAvatar).map((t) => ({
+        id: t.id,
+        name: t.name,
+        about: t.about,
+      })),
     },
     // Never repeat one of these (checked again when the plan is posted).
     past_videos: past.slice(0, 300),
@@ -272,6 +280,7 @@ export async function savePlan(
   if (opts.validate ?? true) {
     const issues = planIssues({
       slotIds: slots.map((s) => s.id),
+      slots: slots.map((s) => ({ id: s.id, accountId: s.accountId, position: s.position })),
       briefs: plan,
       config: parseConfig(r.config),
       libraries: await planLibraries(ctx.db),

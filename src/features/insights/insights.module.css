@@ -1,0 +1,252 @@
+/* Insights (ADR 0012): same-age comparison, medians and readings. Layout follows Tracking. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px var(--gutter) 40px;
+  max-width: 1400px;
+  width: 100%;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  padding: 3px;
+  gap: 2px;
+  border-radius: var(--r-pill);
+  background: var(--hover);
+  border: 1px solid var(--line);
+}
+
+.seg button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  font-size: 13px;
+  color: var(--ink-3);
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    box-shadow 0.2s;
+}
+
+.seg button:hover {
+  color: var(--ink);
+}
+
+.seg button[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.note {
+  flex: 1 1 320px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.card {
+  min-width: 0;
+  padding: 20px 22px;
+  border-radius: var(--r);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.cardHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.cardHead h2 {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+
+.cardHead p {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.tableWrap {
+  max-height: 520px;
+  overflow: auto;
+  margin: 0 -22px;
+  border-top: 1px solid var(--line);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface-2);
+  color: var(--ink-3);
+  font-weight: 500;
+  text-align: left;
+  vertical-align: bottom;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.table thead th small {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.table td,
+.table tbody th {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.table thead th:first-child,
+.table tbody th {
+  padding-left: 22px;
+}
+
+.table tbody tr:hover {
+  background: var(--surface-2);
+}
+
+.table .num {
+  text-align: right;
+}
+
+.video {
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+  max-width: 360px;
+  white-space: normal;
+}
+
+.video a {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.video a:hover {
+  color: var(--accent-ink);
+}
+
+.video small {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.muted {
+  color: var(--ink-3);
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.empty svg {
+  width: 16px;
+  height: 16px;
+}
+
+.readings {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  list-style: none;
+}
+
+.readings > li {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.readings > li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.readingHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.readingHead b {
+  font-weight: 500;
+}
+
+.readingBody {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px 24px;
+  font-size: 13px;
+}
+
+.readingBody h3 {
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.readingBody ul {
+  padding-left: 18px;
+  color: var(--ink-2);
+}
+
+.prompt {
+  white-space: pre-wrap;
+  word-break: break-all;
+  font: inherit;
+  font-size: 13px;
+  padding: 12px 14px;
+  border-radius: var(--r-xs);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}

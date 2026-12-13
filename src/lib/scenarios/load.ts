@@ -127,6 +127,22 @@ export async function loadScenario(
         .in("id", [...new Set(seed.platformVideos.map((v) => v.account_id))]),
     );
   }
+  // Insights (ADR 0012): snapshots after posts and videos, readings after snapshots.
+  if (seed.postSnapshots.length)
+    await run(
+      "post snapshots",
+      db.from("post_snapshots").insert(inSandbox(seed.postSnapshots), { defaultToNull: false }),
+    );
+  if (seed.postReadings.length)
+    await run(
+      "post readings",
+      db.from("post_readings").insert(inSandbox(seed.postReadings), { defaultToNull: false }),
+    );
+  if (seed.insightsRuns.length)
+    await run(
+      "insights runs",
+      db.from("insights_runs").insert(inSandbox(seed.insightsRuns), { defaultToNull: false }),
+    );
   if (seed.jobLog.length)
     await run(
       "job log",
@@ -152,6 +168,9 @@ export async function loadScenario(
       jobLog: seed.jobLog.length,
       platformVideos: seed.platformVideos.length,
       platformVideoDays: seed.platformVideoDays.length,
+      postSnapshots: seed.postSnapshots.length,
+      postReadings: seed.postReadings.length,
+      insightsRuns: seed.insightsRuns.length,
       factory:
         (seed.factory.settings ? 1 : 0) +
         seed.factory.avatars.length +

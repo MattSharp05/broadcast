@@ -9,6 +9,7 @@ import {
   type Counts,
 } from "@/lib/domain/tracking";
 import { followerDay } from "@/lib/domain/stats-schedule";
+import { AGE_MS, dueSnapshotAges } from "@/lib/domain/insights";
 import { createDbFakeStore } from "@/lib/providers/fake-store";
 import { instagramConfigFromEnv, type InstagramConfig } from "@/lib/providers/instagram";
 import {
@@ -104,6 +105,74 @@ async function postedVideos(
   return data.flatMap((p) => (p.media_ig_id ? [{ ...p, media_ig_id: p.media_ig_id }] : []));
 }
 
+/**
+ * Insights (ADR 0012): freezes a Broadcast post's numbers the first time a sync sees it past 24 h,
+ * 72 h, 7 d and 28 d (`dueSnapshotAges`). Idempotent: one row per post and age, never overwritten.
+ */
+export async function captureSnapshots(
+  db: Db,
+  workspaceId: string,
+  rows: readonly {
+    external_id: string;
+    post_id: string | null;
+    published_at: string | null;
+    views: number | null;
+    reach: number | null;
+    likes: number | null;
+    comments: number | null;
+    shares: number | null;
+    saves: number | null;
+  }[],
+  videoIds: ReadonlyMap<string, string>,
+  now: Date,
+): Promise<number> {
+  const candidates = rows.filter(
+    (r): r is typeof r & { post_id: string; published_at: string } =>
+      r.post_id !== null &&
+      r.published_at !== null &&
+      now.getTime() - new Date(r.published_at).getTime() >= AGE_MS["24h"],
+  );
+  if (!candidates.length) return 0;
+  const captured = new Map<string, Set<string>>();
+  for (const part of chunks(candidates.map((r) => r.post_id))) {
+    const { data, error } = await db
+      .from("post_snapshots")
+      .select("post_id, age")
+      .eq("workspace_id", workspaceId)
+      .in("post_id", part);
+    if (error) throw new Error(`Loading snapshots failed: ${error.message}`);
+    for (const s of data)
+      captured.set(s.post_id, (captured.get(s.post_id) ?? new Set()).add(s.age));
+  }
+  const inserts = candidates.flatMap((r) =>
+    dueSnapshotAges({
+      publishedAt: new Date(r.published_at),
+      now,
+      captured: captured.get(r.post_id) ?? new Set(),
+    }).map((age) => ({
+      workspace_id: workspaceId,
+      post_id: r.post_id,
+      video_id: videoIds.get(r.external_id) ?? null,
+      age,
+      published_at: r.published_at,
+      captured_at: now.toISOString(),
+      views: r.views,
+      reach: r.reach,
+      likes: r.likes,
+      comments: r.comments,
+      shares: r.shares,
+      saves: r.saves,
+    })),
+  );
+  for (const part of chunks(inserts)) {
+    const { error } = await db
+      .from("post_snapshots")
+      .upsert(part, { onConflict: "post_id,age", ignoreDuplicates: true });
+    if (error) throw new Error(`Saving snapshots failed: ${error.message}`);
+  }
+  return inserts.length;
+}
+
 /** Saves what the platform said about the account's videos. */
 export async function saveVideos(
   db: Db,
@@ -162,6 +231,8 @@ export async function saveVideos(
     if (error) throw new Error(`Saving tracked videos failed: ${error.message}`);
     for (const r of data) ids.set(r.external_id, r.id);
   }
+
+  await captureSnapshots(db, a.workspace_id, rows, ids, ws.now());
 
   // Each video's latest day before today (within the window days are filled in for).
   const previous = new Map<string, { day: string; counts: Counts }>();

@@ -16,6 +16,7 @@ describe("nav", () => {
     expect(NAV_ITEMS.map((i) => i.href)).toEqual([
       "/workflow",
       "/tracking",
+      "/insights",
       "/accounts",
       "/factory",
       "/posts",

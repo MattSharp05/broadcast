@@ -185,7 +185,7 @@ function factoryVideo(
 }
 
 /**
- * What a published Factory video's making looked like (playbook Ch 12, migration 0040): a timed
+ * What a published Factory video's making looked like (playbook Ch 12, migration 0042): a timed
  * run per step, versions (one per render attempt) and, every third video, paid face clips. The
  * routine's three newest videos spent 40–55% of their time on render redos, so Tracking warns;
  * the others spent about a tenth.

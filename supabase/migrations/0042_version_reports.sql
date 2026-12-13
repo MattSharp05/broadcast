@@ -1,4 +1,4 @@
--- Version reports (BC-60…63, playbook Ch 2, 6, 9, 12): what each render's checks found, its
+-- Version reports (BC-54…57, playbook Ch 2, 6, 9, 12): what each render's checks found, its
 -- review stills and revision log, kept per version; every step run timed, so Tracking can show
 -- how much of a video's making went on fixes; and the costs per posted video.
 --

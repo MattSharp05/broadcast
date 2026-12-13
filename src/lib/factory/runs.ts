@@ -4,7 +4,7 @@ import type { RunKind, RunOutcome } from "@/lib/domain/factory/reports";
 import type { EngineContext } from "./engine";
 
 /**
- * Step runs (migration 0040): one row per run of a step, timed, so the reports page can list
+ * Step runs (migration 0042): one row per run of a step, timed, so the reports page can list
  * every attempt and Tracking can tell time on fixes (redo and revise runs) from the rest.
  * Service-role client; every query is scoped by the workspace id. Best effort for the timing:
  * a run that never hears back stays open and doesn't count.

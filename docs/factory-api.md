@@ -125,7 +125,7 @@ version; `loudness_lufs` / `true_peak_db` come from `ffmpeg … ebur128` and fee
 checks. Each render becomes a new numbered **version** (see below). Do **not** queue it: posting
 happens only from the dashboard.
 
-### Version reports (BC-60, playbook Ch 2, 6, 8, 9)
+### Version reports (BC-54, playbook Ch 2, 6, 8, 9)
 The render checkpoint's `output` and `POST /versions` both take these optional fields. Broadcast
 keeps them **per version** (they never change after), shows pass/warn/fail chips on each version
 and everything on the video's **reports page** (`/factory/{id}/reports`, opened from the video,
@@ -396,10 +396,10 @@ checkpoint carries four more fields:
 |---|---|
 | `review` | `{"passed": true|false, "notes": ["…"]}`: your own check of the render (watch the contact sheet: text cut off, wrong order, silence, a frame that breaks the style). `false` redoes the render once with your notes as `NOTE`. |
 | `cover`, `cover_t_s` | a 1080×1920 JPEG of the best frame, uploaded through `/assets` (`image/jpeg`), and its time. Without one the video still posts, with Instagram's own frame. |
-| `caption`, `hashtags` | the caption (≤ 2200 with hashtags; credit lines are added if missing) and **2–5 descriptive hashtags**: Ready to post refuses more than 5 on Instagram (BC-63), counting the caption's own. |
+| `caption`, `hashtags` | the caption (≤ 2200 with hashtags; credit lines are added if missing) and **2–5 descriptive hashtags**: Ready to post refuses more than 5 on Instagram (BC-57), counting the caption's own. |
 | `qa`, `visual_score`, `stills`, `contact_sheet`, `revisions` | the version report (above). |
 
-**Skip rule (BC-60, playbook Ch 2).** When the render carries any `qa` record with
+**Skip rule (BC-54, playbook Ch 2).** When the render carries any `qa` record with
 `status: "fail"` **and** `review.passed` is `false`, the slot is **skipped**: the measured checks
 still fail after your fix passes, so Broadcast neither redoes it nor posts it, and the slot's
 message names the failing check ids. The video stays in the Content Factory with its reports. Any

@@ -1,4 +1,4 @@
-/* A video's reports page and the QA chips (BC-60/61; docs/DESIGN.md: tokens only, colour for state). */
+/* A video's reports page and the QA chips (BC-54/55; docs/DESIGN.md: tokens only, colour for state). */
 
 .page {
   display: flex;

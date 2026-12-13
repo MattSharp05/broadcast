@@ -21,7 +21,7 @@ import { ReportSection } from "./ReportSection";
 import styles from "./reports.module.css";
 
 /**
- * A video's reports (BC-61; playbook Ch 6 "the reports open from the video", Ch 8 review stills,
+ * A video's reports (BC-55; playbook Ch 6 "the reports open from the video", Ch 8 review stills,
  * Ch 9 the visual rubric): checks per version, review stills, the revision log and the cost.
  * Snapshots and readings are empty slots the Insights work fills in (add the body in
  * REPORT_SECTIONS).

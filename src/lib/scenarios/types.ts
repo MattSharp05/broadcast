@@ -57,7 +57,7 @@ export interface FactorySeed {
   cards: Insert<"board_cards">[];
   /** Claude tokens sessions reported per video (ADR 0010 → Tokens). */
   usage: Insert<"factory_usage">[];
-  /** Timed step runs (first runs, redos, revise sessions; migration 0040). */
+  /** Timed step runs (first runs, redos, revise sessions; migration 0042). */
   stepRuns: Insert<"production_step_runs">[];
   /** Routines (ADR 0009): loaded before productions (a video names its routine), slots after. */
   routineTemplates: Insert<"routine_templates">[];

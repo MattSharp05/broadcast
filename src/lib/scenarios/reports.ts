@@ -7,7 +7,7 @@ import { studioPage, studioSeed } from "./studio";
 import type { SandboxSeed, Scenario } from "./types";
 
 /**
- * Version reports (BC-60/61, playbook Ch 2, 6, 8, 9): the tides video's three versions carry
+ * Version reports (BC-54/55, playbook Ch 2, 6, 8, 9): the tides video's three versions carry
  * what their checks found. v1 fails a timing check and the visual review (a 0 for contrast), v2
  * has a warning, v3 passes clean; each has review stills, a contact sheet and the session's
  * revision counts. Its step runs, a voice rework and the revise session make the revision log.

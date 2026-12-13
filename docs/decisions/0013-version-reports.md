@@ -1,6 +1,6 @@
-# ADR 0011: Version reports, the skip rule, step runs and cost metrics
+# ADR 0013: Version reports, the skip rule, step runs and cost metrics
 
-Status: Accepted (2026-12-13) · Tickets BC-60…BC-63 · Builds on [ADR 0008](0008-studio.md),
+Status: Accepted (2026-12-13) · Tickets BC-54…BC-57 · Builds on [ADR 0008](0008-studio.md),
 [ADR 0009](0009-routines.md) and [ADR 0010](0010-tracking.md) · Source: video-editor
 `lab/playbook/README.md` (Ch 2, 6, 8, 9, 10, 12) and `lab/playbook/contracts.md`
 

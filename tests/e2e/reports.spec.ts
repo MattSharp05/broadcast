@@ -1,7 +1,7 @@
 import { stableUuid } from "../../src/lib/hash";
 import { expect, test } from "./fixtures";
 
-// Version reports (BC-60…62; playbook Ch 2, 6, 8, 9, 12): check chips on each version, a video's
+// Version reports (BC-54…56; playbook Ch 2, 6, 8, 9, 12): check chips on each version, a video's
 // reports page (checks, stills, revision log, cost, empty Insights slots), a skipped routine slot,
 // and the cost card on Tracking.
 

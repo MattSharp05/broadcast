@@ -40,7 +40,7 @@ ending with a pack that is ready to post. None of that works if each render over
 - **Delivery packs.** One `delivery_packs` row per version: cover (path and time), caption,
   hashtags, checks and a manifest, `ready_at` once every check passes
   (`src/lib/domain/factory/delivery.ts`: 9:16, ≤ 50 MB and 3–90 s from `src/lib/media/checks.ts`,
-  caption ≤ 2200 as posted (with the pack's hashtags added) and with every credit line, ≤ 30 hashtags (≤ 5 on Instagram since [ADR 0011](0011-version-reports.md)), the AI flag on avatar videos, and loudness
+  caption ≤ 2200 as posted (with the pack's hashtags added) and with every credit line, ≤ 30 hashtags (≤ 5 on Instagram since [ADR 0013](0013-version-reports.md)), the AI flag on avatar videos, and loudness
   −16…−12 LUFS / true peak ≤ −1 dBTP when the render reports them). `media_assets.cover_path` is
   the source of Instagram's `cover_url` (BC-43).
 - **Posting stays Matthew's action.** A ready pack means the video can be posted, nothing more.

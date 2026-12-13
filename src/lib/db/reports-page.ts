@@ -26,7 +26,7 @@ import { VIDEOS_BUCKET } from "./videos";
 import { currentWorkspace } from "./workspace";
 
 /**
- * A video's reports page (BC-61, playbook Ch 6 and 8): per version what its checks found, the
+ * A video's reports page (BC-55, playbook Ch 6 and 8): per version what its checks found, the
  * visual rubric and the session's own review, the review stills and contact sheet, the revision
  * log (what the session counted plus every run, redo, rework, retry and QA fail Broadcast saw),
  * and what the video cost. Reads as the signed-in user (RLS); stills are signed for a short while.

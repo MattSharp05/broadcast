@@ -15,7 +15,7 @@ import { getScenario } from "@/lib/scenarios";
 import { loadScenario } from "@/lib/scenarios/load";
 import { adminClient } from "./helpers";
 
-// BC-60…62 against the local stack: version reports stored per version, the routine skip rule,
+// BC-54…56 against the local stack: version reports stored per version, the routine skip rule,
 // timed step runs, and the costs per posted video Tracking reads.
 
 const admin = adminClient();

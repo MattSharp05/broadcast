@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft, ClipboardCheck, ExternalLink } from "lucide-react";
 import { useCallback, useState, useTransition } from "react";
 import {
   newVideo,
@@ -152,6 +152,14 @@ export function ProductionView({
             <ButtonLink href="/factory" variant="ghost">
               <ArrowLeft aria-hidden="true" />
               All videos
+            </ButtonLink>
+            <ButtonLink
+              href={`/factory/${video.id}/reports`}
+              variant="ghost"
+              data-testid="open-reports"
+            >
+              <ClipboardCheck aria-hidden="true" />
+              Reports
             </ButtonLink>
             {video.sessionUrl ? (
               <ButtonLink href={video.sessionUrl} target="_blank" rel="noreferrer">

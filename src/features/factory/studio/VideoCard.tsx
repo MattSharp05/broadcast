@@ -45,6 +45,13 @@ export function VideoCard({ card }: { card: Card }) {
           )}
         </span>
       </Link>
+      <Link
+        href={`/factory/${card.id}/reports`}
+        className={styles.reportsLink}
+        data-testid="video-reports"
+      >
+        Reports
+      </Link>
     </li>
   );
 }

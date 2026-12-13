@@ -112,6 +112,12 @@ describe("design tokens", () => {
 describe("no literal colours outside tokens.css", () => {
   const COLOUR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(/;
   const THIS_FILE = join(SRC, "styles", "tokens.test.ts");
+  /**
+   * Brand kits (ADR 0011) hold a brand's own colours as data (validated hex, never UI styling):
+   * the kit's domain module and its tests, and brand scenarios. The UI still uses tokens only.
+   */
+  const BRAND_DATA =
+    /(^|\/)src\/lib\/(domain\/brand-kit(\.test)?\.ts|scenarios\/brand-[\w-]+\.ts)$/;
 
   function walk(dir: string): string[] {
     return readdirSync(dir).flatMap((name) => {
@@ -123,7 +129,7 @@ describe("no literal colours outside tokens.css", () => {
 
   it("finds none in src/", () => {
     const offenders = walk(SRC)
-      .filter((p) => p !== TOKENS_FILE && p !== THIS_FILE)
+      .filter((p) => p !== TOKENS_FILE && p !== THIS_FILE && !BRAND_DATA.test(relative(ROOT, p)))
       .flatMap((p) =>
         readFileSync(p, "utf8")
           .split("\n")

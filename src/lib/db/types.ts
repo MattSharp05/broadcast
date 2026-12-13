@@ -254,30 +254,110 @@ export type Database = {
           },
         ];
       };
+      brand_assets: {
+        Row: {
+          brand_id: string;
+          chosen: boolean;
+          created_at: string;
+          format: Database["public"]["Enums"]["brand_asset_format"];
+          height: number | null;
+          id: string;
+          kind: Database["public"]["Enums"]["brand_asset_kind"];
+          platform: string | null;
+          storage_path: string;
+          width: number | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          brand_id: string;
+          chosen?: boolean;
+          created_at?: string;
+          format: Database["public"]["Enums"]["brand_asset_format"];
+          height?: number | null;
+          id?: string;
+          kind: Database["public"]["Enums"]["brand_asset_kind"];
+          platform?: string | null;
+          storage_path: string;
+          width?: number | null;
+          workspace_id: string;
+        };
+        Update: {
+          brand_id?: string;
+          chosen?: boolean;
+          created_at?: string;
+          format?: Database["public"]["Enums"]["brand_asset_format"];
+          height?: number | null;
+          id?: string;
+          kind?: Database["public"]["Enums"]["brand_asset_kind"];
+          platform?: string | null;
+          storage_path?: string;
+          width?: number | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "brand_assets_brand_id_workspace_id_fkey";
+            columns: ["brand_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "brands";
+            referencedColumns: ["id", "workspace_id"];
+          },
+          {
+            foreignKeyName: "brand_assets_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       brands: {
         Row: {
           created_at: string;
           id: string;
+          idea: string;
+          kit: NonNullable<Json>;
+          kit_version: number;
           name: string;
+          promise: string;
           updated_at: string;
+          voice_key: string | null;
           workspace_id: string;
         };
         ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: string;
+          idea?: string;
+          kit?: NonNullable<Json>;
+          kit_version?: number;
           name: string;
+          promise?: string;
           updated_at?: string;
+          voice_key?: string | null;
           workspace_id: string;
         };
         Update: {
           created_at?: string;
           id?: string;
+          idea?: string;
+          kit?: NonNullable<Json>;
+          kit_version?: number;
           name?: string;
+          promise?: string;
           updated_at?: string;
+          voice_key?: string | null;
           workspace_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "brands_voice_key_fkey";
+            columns: ["voice_key"];
+            isOneToOne: false;
+            referencedRelation: "factory_voices";
+            referencedColumns: ["key"];
+          },
           {
             foreignKeyName: "brands_workspace_id_fkey";
             columns: ["workspace_id"];
@@ -2756,6 +2836,8 @@ export type Database = {
     };
     Enums: {
       account_status: "ready" | "needs_attention" | "not_connected";
+      brand_asset_format: "svg" | "png";
+      brand_asset_kind: "logo" | "profile_picture" | "banner";
       factory_step: "idea" | "script" | "style" | "visuals" | "face_quote" | "render";
       factory_step_status: "pending" | "running" | "waiting" | "approved" | "failed" | "skipped";
       gen_job_status: "queued" | "running" | "completed" | "failed";
@@ -2877,6 +2959,8 @@ export const Constants = {
   public: {
     Enums: {
       account_status: ["ready", "needs_attention", "not_connected"],
+      brand_asset_format: ["svg", "png"],
+      brand_asset_kind: ["logo", "profile_picture", "banner"],
       factory_step: ["idea", "script", "style", "visuals", "face_quote", "render"],
       factory_step_status: ["pending", "running", "waiting", "approved", "failed", "skipped"],
       gen_job_status: ["queued", "running", "completed", "failed"],

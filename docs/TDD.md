@@ -65,7 +65,8 @@ All tables carry `workspace_id`. Two workspaces exist from the first migration: 
 | `app_settings` | one row: allowed_email (written by the server from `ALLOWED_EMAIL`; RLS reads it). Service role only |
 | `workspaces` | id, name, kind (`live`/`sandbox`); fixed ids `…0001` Live, `…0002` Sandbox (`src/lib/db/workspaces.ts`) |
 | `settings` | workspace_id, timezone (IANA; default set from the browser at first login) |
-| `brands` | id, workspace_id, name |
+| `brands` | id, workspace_id, name, idea, promise, kit jsonb (palette roles, typefaces, treatments, signature, never-list; shape in `src/lib/domain/brand-kit.ts`), kit_version (bumped on every kit or voice change), voice_key → factory_voices (ADR 0011) |
+| `brand_assets` | id, workspace_id, brand_id, kind (`logo`/`profile_picture`/`banner`), platform (instagram/tiktok/youtube or null), format (`svg`/`png`), width, height, storage_path (`brands/<brand_id>/…` in the `media` bucket), chosen (ADR 0011) |
 | `social_accounts` | id, brand_id, platform (`instagram`/`fake`; `tiktok` in v1), platform_user_id, handle, profile_url, description, tags text[], slots text[] (`HH:MM`), status (`ready`/`needs_attention`/`not_connected`), status_reason, vault_url, followers |
 | `oauth_credentials` | account_id, access_token_enc, refresh_token_enc, expires_at, scopes text[], last_refreshed_at. **No RLS policy for the browser**: service role only |
 | `oauth_states` | state, platform, brand_id, created_at (10-min expiry) |

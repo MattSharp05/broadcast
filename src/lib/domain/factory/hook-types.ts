@@ -1,8 +1,8 @@
-import mirror from "@/lib/factory/hook-types.json";
+import mirror from "@/lib/factory/hook-types.data";
 
 /**
  * Hook techniques, mirrored from video-editor (`.claude/skills/video-script/references/hook-types.json`
- * and `hooks.json`) into `src/lib/factory/hook-types.json` by `node scripts/sync-hook-types.mjs`.
+ * and `hooks.json`) into `src/lib/factory/hook-types.data.ts` by `node scripts/sync-hook-types.mjs`.
  * A video's hook is a pair: a verbal technique (what is said first) and a visual approach (what
  * frame 0 shows). Explainer accounts use the explainer set; avatar accounts use the creator
  * formulas. The planner assigns a technique per slot, the script step records the pair, and the

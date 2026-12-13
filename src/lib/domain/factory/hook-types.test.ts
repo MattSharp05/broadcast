@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import mirror from "@/lib/factory/hook-types.json";
+import mirror from "@/lib/factory/hook-types.data";
 import { recipeRows } from "./recipe";
 import {
   CREATOR_FORMULAS,

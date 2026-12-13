@@ -109,7 +109,7 @@ Outputs per step (extra fields are kept):
 | Step | `output` |
 |---|---|
 | `idea` | `{"title", "brief", "audience", "hook"}` |
-| `script` | `{"version", "hook", "hook_technique"?, "visual_hook"?, "promise"?, "lines": [{"id", "text", "slot"?}]}` (`slot` marks avatar cut-in lines; `hook_technique` and `visual_hook` are the chosen hook pair's ids from `src/lib/factory/hook-types.json`, `promise` the id of the line that pays the hook off) |
+| `script` | `{"version", "hook", "hook_technique"?, "visual_hook"?, "promise"?, "lines": [{"id", "text", "slot"?}]}` (`slot` marks avatar cut-in lines; `hook_technique` and `visual_hook` are the chosen hook pair's ids from `src/lib/factory/hook-types.data.ts`, `promise` the id of the line that pays the hook off) |
 | `style` | `{"frames": [{"url", "caption", "style"?, "recommended"?}]}`: one frame, or when comparing (`video.style_compare`) the **same beat** in 2–3 styles, one frame each with its `style` key and one `recommended` |
 | `visuals` | `{"stills": [{"url", "scene", "caption"}], "cards"?: [{"scene", "text", "seconds", "still"}]}` (`scene` ids `s1`…, used by "redo a scene"; `cards` is the storyboard, below) |
 | `face_quote` | `{"model", "slots": [{"slot", "seconds"}], "quote": {"model", "seconds", "baseUsd", "rerollUsd", "totalUsd", "free"}}`, from `gen_face.py quote` |

@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./types";
 import type { TokenTotals } from "@/lib/domain/factory/usage";
+import type { VideoCost } from "@/lib/domain/costs";
 import {
   parseConfig,
   routineAbout,
@@ -65,6 +66,8 @@ export interface TrackedVideo {
   statsAt: string | null;
   /** Claude tokens the Content Factory used to make it; null when no session reported any. */
   tokens: TokenTotals | null;
+  /** Paid generation, render attempts and step time of the Factory video that made it (Ch 12). */
+  cost: VideoCost | null;
   /** The Content Factory video that made it, if any. */
   productionId: string | null;
   /** The routine that made it, if any. */
@@ -92,48 +95,59 @@ export async function loadTracking(
   range: { prevFrom: string; from: string; to: string },
   timezone: string,
 ): Promise<TrackingData> {
-  const [accounts, daily, videos, gains, posts, tokens, videoRoutines, routines, routineAccounts] =
-    await Promise.all([
-      db
-        .from("social_accounts")
-        .select("id, handle, platform, tags, followers, videos_synced_at, brands(name)")
-        .eq("workspace_id", workspaceId)
-        .order("created_at"),
-      db.rpc("tracking_daily", {
-        p_workspace_id: workspaceId,
-        p_from: range.prevFrom,
-        p_to: range.to,
-      }),
-      db
-        .from("platform_videos")
-        .select(
-          "id, account_id, platform, caption, permalink, thumbnail_url, published_at, post_id, views, likes, comments, shares, saves, stats_at",
-        )
-        .eq("workspace_id", workspaceId)
-        .order("published_at", { ascending: false, nullsFirst: false })
-        .limit(VIDEO_ROWS),
-      db.rpc("tracking_video_gains", {
-        p_workspace_id: workspaceId,
-        p_from: range.from,
-        p_to: range.to,
-      }),
-      db.rpc("tracking_posts", {
-        p_workspace_id: workspaceId,
-        p_from: range.prevFrom,
-        p_to: range.to,
-        p_tz: timezone,
-      }),
-      db.rpc("tracking_video_tokens", { p_workspace_id: workspaceId }),
-      db.rpc("tracking_video_routines", { p_workspace_id: workspaceId }),
-      db
-        .from("routines")
-        .select(
-          "id, name, status, starts_at, ends_at, posts_per_day, approval, config, tags, routine_templates(description)",
-        )
-        .eq("workspace_id", workspaceId)
-        .order("starts_at", { ascending: false }),
-      db.from("routine_accounts").select("routine_id, account_id").eq("workspace_id", workspaceId),
-    ]);
+  const [
+    accounts,
+    daily,
+    videos,
+    gains,
+    posts,
+    tokens,
+    videoRoutines,
+    routines,
+    routineAccounts,
+    costs,
+  ] = await Promise.all([
+    db
+      .from("social_accounts")
+      .select("id, handle, platform, tags, followers, videos_synced_at, brands(name)")
+      .eq("workspace_id", workspaceId)
+      .order("created_at"),
+    db.rpc("tracking_daily", {
+      p_workspace_id: workspaceId,
+      p_from: range.prevFrom,
+      p_to: range.to,
+    }),
+    db
+      .from("platform_videos")
+      .select(
+        "id, account_id, platform, caption, permalink, thumbnail_url, published_at, post_id, views, likes, comments, shares, saves, stats_at",
+      )
+      .eq("workspace_id", workspaceId)
+      .order("published_at", { ascending: false, nullsFirst: false })
+      .limit(VIDEO_ROWS),
+    db.rpc("tracking_video_gains", {
+      p_workspace_id: workspaceId,
+      p_from: range.from,
+      p_to: range.to,
+    }),
+    db.rpc("tracking_posts", {
+      p_workspace_id: workspaceId,
+      p_from: range.prevFrom,
+      p_to: range.to,
+      p_tz: timezone,
+    }),
+    db.rpc("tracking_video_tokens", { p_workspace_id: workspaceId }),
+    db.rpc("tracking_video_routines", { p_workspace_id: workspaceId }),
+    db
+      .from("routines")
+      .select(
+        "id, name, status, starts_at, ends_at, posts_per_day, approval, config, tags, routine_templates(description)",
+      )
+      .eq("workspace_id", workspaceId)
+      .order("starts_at", { ascending: false }),
+    db.from("routine_accounts").select("routine_id, account_id").eq("workspace_id", workspaceId),
+    db.rpc("tracking_video_costs", { p_workspace_id: workspaceId }),
+  ]);
   for (const r of [
     accounts,
     daily,
@@ -144,11 +158,13 @@ export async function loadTracking(
     videoRoutines,
     routines,
     routineAccounts,
+    costs,
   ]) {
     if (r.error) throw new Error(`Loading Tracking failed: ${r.error.message}`);
   }
   const gainBy = new Map((gains.data ?? []).map((g) => [g.video_id, g]));
   const tokensBy = new Map((tokens.data ?? []).map((t) => [t.post_id, t]));
+  const costBy = new Map((costs.data ?? []).map((c) => [c.post_id, c]));
   const routineBy = new Map((videoRoutines.data ?? []).map((r) => [r.video_id, r.routine_id]));
   const withVideos = new Set(routineBy.values());
   return {
@@ -178,6 +194,7 @@ export async function loadTracking(
     videos: (videos.data ?? []).map((v) => {
       const g = gainBy.get(v.id);
       const t = v.post_id ? tokensBy.get(v.post_id) : undefined;
+      const c = v.post_id ? costBy.get(v.post_id) : undefined;
       return {
         id: v.id,
         accountId: v.account_id,
@@ -204,7 +221,15 @@ export async function loadTracking(
               cacheWrite: t.cache_write_tokens,
             }
           : null,
-        productionId: t?.production_id ?? null,
+        cost: c
+          ? {
+              spendUsd: c.spend_usd,
+              renderAttempts: c.render_attempts,
+              fixSeconds: c.fix_seconds,
+              totalSeconds: c.total_seconds,
+            }
+          : null,
+        productionId: t?.production_id ?? c?.production_id ?? null,
         routineId: routineBy.get(v.id) ?? null,
       };
     }),

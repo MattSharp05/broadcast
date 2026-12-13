@@ -17,6 +17,7 @@ import { PlatformGlyph } from "@/components/PlatformGlyph";
 import { StatusDot } from "@/components/StatusDot";
 import { ROUTINE_TONES } from "@/features/routines/tones";
 import type { TrackedRoutine, TrackedVideo, TrackingData } from "@/lib/db/tracking";
+import { CostCard } from "./CostCard";
 import { NO_TOKENS, addTotals, tokenBreakdown, totalTokens } from "@/lib/domain/factory/usage";
 import { compactCount, shortDate } from "@/lib/domain/format";
 import { ROUTINE_STATUS_LABELS } from "@/lib/domain/routines";
@@ -651,6 +652,16 @@ export function TrackingView({
                 </p>
               )}
             </section>
+
+            <CostCard
+              videos={data.videos.filter(
+                (v) =>
+                  shown(v) && v.publishedAt !== null && v.publishedAt.slice(0, 10) >= days.from,
+              )}
+              allVideos={data.videos.filter(shown)}
+              routines={data.routines}
+              accounts={data.accounts}
+            />
 
             <section className={`${styles.card} ${styles.tableCard}`} aria-label="Videos">
               <header className={styles.cardHead}>

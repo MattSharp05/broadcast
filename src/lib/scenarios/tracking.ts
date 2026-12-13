@@ -153,6 +153,7 @@ function factoryVideo(
     post_id: postId,
     routine_id: v.n % 4 === 0 ? ROUTINE_ID : null,
   });
+  costFacts(seed, { productionId, mediaAssetId, n: v.n, publishedAt: v.publishedAt });
   for (const step of ["idea", "script", "style", "visuals", "render"]) {
     const scale = step === "render" ? 3 : step === "visuals" ? 2 : 1;
     const session = `session_${NAME}_${key}_${step}`;
@@ -184,6 +185,81 @@ function factoryVideo(
 }
 
 /**
+ * What a published Factory video's making looked like (playbook Ch 12, migration 0040): a timed
+ * run per step, versions (one per render attempt) and, every third video, paid face clips. The
+ * routine's three newest videos spent 40–55% of their time on render redos, so Tracking warns;
+ * the others spent about a tenth.
+ */
+function costFacts(
+  seed: SandboxSeed,
+  v: { productionId: string; mediaAssetId: string; n: number; publishedAt: Date },
+): void {
+  const fixHeavy = v.n % 4 === 0 && v.n <= 8;
+  const startAt = v.publishedAt.getTime() - 20 * HOUR_MS;
+  let t = startAt;
+  const run = (step: string, kind: "first" | "redo", minutes: number, reason: string | null) => {
+    seed.factory.stepRuns.push({
+      production_id: v.productionId,
+      step,
+      kind,
+      reason,
+      outcome: "done",
+      started_at: new Date(t).toISOString(),
+      finished_at: new Date(t + minutes * 60_000).toISOString(),
+    });
+    t += (minutes + 5) * 60_000;
+  };
+  run("idea", "first", 4, null);
+  run("script", "first", 10, null);
+  run("style", "first", 6, null);
+  run("visuals", "first", 15, null);
+  run("render", "first", 25, null);
+  const redos = fixHeavy ? 2 : v.n % 3 === 0 ? 1 : 0;
+  for (let i = 0; i < redos; i++) {
+    run(
+      "render",
+      "redo",
+      fixHeavy ? 24 + v.n : 6,
+      fixHeavy
+        ? "Automatic retry after: Fix what your check found: timing.lastWord fail"
+        : "Redo: tighten the hook line",
+    );
+  }
+  for (let number = 1; number <= 1 + redos; number++) {
+    seed.factory.versions.push({
+      production_id: v.productionId,
+      number,
+      media_id: number === 1 + redos ? v.mediaAssetId : null,
+      duration_s: 38,
+      fps: 30,
+      width: 1080,
+      height: 1920,
+      git_sha: "a1b2c3d",
+      made_by: "render",
+      pruned_at: number === 1 + redos ? null : v.publishedAt.toISOString(),
+      created_at: new Date(startAt + number * HOUR_MS).toISOString(),
+    });
+  }
+  if (v.n % 3 === 0) {
+    seed.factory.genJobs.push({
+      production_id: v.productionId,
+      kind: "face",
+      slot: "hook",
+      model: "fal-kling-avatar-std",
+      provider: "fal",
+      idempotency_key: `fake:${v.productionId}:hook:render1`,
+      seconds: 5,
+      quote_usd: 0.281,
+      cost_usd: 0.281,
+      status: "completed",
+      output_url: "/factory/fake/still-1.svg",
+      completed_at: new Date(startAt).toISOString(),
+      created_at: new Date(startAt).toISOString(),
+    });
+  }
+}
+
+/**
  * Tracking (ADR 0010): three accounts with a video every 2–4 days for the last 90 days and a row
  * per video per day, as if the hourly sync had run all along. The numbers follow the fake
  * provider's curve, so a refresh on the page agrees with them. The loader marks the accounts
@@ -192,7 +268,7 @@ function factoryVideo(
 export const tracking: Scenario = {
   name: NAME,
   description:
-    "Three accounts with 90 days of daily views on every video; @codingjourney's recent Factory videos have token counts, and half of them came from a running routine. Opens Tracking.",
+    "Three accounts with 90 days of daily views on every video; @codingjourney's recent Factory videos have token counts and costs, half of them came from a running routine, and its last three spent over 30% of their time on fixes. Opens Tracking.",
   page: "/tracking",
   build: ({ now, rng }) => {
     const seed = emptySeed(TIMEZONE);

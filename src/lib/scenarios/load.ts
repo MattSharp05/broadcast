@@ -45,6 +45,12 @@ export async function loadScenario(
   const seed = scenario.build({ now, rng: createRng(hash32(scenario.name)) });
 
   await run("reset", db.rpc("reset_sandbox"));
+  // Readings runs aren't tied to a post, so reset_sandbox() keeps them; a run left by an
+  // earlier scenario would make the readings runner wait a day.
+  await run(
+    "insights runs",
+    db.from("insights_runs").delete().eq("workspace_id", WORKSPACE_IDS.sandbox),
+  );
   await clearWorkspaceUploads(db, WORKSPACE_IDS.sandbox);
   await run(
     "settings",

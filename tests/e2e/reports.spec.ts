@@ -21,7 +21,13 @@ test("each version shows its checks; the reports open from the video", async ({
   await v1.click();
   await expect(page.getByTestId("version-qa")).toContainText("Failing: timing.lastWord");
 
-  await page.getByTestId("open-reports").click();
+  // The header link stays at the top of the page; selecting a version can scroll it half out of
+  // view, so check where it points and follow the link next to the version's checks.
+  await expect(page.getByTestId("open-reports")).toHaveAttribute(
+    "href",
+    `${video("factory-qa-checks")}/reports`,
+  );
+  await page.getByTestId("version-qa").getByRole("link", { name: "See the reports" }).click();
   await expect(page).toHaveURL(/\/reports$/);
   await expect(page.getByRole("heading", { name: "Checks per version" })).toBeVisible();
 });

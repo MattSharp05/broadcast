@@ -17,6 +17,7 @@ export const ALL_TABLES = [
   "avatar_versions",
   "avatars",
   "board_cards",
+  "brand_assets",
   "brands",
   "content_uploads",
   "delivery_packs",

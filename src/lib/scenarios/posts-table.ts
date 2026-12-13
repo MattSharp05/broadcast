@@ -19,6 +19,8 @@ interface PostSpec {
     title: string;
     idea: string;
     hook: string;
+    /** Its hook technique (hook-types id). */
+    technique?: string;
     genre: string;
     style: string;
     voice: string;
@@ -42,6 +44,7 @@ export const POSTS_TABLE_POSTS: readonly PostSpec[] = [
       title: "Paris in 3 days for under €300",
       idea: "A three-day Paris plan that stays under €300, planned in Trip.",
       hook: "Paris for €300? Here's the plan.",
+      technique: "honest-stakes",
       genre: "explainer",
       style: "motion-graphics",
       voice: "design-m2",
@@ -60,6 +63,7 @@ export const POSTS_TABLE_POSTS: readonly PostSpec[] = [
       title: "Which Tokyo line is fastest?",
       idea: "A brainteaser: three routes across Tokyo, guess the fastest.",
       hook: "Three trains, one winner. Guess before the end.",
+      technique: "predict-first",
       genre: "brainteaser",
       style: "editorial-collage",
       voice: "design-f2",
@@ -259,6 +263,8 @@ export const postsTable: Scenario = {
           script: {
             version: 1,
             hook: v.hook,
+            hook_technique: v.technique ?? null,
+            visual_hook: v.technique ? "subject-alive" : null,
             lines: [
               { id: "l1", text: v.hook, slot: "hook" },
               { id: "l2", text: v.idea },

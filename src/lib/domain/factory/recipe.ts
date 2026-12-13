@@ -1,3 +1,5 @@
+import { hookLabel } from "./hook-types";
+
 /**
  * Every factory video carries a recipe: each part as a tag, stored on its media row
  * (`media_assets.recipe`) so the post drawer can show it next to performance, and so later A/B
@@ -16,6 +18,9 @@ export interface Recipe {
   voice: string | null;
   music: string | null;
   hook: string | null;
+  /** The hook's verbal technique and frame-0 approach (hook-types ids); absent on older recipes. */
+  hook_technique?: string | null;
+  visual_hook?: string | null;
   script_version: number | null;
   series: string | null;
   cost_usd: number;
@@ -33,6 +38,8 @@ export interface RecipeInput {
   voice: string | null;
   music: string | null;
   hook: string | null;
+  hookTechnique?: string | null;
+  visualHook?: string | null;
   scriptVersion: number | null;
   series: string | null;
   costUsd: number;
@@ -52,6 +59,8 @@ export function buildRecipe(input: RecipeInput): Recipe {
     voice: input.voice,
     music: input.music,
     hook: input.hook,
+    hook_technique: input.hookTechnique ?? null,
+    visual_hook: input.visualHook ?? null,
     script_version: input.scriptVersion,
     series: input.series,
     cost_usd: Math.round(input.costUsd * 10_000) / 10_000,
@@ -85,6 +94,8 @@ export function recipeRows(recipe: unknown): RecipeRow[] {
   add("Voice", r.voice);
   add("Music", r.music);
   add("Hook", r.hook);
+  add("Hook technique", hookLabel(r.hook_technique));
+  add("Opening picture", hookLabel(r.visual_hook));
   if (r.script_version) add("Script", `v${r.script_version}`);
   add("Series", r.series);
   if (typeof r.cost_usd === "number") add("Cost", `$${r.cost_usd.toFixed(2)}`);

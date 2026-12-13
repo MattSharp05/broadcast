@@ -1,0 +1,301 @@
+{
+  "version": 1,
+  "verbal": [
+    {
+      "id": "gap-question",
+      "code": "T1",
+      "name": "Specific gap question",
+      "how": "Names a gap the viewer half-feels and signals that the answer is coming."
+    },
+    {
+      "id": "almost-know",
+      "code": "T2",
+      "name": "You almost know this",
+      "how": "Reminds viewers they do this all the time, so the gap feels close enough to close."
+    },
+    {
+      "id": "refutation",
+      "code": "T3",
+      "name": "Refutation (most people think... but actually)",
+      "how": "States a belief the viewer really holds, then contradicts it at once."
+    },
+    {
+      "id": "dated-number",
+      "code": "T4",
+      "name": "Dated, startling number",
+      "how": "A concrete number tied to a specific event or place: surprise plus stakes."
+    },
+    {
+      "id": "counter-intuitive",
+      "code": "T5",
+      "name": "Counter-intuitive claim",
+      "how": "A true fact most viewers would predict wrongly, so their prediction fails."
+    },
+    {
+      "id": "hidden-mechanism",
+      "code": "T6",
+      "name": "Hidden mechanism",
+      "how": "Points at something happening out of sight inside a familiar object or moment."
+    },
+    {
+      "id": "predict-first",
+      "code": "T7",
+      "name": "Predict first",
+      "how": "Asks for a guess, so the answer tests the viewer's own belief."
+    },
+    {
+      "id": "everyday-explained",
+      "code": "T8",
+      "name": "Everyday experience, explained",
+      "how": "Opens on an experience everyone recognises and explains it unexpectedly."
+    },
+    {
+      "id": "contradiction",
+      "code": "T9",
+      "name": "The contradiction",
+      "how": "Two true facts side by side that seem incompatible."
+    },
+    {
+      "id": "before-after",
+      "code": "T10",
+      "name": "Before and after",
+      "how": "Two states of one thing; asks what changed."
+    },
+    {
+      "id": "unusual-comparison",
+      "code": "T11",
+      "name": "Unusual comparison",
+      "how": "Links the unfamiliar thing to a familiar one, unexpectedly."
+    },
+    {
+      "id": "honest-stakes",
+      "code": "T12",
+      "name": "Honest stakes",
+      "how": "Says what is really at stake for a person."
+    },
+    {
+      "id": "mystery",
+      "code": "T13",
+      "name": "Visual or verbal mystery",
+      "how": "Shows something unnamed; identifying it becomes the gap."
+    }
+  ],
+  "visual": [
+    {
+      "id": "subject-alive",
+      "code": "VH1",
+      "name": "Subject alive at frame 0",
+      "frame0": "The subject already moving where the change happens; the rest of the frame still."
+    },
+    {
+      "id": "unexpected-scale",
+      "code": "VH2",
+      "name": "Unexpected scale",
+      "frame0": "A small thing filling the screen (or a huge thing made small), with one part lighting up."
+    },
+    {
+      "id": "extreme-close-up",
+      "code": "VH3",
+      "name": "Extreme close-up",
+      "frame0": "Macro on the exact place the mechanism starts, one thing changing."
+    },
+    {
+      "id": "moving-comparison",
+      "code": "VH4",
+      "name": "Moving comparison",
+      "frame0": "Two versions of one thing side by side, diverging as we watch."
+    },
+    {
+      "id": "apparent-impossibility",
+      "code": "VH5",
+      "name": "Apparent impossibility",
+      "frame0": "Something happening that looks like it shouldn't (water staying in an upturned glass)."
+    },
+    {
+      "id": "visual-contradiction",
+      "code": "VH6",
+      "name": "Visual contradiction",
+      "frame0": "Two things that seem incompatible happening together on screen."
+    },
+    {
+      "id": "diagram-reveal",
+      "code": "VH7",
+      "name": "Diagram reveal",
+      "frame0": "The object's outline with its working parts arriving and labelling themselves."
+    },
+    {
+      "id": "object-transformation",
+      "code": "VH8",
+      "name": "Object transformation",
+      "frame0": "One state of an object turning into another over about a second."
+    },
+    {
+      "id": "counter-intuitive-data",
+      "code": "VH9",
+      "name": "Counter-intuitive data",
+      "frame0": "A quantity moving the 'wrong' way: a bar falling, a counter running backwards."
+    },
+    {
+      "id": "unusual-framing",
+      "code": "VH10",
+      "name": "Unusual framing",
+      "frame0": "A familiar scene from an unfamiliar viewpoint (from above, from inside, from the object's side)."
+    },
+    {
+      "id": "kinetic-type",
+      "code": "VH11",
+      "name": "Kinetic typography",
+      "frame0": "The key number or word large and moving in the film's world."
+    },
+    {
+      "id": "dramatic-zoom",
+      "code": "VH12",
+      "name": "Dramatic scale change",
+      "frame0": "A fast push from wide to the one place that matters, already in motion."
+    },
+    {
+      "id": "familiar-seen-differently",
+      "code": "VH13",
+      "name": "Familiar object, seen differently",
+      "frame0": "An everyday object opened up, cut away or exploded into its layers."
+    },
+    {
+      "id": "real-place-annotated",
+      "code": "VH14",
+      "name": "Real place or photo, annotated",
+      "frame0": "A real place or photo with one callout drawing to the thing that matters."
+    }
+  ],
+  "creator": [
+    {
+      "id": "cost-confession",
+      "name": "Cost Confession",
+      "template": "{Specific amount} is what {one mistake} cost me."
+    },
+    {
+      "id": "negative-command",
+      "name": "Negative Command",
+      "template": "Stop {common action}. Do {alternative} instead."
+    },
+    {
+      "id": "nobody-tells-you",
+      "name": "Nobody Tells You",
+      "template": "Nobody tells you that {uncomfortable truth about the thing they want}."
+    },
+    {
+      "id": "the-replacement",
+      "name": "The Replacement",
+      "template": "{This thing} replaced {expensive thing} for {price}."
+    },
+    {
+      "id": "time-collapse",
+      "name": "Time Collapse",
+      "template": "This used to take me {long time}. It now takes {short time}."
+    },
+    {
+      "id": "the-receipt",
+      "name": "The Receipt",
+      "template": "I {did thing} for {N days}. Here are the actual numbers."
+    },
+    {
+      "id": "wrong-way-right-way",
+      "name": "Wrong Way, Right Way",
+      "template": "You are doing {thing} wrong, and it is not your fault. {The fix}."
+    },
+    {
+      "id": "insider-leak",
+      "name": "Insider Leak",
+      "template": "I spent {N years} {inside the thing}. Here is what we never said out loud."
+    },
+    {
+      "id": "the-steal",
+      "name": "The Steal",
+      "template": "Steal this {artifact}. It took me {time} to get right."
+    },
+    {
+      "id": "if-this-then-watch",
+      "name": "If This, Then Watch",
+      "template": "If you {specific situation}, this {short time} fixes it."
+    },
+    {
+      "id": "numbered-with-a-favourite",
+      "name": "Numbered With A Favourite",
+      "template": "{N} {things} that {outcome}. Number {k} is the one nobody uses."
+    },
+    {
+      "id": "the-objection",
+      "name": "The Objection",
+      "template": "\"{Objection they actually say}.\" Fine. Here is the version that works anyway."
+    },
+    {
+      "id": "before-and-after-on-screen",
+      "name": "Before And After, On Screen",
+      "template": "{Show the old thing}. {Show the new thing}. {One sentence on the lever}."
+    },
+    {
+      "id": "the-callout",
+      "name": "The Callout",
+      "template": "{Specific group}, this is the one you have been ignoring."
+    },
+    {
+      "id": "the-flop-record",
+      "name": "The Flop Record",
+      "template": "My first {N} {attempts} did nothing. Here is what changed on {N+1}."
+    },
+    {
+      "id": "the-verbatim-question",
+      "name": "The Verbatim Question",
+      "template": "\"{Question exactly as it was asked}\" - I get this every week."
+    },
+    {
+      "id": "head-to-head",
+      "name": "Head To Head",
+      "template": "{A} versus {B}. I ran both for {time} and one of them was not close."
+    },
+    {
+      "id": "cold-open-demo",
+      "name": "Cold Open Demo",
+      "template": "{Start mid-action, already doing the thing.} Watch what this does."
+    },
+    {
+      "id": "the-deadline",
+      "name": "The Deadline",
+      "template": "{Thing} changes on {date}. Do {action} before then."
+    },
+    {
+      "id": "permission",
+      "name": "Permission",
+      "template": "You do not need {the thing everyone says you need}."
+    },
+    {
+      "id": "mid-sentence-start",
+      "name": "Mid-Sentence Start",
+      "template": "{...and that is when {the turn}.}"
+    },
+    {
+      "id": "contrarian-flip",
+      "name": "Contrarian Flip",
+      "template": "{Well-known saying, inverted.}"
+    },
+    {
+      "id": "the-statistic",
+      "name": "The Statistic",
+      "template": "{N}% of {group} {surprising fact}."
+    },
+    {
+      "id": "the-reveal",
+      "name": "The Reveal",
+      "template": "This is the new {thing}."
+    },
+    {
+      "id": "someone-else-s-result",
+      "name": "Someone Else's Result",
+      "template": "There was one {person} who {outcome} in {time}."
+    },
+    {
+      "id": "the-superlative",
+      "name": "The Superlative",
+      "template": "The {fastest / biggest / only} {thing} is {the answer}."
+    }
+  ]
+}

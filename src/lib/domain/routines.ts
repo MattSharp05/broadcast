@@ -4,6 +4,7 @@
  * anything is built; each slot's video starts `leadMinutes` before it posts.
  */
 import { cleanGenre } from "./genres";
+import { techniqueRotationIssues, techniquesFor } from "./factory/hook-types";
 import { parseSlotTime } from "./slot-time";
 import { addDays, toLocalDate, zonedTimeToUtc, type LocalDate } from "./time";
 
@@ -355,6 +356,8 @@ export interface SlotBrief {
   idea: string;
   genre: string | null;
   hook: string;
+  /** The hook's verbal technique: an id from the explainer set, or a creator formula with an avatar. */
+  hookTechnique: string;
   style: string;
   voiceKey: string;
   musicKey: string;
@@ -390,6 +393,7 @@ export function parseBrief(value: unknown): SlotBrief | null {
     idea: typeof v.idea === "string" ? v.idea.trim().slice(0, IDEA_MAX) : "",
     genre: cleanGenre(typeof v.genre === "string" ? v.genre : null),
     hook: str(v.hook, HOOK_MAX),
+    hookTechnique: str(v.hook_technique ?? v.hookTechnique, 60),
     style: str(v.style, 60),
     voiceKey: str(v.voice_key ?? v.voiceKey, 60),
     musicKey: str(v.music_key ?? v.musicKey, 60),
@@ -399,11 +403,14 @@ export function parseBrief(value: unknown): SlotBrief | null {
 }
 
 /**
- * Checks a whole plan: every slot gets exactly one brief, each brief uses a style, voice and
- * track the routine allows, and no idea repeats an earlier video or another slot.
+ * Checks a whole plan: every slot gets exactly one brief, each brief uses a style, voice, track and
+ * hook technique the routine allows, techniques rotate (given `slots`: not twice in a row on an
+ * account, none on more than a third of the plan), and no idea repeats an earlier video or another slot.
  */
 export function planIssues(input: {
   slotIds: readonly string[];
+  /** Each slot's account and order, for the technique rotation. */
+  slots?: readonly { id: string; accountId: string; position: number }[];
   briefs: readonly { slotId: string; brief: SlotBrief | null }[];
   config: RoutineConfig;
   libraries: PlanLibraries;
@@ -418,6 +425,7 @@ export function planIssues(input: {
   const styles = allowed(input.config.styles, input.libraries.styles);
   const voices = allowed(input.config.voices, input.libraries.voices);
   const music = allowed(input.config.music, input.libraries.music);
+  const techniques = techniquesFor(input.config.useAvatar).map((t) => t.id);
   for (const { slotId, brief } of input.briefs) {
     if (!known.has(slotId)) {
       issues.push({ slotId, message: `Unknown slot ${slotId}.` });
@@ -453,6 +461,16 @@ export function planIssues(input: {
         slotId,
         message: `music_key "${brief.musicKey}" isn't allowed. Use one of: ${music.join(", ")}.`,
       });
+    if (!brief.hookTechnique)
+      issues.push({
+        slotId,
+        message: `hook_technique is required: one of ${techniques.join(", ")}.`,
+      });
+    else if (!techniques.includes(brief.hookTechnique))
+      issues.push({
+        slotId,
+        message: `hook_technique "${brief.hookTechnique}" isn't allowed. Use one of: ${techniques.join(", ")}.`,
+      });
     if (
       input.config.genreMix.length &&
       brief.genre &&
@@ -475,6 +493,19 @@ export function planIssues(input: {
   }
   for (const id of input.slotIds) {
     if (!seen.has(id)) issues.push({ slotId: id, message: "This slot has no brief." });
+  }
+  if (input.slots) {
+    const tech = new Map(input.briefs.map((b) => [b.slotId, b.brief?.hookTechnique ?? ""]));
+    issues.push(
+      ...techniqueRotationIssues(
+        input.slots.map((s) => ({
+          slotId: s.id,
+          accountId: s.accountId,
+          position: s.position,
+          technique: tech.get(s.id) ?? "",
+        })),
+      ),
+    );
   }
   return issues;
 }
@@ -592,6 +623,8 @@ interface BankEntry {
   title: string;
   idea: string;
   hook: string;
+  /** Its verbal hook technique (video-editor hook-types.json). */
+  technique?: string;
 }
 type Bank = readonly [BankEntry, ...BankEntry[]];
 
@@ -601,26 +634,31 @@ const IDEA_BANK: Record<string, Bank> = {
       title: "Why the sky is blue",
       idea: "Sunlight scatters off air molecules; blue light scatters most, so the whole sky glows blue while sunsets turn red.",
       hook: "The sky isn't blue. Your eyes are just picky.",
+      technique: "refutation",
     },
     {
       title: "How noise cancelling works",
       idea: "Headphones record outside sound and play its mirror wave, so the two cancel out before they reach your ear.",
       hook: "Your headphones fight sound with sound.",
+      technique: "hidden-mechanism",
     },
     {
       title: "Why ice floats",
       idea: "Water molecules lock into an open hexagon when they freeze, so ice is less dense than the water beneath it.",
       hook: "Almost every solid sinks. Ice doesn't.",
+      technique: "counter-intuitive",
     },
     {
       title: "How GPS knows where you are",
       idea: "Your phone times signals from four satellites; the tiny delays pin your position to a few metres, after correcting for relativity.",
       hook: "Einstein is the reason your map works.",
+      technique: "unusual-comparison",
     },
     {
       title: "Why cats always land on their feet",
       idea: "A cat twists its front and back halves in turn, using its flexible spine to rotate mid-air without pushing off anything.",
       hook: "Cats break a rule of physics. Almost.",
+      technique: "counter-intuitive",
     },
   ],
   brainteaser: [
@@ -628,26 +666,31 @@ const IDEA_BANK: Record<string, Bank> = {
       title: "The two doors riddle",
       idea: "Two guards, one always lies, one always tells the truth; one question picks the safe door. Pause, then reveal the answer.",
       hook: "You get one question. Make it count.",
+      technique: "predict-first",
     },
     {
       title: "The missing dollar",
       idea: "Three guests pay $30, get $5 back, the porter keeps $2: where did the dollar go? Show why the sum is a trick.",
       hook: "A dollar disappears. Or does it?",
+      technique: "mystery",
     },
     {
       title: "The bat and the ball",
       idea: "A bat and ball cost $1.10; the bat costs $1 more than the ball. Most people say 10 cents. Reveal 5 cents.",
       hook: "90% of people get this wrong.",
+      technique: "predict-first",
     },
     {
       title: "Four 4s make 7",
       idea: "Use exactly four 4s and any operations to make 7; give three seconds to think, then show 44 ÷ 4 − 4.",
       hook: "Four fours. Make seven. Go.",
+      technique: "predict-first",
     },
     {
       title: "The burning ropes",
       idea: "Two ropes each burn in an hour, unevenly; measure 45 minutes by lighting the ends in the right order.",
       hook: "Time 45 minutes with two ropes and a lighter.",
+      technique: "gap-question",
     },
   ],
   "myth-buster": [
@@ -655,11 +698,13 @@ const IDEA_BANK: Record<string, Bank> = {
       title: "Do we only use 10% of our brain?",
       idea: "Brain scans show nearly every region active over a day; the 10% figure comes from a misquoted early study.",
       hook: "You've been told you use 10% of your brain.",
+      technique: "refutation",
     },
     {
       title: "Does lightning never strike twice?",
       idea: "Tall buildings are hit dozens of times a year; lightning prefers the same high points again and again.",
       hook: "Lightning loves a repeat.",
+      technique: "refutation",
     },
   ],
   list: [
@@ -667,11 +712,13 @@ const IDEA_BANK: Record<string, Bank> = {
       title: "Three apps that save you an hour a day",
       idea: "A trip planner, a read-later app and a focus timer, each shown in five seconds of real use.",
       hook: "Three apps. One extra hour.",
+      technique: "honest-stakes",
     },
     {
       title: "Four facts about octopuses",
       idea: "Three hearts, blue blood, arms that think on their own and skin that sees light: one quick beat each.",
       hook: "Octopuses are basically aliens.",
+      technique: "unusual-comparison",
     },
   ],
 };
@@ -723,6 +770,7 @@ export function fakePlan(input: {
           : `${chosen.idea} A new angle: part ${Math.floor(n / bank.length) + 2}.`,
       genre,
       hook: chosen.hook,
+      hookTechnique: chosen.technique ?? "gap-question",
       style: styles[i % styles.length] ?? "",
       voiceKey: voices[i % voices.length] ?? "",
       musicKey: music[i % music.length] ?? "",

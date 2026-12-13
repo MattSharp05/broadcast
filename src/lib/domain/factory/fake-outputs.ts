@@ -18,6 +18,11 @@ export interface IdeaOutput {
 export interface ScriptOutput {
   version: number;
   hook: string;
+  /** The chosen hook pair (video-editor hook-types.json): verbal technique and frame-0 approach. */
+  hook_technique?: string;
+  visual_hook?: string;
+  /** The id of the line that pays the hook off. */
+  promise?: string;
   lines: ScriptLine[];
 }
 export interface FramesOutput {
@@ -109,7 +114,14 @@ export function fakeOutput(step: FactoryStep, ctx: FakeContext): StepOutput {
           slot: ctx.useAvatar ? "cta" : null,
         },
       ];
-      return { version: v, hook: lines[0]?.text ?? "", lines };
+      return {
+        version: v,
+        hook: lines[0]?.text ?? "",
+        hook_technique: ctx.useAvatar ? "wrong-way-right-way" : "refutation",
+        visual_hook: "subject-alive",
+        promise: lines[lines.length - 1]?.id ?? "l1",
+        lines,
+      };
     }
     case "style": {
       if (ctx.compare) {

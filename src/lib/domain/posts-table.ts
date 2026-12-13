@@ -1,3 +1,4 @@
+import { hookLabel } from "./factory/hook-types";
 import { STAT_OFFSETS, type StatOffset } from "./details";
 
 /**
@@ -80,6 +81,9 @@ export interface PostRow {
   thumbnailUrl: string | null;
   idea: string;
   hook: string | null;
+  /** The hook's verbal technique and frame-0 approach (hook-types ids), when the script step sent them. */
+  hookTechnique: string | null;
+  visualHook: string | null;
   script: string[];
   caption: string;
   permalink: string | null;
@@ -128,6 +132,7 @@ export const FILTER_KEYS = [
   "style",
   "voice",
   "music",
+  "technique",
   "tag",
   "status",
 ] as const;
@@ -229,6 +234,7 @@ export function filterRows(rows: readonly PostRow[], f: Filters): PostRow[] {
     if (f.style && r.style !== f.style) return false;
     if (f.voice && r.voice !== f.voice) return false;
     if (f.music && r.music !== f.music) return false;
+    if (f.technique && r.hookTechnique !== f.technique) return false;
     if (f.tag && !r.tags.some((t) => same(t, f.tag))) return false;
     if (f.status && statusGroup(r.status) !== f.status) return false;
     return true;
@@ -343,6 +349,11 @@ export function filterOptions(
     style: collect((r) => (r.style ? { value: r.style, label: r.styleLabel ?? r.style } : null)),
     voice: collect((r) => (r.voice ? { value: r.voice, label: r.voiceLabel ?? r.voice } : null)),
     music: collect((r) => (r.music ? { value: r.music, label: r.musicLabel ?? r.music } : null)),
+    technique: collect((r) =>
+      r.hookTechnique
+        ? { value: r.hookTechnique, label: hookLabel(r.hookTechnique) ?? r.hookTechnique }
+        : null,
+    ),
     tag: collect((r) => r.tags.map((t) => ({ value: t, label: t }))),
   };
 }

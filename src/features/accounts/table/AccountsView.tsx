@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowDown, ArrowUp, Check, ChevronsUpDown, Plus, Search } from "lucide-react";
+import { useRouter } from "next/navigation";
 import {
   useCallback,
   useEffect,
@@ -124,6 +125,7 @@ export function AccountsView({
   details,
   initialStatus = "all",
 }: AccountsViewProps) {
+  const router = useRouter();
   const [opened, setOpened] = useState<{ id: string; opener: HTMLElement } | null>(null);
   const openedAccount = opened ? details?.accounts.find((a) => a.id === opened.id) : undefined;
   const detailClock = useMemo(
@@ -307,10 +309,12 @@ export function AccountsView({
         <div className={styles.grow} />
         <NewBrand
           onCreate={actions.addBrand}
-          onCreated={() => {
-            // Show the new (empty) group: it only appears grouped and unfiltered.
+          onCreated={(brand) => {
+            // Show the new (empty) group when coming back, then open the brand's page to set up
+            // its kit (ADR 0011).
             setSort(DEFAULT_SORT);
             setFilters(NO_FILTERS);
+            router.push(`/accounts/brands/${brand.id}`);
           }}
           onError={showError}
         />

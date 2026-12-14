@@ -9,7 +9,8 @@ import type { AccountsActions } from "./actions";
 
 interface NewBrandProps {
   onCreate: AccountsActions["addBrand"];
-  onCreated: () => void;
+  /** Called with the new brand (the Accounts tab opens its page). */
+  onCreated: (brand: { id: string; name: string }) => void;
   onError: (message: string) => void;
 }
 
@@ -54,7 +55,7 @@ export function NewBrand({ onCreate, onCreated, onError }: NewBrandProps) {
         close();
         startTransition(async () => {
           const res = await onCreate(name);
-          if (res.ok) onCreated();
+          if (res.ok) onCreated(res.value);
           else onError(res.error);
         });
       }}

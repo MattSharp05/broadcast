@@ -79,6 +79,17 @@ describe("brand kits", () => {
     expect((await getBrand(owner, SANDBOX, brandId))?.kitVersion).toBe(0);
   });
 
+  it("keeps both parts when two are saved at the same time", async () => {
+    const [a, b] = await Promise.all([
+      saveBrand(owner, SANDBOX, brandId, { kitParts: { palette: { ink: "#0e1726" } } }),
+      saveBrand(owner, SANDBOX, brandId, { kitParts: { signature: "Ends on the dot" } }),
+    ]);
+    expect(a.ok && b.ok).toBe(true);
+    const brand = await getBrand(owner, SANDBOX, brandId);
+    expect(brand?.kit).toEqual({ palette: { ink: "#0e1726" }, signature: "Ends on the dot" });
+    expect(brand?.kitVersion).toBe(2);
+  });
+
   it("refuses an unknown voice (foreign key)", async () => {
     await expect(saveBrand(owner, SANDBOX, brandId, { voiceKey: "no-such-voice" })).rejects.toThrow(
       /Saving the brand failed/,

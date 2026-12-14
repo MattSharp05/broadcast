@@ -1,6 +1,7 @@
 "use client";
 
 import { Ellipsis } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { cleanBrandName, type BrandRef, BRAND_NAME_MAX } from "@/lib/domain/accounts";
 import styles from "./accounts.module.css";
@@ -93,7 +94,13 @@ export function BrandGroupRow({
                 }}
               />
             ) : (
-              <span className={styles.groupName}>{name}</span>
+              <Link
+                className={styles.groupName}
+                href={`/accounts/brands/${brand.id}`}
+                title={`Open ${name}: kit, voice and video rules`}
+              >
+                {name}
+              </Link>
             )}
             <span className={styles.groupCount}>
               {count} account{count === 1 ? "" : "s"}

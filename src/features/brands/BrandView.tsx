@@ -60,23 +60,13 @@ export function BrandView({ brand, voices, accounts, hasLogo, onSave }: BrandVie
     hasProfiles: false,
   });
 
-  /** Saves one part; on success the page's copy of the brand is updated. */
+  /** Saves one part; on success the page shows the brand as the server saved it. */
   const save = async (edit: BrandEdit): Promise<BrandSaveResult> => {
     const res = await onSave(brand.id, edit);
-    if (res.ok) {
-      setSaved((b) => ({
-        ...b,
-        ...(edit.name !== undefined ? { name: edit.name.trim() } : {}),
-        ...(edit.idea !== undefined ? { idea: edit.idea.trim() } : {}),
-        ...(edit.promise !== undefined ? { promise: edit.promise.trim() } : {}),
-        ...(edit.kit !== undefined ? { kit: edit.kit } : {}),
-        ...(edit.voiceKey !== undefined ? { voiceKey: edit.voiceKey } : {}),
-        kitVersion: res.kitVersion,
-      }));
-    }
+    if (res.ok) setSaved(res.brand);
     return res;
   };
-  const saveKit = (kit: BrandKit) => save({ kit: { ...saved.kit, ...kit } });
+  const saveKit = (kitParts: Partial<BrandKit>) => save({ kitParts });
 
   return (
     <div className={styles.page}>

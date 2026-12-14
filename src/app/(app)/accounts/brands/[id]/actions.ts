@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { saveBrand, type BrandPatch } from "@/lib/db/brands";
+import { saveBrand, type BrandPatch, type BrandRecord } from "@/lib/db/brands";
 import { createServerSupabase } from "@/lib/db/server";
 import { currentWorkspaceKind } from "@/lib/db/workspace";
 import { WORKSPACE_IDS } from "@/lib/db/workspaces";
@@ -16,13 +16,14 @@ import type { BrandKit, KitIssue } from "@/lib/domain/brand-kit";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type BrandSaveResult =
-  { ok: true; kitVersion: number } | { ok: false; error: string; issues?: KitIssue[] };
+  { ok: true; brand: BrandRecord } | { ok: false; error: string; issues?: KitIssue[] };
 
 export interface BrandEdit {
   name?: string;
   idea?: string;
   promise?: string;
-  kit?: BrandKit;
+  /** Parts of the kit to replace; merged on the server with the kit as stored now. */
+  kitParts?: Partial<BrandKit>;
   voiceKey?: string | null;
 }
 
@@ -53,7 +54,7 @@ export async function saveBrandEdit(brandId: string, edit: BrandEdit): Promise<B
     }
     patch.promise = promise;
   }
-  if (edit.kit !== undefined) patch.kit = edit.kit;
+  if (edit.kitParts !== undefined) patch.kitParts = edit.kitParts;
   if (edit.voiceKey !== undefined) patch.voiceKey = edit.voiceKey === "" ? null : edit.voiceKey;
 
   try {
@@ -72,7 +73,7 @@ export async function saveBrandEdit(brandId: string, edit: BrandEdit): Promise<B
     }
     revalidatePath(`/accounts/brands/${brandId}`);
     if (patch.name) revalidatePath("/accounts");
-    return { ok: true, kitVersion: res.brand.kitVersion };
+    return { ok: true, brand: res.brand };
   } catch (e) {
     console.error(e);
     return { ok: false, error: "Couldn't save. Check your connection and try again." };

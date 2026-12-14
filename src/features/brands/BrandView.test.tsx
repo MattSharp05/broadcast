@@ -26,7 +26,7 @@ const render = (brand: BrandRecord, hasLogo = false) =>
       voices={VOICES}
       accounts={[]}
       hasLogo={hasLogo}
-      onSave={() => Promise.resolve({ ok: true, kitVersion: 1 })}
+      onSave={() => Promise.resolve({ ok: true, brand })}
     />,
   );
 

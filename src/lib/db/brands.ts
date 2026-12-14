@@ -63,8 +63,13 @@ export interface BrandPatch {
   name?: string;
   idea?: string;
   promise?: string;
-  /** The whole new kit (callers merge first); validated before saving. */
+  /** The whole new kit; validated before saving. */
   kit?: BrandKit;
+  /**
+   * Parts of the kit to replace (palette, typefaces, …), merged into the kit as stored now, so
+   * two parts saved close together never overwrite each other. Ignored when `kit` is given.
+   */
+  kitParts?: Partial<BrandKit>;
   voiceKey?: string | null;
 }
 
@@ -83,6 +88,20 @@ export async function saveBrand(
   brandId: string,
   patch: BrandPatch,
 ): Promise<SaveBrandResult> {
+  // Two parts saved close together: the later one re-reads the brand and merges again.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const res = await trySave(db, workspaceId, brandId, patch);
+    if (res !== "conflict") return res;
+  }
+  throw new Error("Saving the brand failed: it kept changing meanwhile; reload and try again.");
+}
+
+async function trySave(
+  db: Db,
+  workspaceId: string,
+  brandId: string,
+  patch: BrandPatch,
+): Promise<SaveBrandResult | "conflict"> {
   const current = await getBrand(db, workspaceId, brandId);
   if (!current) return { ok: false, notFound: true };
 
@@ -92,8 +111,10 @@ export async function saveBrand(
   if (patch.promise !== undefined) update.promise = patch.promise.trim();
 
   let bump = false;
-  if (patch.kit !== undefined) {
-    const kit = parseBrandKit(patch.kit);
+  const nextKit =
+    patch.kit ?? (patch.kitParts !== undefined ? { ...current.kit, ...patch.kitParts } : undefined);
+  if (nextKit !== undefined) {
+    const kit = parseBrandKit(nextKit);
     const issues = brandKitIssues(kit);
     if (issues.length) return { ok: false, issues };
     update.kit = kit as unknown as NonNullable<Json>;
@@ -117,8 +138,7 @@ export async function saveBrand(
     .select(COLUMNS)
     .maybeSingle();
   if (res.error) throw new Error(`Saving the brand failed: ${res.error.message}`);
-  if (!res.data)
-    throw new Error("Saving the brand failed: it changed meanwhile; reload and try again.");
+  if (!res.data) return "conflict";
   return { ok: true, brand: toRecord(res.data) };
 }
 

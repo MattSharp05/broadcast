@@ -13,6 +13,8 @@ export interface SandboxSeed {
   /** IANA timezone for the Sandbox's slot maths and display. */
   timezone: string;
   brands: Insert<"brands">[];
+  /** The guided brand set-up's steps (ADR 0011). */
+  brandSetupSteps: Insert<"brand_setup_steps">[];
   /** `created_at` may be set: the canvas shows accounts in the order they were added. */
   accounts: (Insert<"social_accounts"> & { created_at?: string })[];
   fakeAccounts: Insert<"fake_accounts">[];
@@ -117,6 +119,7 @@ export function emptySeed(timezone: string): SandboxSeed {
   return {
     timezone,
     brands: [],
+    brandSetupSteps: [],
     accounts: [],
     fakeAccounts: [],
     credentials: [],

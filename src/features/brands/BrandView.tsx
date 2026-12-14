@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { TextArea } from "@/components/TextArea";
 import { AudioPlayButton } from "@/features/factory/AudioPlayButton";
 import type { BrandEdit, BrandSaveResult } from "@/app/(app)/accounts/brands/[id]/actions";
+import type { SetupView } from "@/lib/brands/setup";
 import type { BrandRecord } from "@/lib/db/brands";
 import {
   BRAND_PART_LABELS,
@@ -26,6 +27,8 @@ import {
   type ColorRole,
   type KitIssue,
 } from "@/lib/domain/brand-kit";
+import { PROFILE_PLATFORMS, PROFILE_PLATFORM_LABELS } from "@/lib/domain/profile-kit";
+import { SetupPanel, type SetupActions } from "./SetupPanel";
 import styles from "./brands.module.css";
 
 export interface VoiceOption {
@@ -39,7 +42,8 @@ interface BrandViewProps {
   brand: BrandRecord;
   voices: readonly VoiceOption[];
   accounts: readonly { id: string; handle: string; platform: string }[];
-  hasLogo: boolean;
+  setup: SetupView;
+  setupActions: SetupActions;
   onSave: (brandId: string, edit: BrandEdit) => Promise<BrandSaveResult>;
 }
 
@@ -49,15 +53,25 @@ const HEX = /^#[0-9a-f]{6}$/i;
  * A brand's page (ADR 0011, BC-48): every part of its kit, each saved on its own. The guided
  * set-up (BC-50) fills the same parts; everything stays editable here.
  */
-export function BrandView({ brand, voices, accounts, hasLogo, onSave }: BrandViewProps) {
+export function BrandView({
+  brand,
+  voices,
+  accounts,
+  setup,
+  setupActions,
+  onSave,
+}: BrandViewProps) {
   const [saved, setSaved] = useState(brand);
+  const [logoUrl, setLogoUrl] = useState(setup.logoPath ? setup.files[setup.logoPath] : undefined);
+  // Bumped when a set-up pick writes into the brand, so the parts below show it.
+  const [revision, setRevision] = useState(0);
+  const hasLogo = Boolean(logoUrl);
   const readiness = brandReadiness({
     name: saved.name,
     promise: saved.promise,
     kit: saved.kit,
     voiceKey: saved.voiceKey,
     hasLogo,
-    hasProfiles: false,
   });
 
   /** Saves one part; on success the page shows the brand as the server saved it. */
@@ -89,22 +103,44 @@ export function BrandView({ brand, voices, accounts, hasLogo, onSave }: BrandVie
       <div className={styles.body}>
         <PartList done={readiness.done} />
 
-        <NamePart brand={saved} onSave={save} />
-        <PalettePart kit={saved.kit} onSave={saveKit} />
-        <TypePart kit={saved.kit} onSave={saveKit} />
+        <SetupPanel
+          view={setup}
+          voices={voices}
+          actions={setupActions}
+          onChanged={(view) => {
+            setSaved(view.brand);
+            setLogoUrl(view.logoPath ? view.files[view.logoPath] : undefined);
+            setRevision((r) => r + 1);
+          }}
+        />
+
+        <NamePart key={`name-${revision}`} brand={saved} onSave={save} />
+        <PalettePart key={`palette-${revision}`} kit={saved.kit} onSave={saveKit} />
+        <TypePart key={`type-${revision}`} kit={saved.kit} onSave={saveKit} />
         <Section part="logo" done={hasLogo}>
-          <p className={styles.help}>
-            The guided set-up draws logo options and makes the profile pictures from the one you
-            pick.
-          </p>
+          {logoUrl ? (
+            <div className={styles.logoRow}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- short-lived signed Storage URL */}
+              <img className={styles.logo} src={logoUrl} width={110} height={110} alt="Logo" />
+              <a className={styles.download} href={logoUrl} download>
+                Download logo
+              </a>
+            </div>
+          ) : (
+            <p className={styles.help}>
+              The guided set-up draws logo options; the one you pick shows here.
+            </p>
+          )}
         </Section>
-        <VoicePart voiceKey={saved.voiceKey} voices={voices} onSave={save} />
-        <RulesPart kit={saved.kit} onSave={saveKit} />
-        <Section part="profiles" done={false}>
-          <p className={styles.help}>
-            Handles, bios and pictures for Instagram, TikTok and YouTube come from the guided
-            set-up&apos;s last step.
-          </p>
+        <VoicePart
+          key={`voice-${revision}`}
+          voiceKey={saved.voiceKey}
+          voices={voices}
+          onSave={save}
+        />
+        <RulesPart key={`rules-${revision}`} kit={saved.kit} onSave={saveKit} />
+        <Section part="profiles" done={readiness.done.includes("profiles")}>
+          <ProfilesPart kit={saved.kit} />
         </Section>
       </div>
     </div>
@@ -512,5 +548,35 @@ function RulesPart({
         }}
       />
     </Section>
+  );
+}
+
+function ProfilesPart({ kit }: { kit: BrandKit }) {
+  const profiles = kit.profiles ?? {};
+  const platforms = PROFILE_PLATFORMS.filter((p) => profiles[p]);
+  if (!platforms.length)
+    return (
+      <p className={styles.help}>
+        Handles, bios and pictures for Instagram, TikTok and YouTube come from the guided
+        set-up&apos;s last step.
+      </p>
+    );
+  return (
+    <dl className={styles.profiles}>
+      {platforms.map((p) => {
+        const c = profiles[p];
+        if (!c) return null;
+        return (
+          <div key={p}>
+            <dt>{PROFILE_PLATFORM_LABELS[p]}</dt>
+            <dd>
+              <b>{c.handles.map((h) => `@${h}`).join(", ")}</b> · {c.name}
+              <br />
+              {c.bio}
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
   );
 }

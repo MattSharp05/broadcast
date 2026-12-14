@@ -1,3 +1,5 @@
+import { parseProfileKits, profileIssues, type ProfileKits } from "./profile-kit";
+
 /**
  * A brand's kit (ADR 0011): the decisions written down so that every video, and every Claude
  * session making one, draws the same frame. Fields follow the Explainer Playbook Ch 4 decisions
@@ -91,6 +93,8 @@ export interface BrandKit {
   signature?: string;
   /** Things this brand never does. */
   never?: string[];
+  /** Profile copy per platform (the `profiles` set-up step; src/lib/domain/profile-kit.ts). */
+  profiles?: ProfileKits;
 }
 
 export interface KitIssue {
@@ -150,6 +154,11 @@ export function parseBrandKit(json: unknown): BrandKit {
   if (Array.isArray(json.never)) {
     const never = json.never.map(str).filter((s): s is string => Boolean(s));
     if (never.length) kit.never = never;
+  }
+
+  if (isRecord(json.profiles)) {
+    const profiles = parseProfileKits(json.profiles);
+    if (Object.keys(profiles).length) kit.profiles = profiles;
   }
 
   return kit;
@@ -268,6 +277,8 @@ export function brandKitIssues(kit: BrandKit): KitIssue[] {
     }
   });
 
+  if (kit.profiles) issues.push(...profileIssues(kit.profiles));
+
   return issues;
 }
 
@@ -298,7 +309,6 @@ export interface BrandState {
   kit: BrandKit;
   voiceKey: string | null;
   hasLogo: boolean;
-  hasProfiles: boolean;
 }
 
 export interface Readiness {
@@ -320,7 +330,7 @@ export function brandReadiness(brand: BrandState): Readiness {
       TREATMENTS.every((t) => Boolean(kit.treatments?.[t])) &&
       Boolean(kit.signature) &&
       (kit.never?.length ?? 0) > 0,
-    profiles: brand.hasProfiles,
+    profiles: Object.keys(kit.profiles ?? {}).length > 0,
   };
   const done = BRAND_PARTS.filter((p) => has[p]);
   const missing = BRAND_PARTS.filter((p) => !has[p]);

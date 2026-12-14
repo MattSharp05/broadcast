@@ -1,5 +1,6 @@
 import { addContent } from "./add-content";
 import { BRAND_SCENARIOS } from "./brand-kits";
+import { BRAND_SETUP_SCENARIOS } from "./brand-setup";
 import { canvasBusy } from "./canvas-busy";
 import { COMPLIANCE_SCENARIOS } from "./compliance";
 import { connectMissingPermission } from "./connect-missing-permission";
@@ -39,6 +40,7 @@ export const SCENARIOS: readonly Scenario[] = [
   ...ROUTINE_SCENARIOS,
   ...REPORT_SCENARIOS,
   ...BRAND_SCENARIOS,
+  ...BRAND_SETUP_SCENARIOS,
   ...COMPLIANCE_SCENARIOS,
   postsTable,
   tracking,

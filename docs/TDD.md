@@ -66,7 +66,8 @@ All tables carry `workspace_id`. Two workspaces exist from the first migration: 
 | `workspaces` | id, name, kind (`live`/`sandbox`); fixed ids `…0001` Live, `…0002` Sandbox (`src/lib/db/workspaces.ts`) |
 | `settings` | workspace_id, timezone (IANA; default set from the browser at first login) |
 | `brands` | id, workspace_id, name, idea, promise, kit jsonb (palette roles, typefaces, treatments, signature, never-list; shape in `src/lib/domain/brand-kit.ts`), kit_version (bumped on every kit or voice change), voice_key → factory_voices (ADR 0011) |
-| `brand_assets` | id, workspace_id, brand_id, kind (`logo`/`profile_picture`/`banner`), platform (instagram/tiktok/youtube or null), format (`svg`/`png`), width, height, storage_path (`brands/<brand_id>/…` in the `media` bucket), chosen (ADR 0011) |
+| `brand_assets` | id, workspace_id, brand_id, kind (`logo`/`profile_picture`/`banner`), platform (instagram/tiktok/youtube or null), format (`svg`/`png`), width, height, storage_path (`brands/<brand_id>/…` in the private `brands` bucket), chosen (ADR 0011) |
+| `brand_setup_steps` | id, workspace_id, brand_id, step (`name`…`profiles`), status (`pending`/`running`/`waiting`/`approved`/`failed`), options jsonb, picked jsonb, note, message, attempt, session_url; unique (brand_id, step) (ADR 0011, BC-50) |
 | `social_accounts` | id, brand_id, platform (`instagram`/`fake`; `tiktok` in v1), platform_user_id, handle, profile_url, description, tags text[], slots text[] (`HH:MM`), status (`ready`/`needs_attention`/`not_connected`), status_reason, vault_url, followers |
 | `oauth_credentials` | account_id, access_token_enc, refresh_token_enc, expires_at, scopes text[], last_refreshed_at. **No RLS policy for the browser**: service role only |
 | `oauth_states` | state, platform, brand_id, created_at (10-min expiry) |
@@ -84,7 +85,7 @@ All tables carry `workspace_id`. Two workspaces exist from the first migration: 
 | `factory_voices` / `factory_music` | shared catalogues (no workspace_id): label, licence, credit, source_url, sample_url |
 | `gen_keys` | provider keys, encrypted (TOKEN_ENC_KEY), last4. Service role only |
 | `gen_jobs` | the spend log: slot, model, idempotency_key (unique), seconds, quote_usd, cost_usd, status, output_url |
-| `factory_tokens` | hashed, expiring session tokens for one production. Service role only |
+| `factory_tokens` | hashed, expiring session tokens, each for exactly one production, routine, brand (set-up, ADR 0011) or the workspace's insights. Service role only |
 | `hero_proposals` / `hero_decisions` | hero 3D asset proposals (three.js stills, input, suggested model, comparison stills) and every decision with model, budget and reason; mesh jobs are `gen_jobs` with kind `mesh` (BC-30) |
 
 - **Queue planning:** after any change to an account's slots or posts, `planQueue(slots, timezone, now, posts)` recomputes `scheduled_at` for that account's `queue` posts (pinned posts keep their time and take their slot). Open slots are derived, not stored.

@@ -487,6 +487,61 @@ POST /api/insights/readings
 - In the Sandbox no session runs: a fake runner writes canned, non-causal readings at once
   (Insights → "Write readings now", or the tick).
 
+## Brand set-up (ADR 0011)
+A brand is set up in seven steps, in order: `name` (names + promise), `palette`, `type`, `logo`,
+`voice`, `rules` (treatments, signature, never-list) and `profiles` (copy per platform). Matthew
+writes the brand idea and presses **Start set-up** on the brand page; each step fires one session
+through the same routines trigger:
+
+```
+Broadcast brand set-up step. Follow .claude/skills/broadcast-factory/SKILL.md (Brand set-up).
+BROADCAST_URL=https://broadcast-iota-murex.vercel.app
+BROADCAST_TOKEN=bcf_live_…          brand-scoped (24 h); every other API refuses it, and this one refuses theirs
+BROADCAST_BRAND_ID=<uuid>
+STEP=palette
+NOTE=warmer colours, please          only on a redo
+```
+
+```
+GET  /api/brands/{id}/setup/brief
+  -> {"brand": {"id","name","idea","promise","kit","kit_version","voice_key"},
+      "step": {"step","attempt","note","ask"},            the step this session runs (null if none)
+      "steps": [{"step","status","attempt","picked","note"}],   every pick so far
+      "options": {"count": {"min":2,"max":5}, "shape": {"palette": "…", …}},
+      "libraries": {"color_roles","contrast","typefaces","treatments","limits","voices",
+                    "style_packs","platforms"}}
+POST /api/brands/{id}/setup/uploads   {"files": ["logo-1.svg", "palette-1.png"]}
+  -> 201 {"uploads": [{"name","path":"brands/{id}/setup/logo-1.svg","upload_url"}]}
+                                       PUT the bytes to upload_url (svg or png, ≤ 10 MB)
+POST /api/brands/{id}/setup/options   {"step": "palette", "options": [ …2–5 options… ]}
+  -> 201 {"ok": true}                  Matthew sees them on the brand page
+  -> 422 {"error":"invalid_options","issues":[{"field":"options.1.palette.signal","message"}]}
+                                       every issue at once; nothing saved
+  -> 409 {"error":"not_running"}       the step isn't running (picked, redone or another step)
+POST /api/brands/{id}/setup/fail      {"step", "message"}   -> 204; the page offers a redo
+```
+
+Option shapes (each may add `"why"` (≤ 400 characters) and a `"preview"` image path from
+`/uploads`):
+
+| Step | Option |
+|---|---|
+| `name` | `{"name", "promise"}`: name ≤ 60, promise ≤ 200 characters |
+| `palette` | `{"palette": {ink, paper, muted, signal, second, problem}}`: hex; paper, muted and signal ≥ 4.5:1 on ink, second and problem ≥ 3:1; one colour per role |
+| `type` | `{"typefaces": {"headline", "body"}}` from the brief's open-licence `typefaces` |
+| `logo` | `{"logo": "brands/{id}/setup/….svg"}`: uploaded first, readable at 110 px |
+| `voice` | `{"voice_key"}` from the brief's `voices` |
+| `rules` | `{"treatments": {titles, backgrounds, icons, graphs, animation, transitions, audio}, "signature", "never": […]}` |
+| `profiles` | `{"profiles": {"instagram"\|"tiktok"\|"youtube": {"handles": […], "name", "bio", "link"?, "first_posts"?}}}` within each platform's limits (`libraries.platforms`) |
+
+- Matthew picks one option (written into the brand at once: name and promise, the kit, the
+  voiceover or the chosen logo) and the next step fires, or writes a note and redoes the step
+  (`attempt` + 1, `NOTE=`). Every part stays editable by hand on the brand page.
+- Nothing is created or changed on Instagram, TikTok or YouTube: the profile copy is for Matthew to
+  set up the accounts himself.
+- In the Sandbox no session runs: a fake runner posts canned options at once (`/dev` →
+  `brand-setup-start`, `brand-setup-palette`).
+
 ## Ready-to-post checks (BC-39, BC-57, BC-61)
 Mark ready (and Schedule, and a routine's finish) runs every check below; each passes or fails,
 and **any failure blocks** the version (there is no warning level). The Ready to post tab shows the

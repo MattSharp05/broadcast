@@ -55,3 +55,22 @@ export async function mintInsightsToken(ctx: { db: Db; workspaceId: string }): P
   if (error) fail("saving the readings token", error);
   return token;
 }
+
+/**
+ * Mints a token for one brand set-up session (ADR 0011): scoped to `/api/brands/{id}/setup/*`,
+ * refused by the factory, planner and readings APIs.
+ */
+export async function mintBrandToken(
+  ctx: { db: Db; workspaceId: string },
+  brandId: string,
+): Promise<string> {
+  const token = generateFactoryToken(workspaceKindOf(ctx.workspaceId));
+  const { error } = await ctx.db.from("factory_tokens").insert({
+    workspace_id: ctx.workspaceId,
+    brand_id: brandId,
+    token_hash: hashFactoryToken(token),
+    expires_at: new Date(Date.now() + FACTORY_TOKEN_TTL_MS).toISOString(),
+  });
+  if (error) fail("saving the set-up token", error);
+  return token;
+}

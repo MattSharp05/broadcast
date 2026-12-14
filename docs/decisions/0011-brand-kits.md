@@ -33,7 +33,7 @@ to the brand; avatars stay per account and are out of scope.
   filled (computed, not stored). An empty kit is valid: existing brands keep working as today.
 - **Assets in Storage.** `brand_assets` (workspace_id, brand_id, kind `logo` | `profile_picture` |
   `banner`, platform nullable, format `svg` | `png`, width, height, storage_path, `chosen`) in the
-  existing private `media` bucket under `brands/<brand_id>/`. The dashboard serves short-lived
+  private `brands` bucket (svg and png, added with the set-up in BC-50) under `brands/<brand_id>/`. The dashboard serves short-lived
   signed URLs for previews and downloads.
 - **The guided set-up is a series of Claude Code sessions, not a chat.** `brand_setup_steps`
   (brand_id, step, status `pending → running → waiting → approved` or `failed`, `options` jsonb,
@@ -60,7 +60,7 @@ to the brand; avatars stay per account and are out of scope.
   at once, so scenarios, e2e and production QA need no session.
 - **Profile kits are computed from the kit plus one written step.** `src/lib/domain/profile-kit.ts`
   holds each platform's limits (handle and bio lengths, picture and banner sizes). The `profiles`
-  step writes per platform: handle suggestions, a bio within the limit (the promise in one line),
+  step writes into the kit (`kit.profiles`, checked against those limits) per platform: handle suggestions, a bio within the limit (the promise in one line),
   a link line and the first-posts advice; the pictures are crops of the chosen logo at each
   platform's size. The brand page shows the kit with copy and download buttons and a set-up
   checklist. Nothing is created or changed on the platforms: Broadcast still never creates

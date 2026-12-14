@@ -39,10 +39,18 @@ const FULL_KIT: BrandKit = {
 const BRAND: BrandState = {
   name: "How It Works",
   promise: "One mechanism, explained in a minute",
-  kit: FULL_KIT,
+  kit: {
+    ...FULL_KIT,
+    profiles: {
+      instagram: {
+        handles: ["howitworks"],
+        name: "How It Works",
+        bio: "One mechanism, explained in a minute.",
+      },
+    },
+  },
   voiceKey: "design-m2",
   hasLogo: true,
-  hasProfiles: true,
 };
 
 describe("contrastRatio", () => {
@@ -168,7 +176,6 @@ describe("brandReadiness", () => {
       kit: {},
       voiceKey: null,
       hasLogo: false,
-      hasProfiles: false,
     });
     expect(r.done).toEqual([]);
     expect(r.missing).toHaveLength(7);
@@ -179,7 +186,7 @@ describe("brandReadiness", () => {
     const r = brandReadiness({
       ...BRAND,
       kit: {
-        ...FULL_KIT,
+        ...BRAND.kit,
         palette: { ...PALETTE, problem: undefined },
         typefaces: { headline: "Inter" },
         treatments: { ...FULL_KIT.treatments, audio: undefined },
@@ -189,7 +196,7 @@ describe("brandReadiness", () => {
   });
 
   it("is not ready while the kit has issues, even with every part filled", () => {
-    const r = brandReadiness({ ...BRAND, kit: { ...FULL_KIT, signature: "s".repeat(301) } });
+    const r = brandReadiness({ ...BRAND, kit: { ...BRAND.kit, signature: "s".repeat(301) } });
     expect(r.missing).toEqual([]);
     expect(r.ready).toBe(false);
   });

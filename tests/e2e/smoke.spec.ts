@@ -95,6 +95,8 @@ test("/dev lists every scenario and each link loads it", async ({ page }) => {
     "routine-skipped",
     "brand-empty",
     "brand-kit-ready",
+    "brand-setup-start",
+    "brand-setup-palette",
     "factory-ready-compliance",
     "add-content-personas",
     "posts-table",

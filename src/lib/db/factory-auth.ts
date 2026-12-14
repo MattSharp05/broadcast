@@ -28,11 +28,20 @@ export interface InsightsAuth {
   kind: WorkspaceKind;
 }
 
+/** A brand set-up session's token: scoped to one brand (ADR 0011, BC-50). */
+export interface BrandAuth {
+  tokenId: string;
+  workspaceId: string;
+  kind: WorkspaceKind;
+  brandId: string;
+}
+
 interface TokenRow {
   id: string;
   workspace_id: string;
   production_id: string | null;
   routine_id: string | null;
+  brand_id: string | null;
   insights: boolean;
   kind: WorkspaceKind;
 }
@@ -46,7 +55,7 @@ async function checkToken(admin: Db, header: string | null, now: Date): Promise<
   const { data, error } = await admin
     .from("factory_tokens")
     .select(
-      "id, workspace_id, production_id, routine_id, insights, token_hash, expires_at, revoked_at",
+      "id, workspace_id, production_id, routine_id, brand_id, insights, token_hash, expires_at, revoked_at",
     )
     .eq("token_hash", hash)
     .maybeSingle();
@@ -99,4 +108,15 @@ export async function authenticateInsightsToken(
   const row = await checkToken(admin, header, now);
   if (!row?.insights) return null;
   return { tokenId: row.id, workspaceId: row.workspace_id, kind: row.kind };
+}
+
+/** A brand set-up session's token. Every other token is refused here. */
+export async function authenticateBrandToken(
+  admin: Db,
+  header: string | null,
+  now: Date = new Date(),
+): Promise<BrandAuth | null> {
+  const row = await checkToken(admin, header, now);
+  if (!row?.brand_id) return null;
+  return { tokenId: row.id, workspaceId: row.workspace_id, kind: row.kind, brandId: row.brand_id };
 }

@@ -271,3 +271,38 @@
     grid-template-columns: 1fr;
   }
 }
+
+.logoRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.logo {
+  display: block;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: var(--surface-2);
+}
+
+.download {
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.profiles {
+  margin: 0;
+}
+
+.profiles dt {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.profiles dd {
+  margin: 0 0 10px;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.45;
+}

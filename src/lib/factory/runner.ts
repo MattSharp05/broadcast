@@ -104,6 +104,32 @@ export async function fireInsights(
   return fireText(insightsPayloadText(payload), env, fetchImpl);
 }
 
+/** What a brand set-up session gets (docs/factory-api.md → Brand set-up; ADR 0011). */
+export function brandSetupPayloadText(p: {
+  brandId: string;
+  step: string;
+  appUrl: string;
+  token: string;
+  note: string | null;
+}): string {
+  return [
+    "Broadcast brand set-up step. Follow .claude/skills/broadcast-factory/SKILL.md (Brand set-up).",
+    `BROADCAST_URL=${p.appUrl}`,
+    `BROADCAST_TOKEN=${p.token}`,
+    `BROADCAST_BRAND_ID=${p.brandId}`,
+    `STEP=${p.step}`,
+    ...(p.note ? [`NOTE=${p.note.replace(/\s+/g, " ").slice(0, 2000)}`] : []),
+  ].join("\n");
+}
+
+export async function fireBrandSetup(
+  payload: { brandId: string; step: string; appUrl: string; token: string; note: string | null },
+  env: Record<string, string | undefined> = process.env,
+  fetchImpl: typeof fetch = fetch,
+): Promise<FireResult> {
+  return fireText(brandSetupPayloadText(payload), env, fetchImpl);
+}
+
 async function fireText(
   text: string,
   env: Record<string, string | undefined>,

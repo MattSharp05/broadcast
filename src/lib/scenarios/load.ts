@@ -64,6 +64,13 @@ export async function loadScenario(
   );
   if (seed.brands.length)
     await run("brands", db.from("brands").insert(inSandbox(seed.brands), { defaultToNull: false }));
+  if (seed.brandSetupSteps.length)
+    await run(
+      "brand set-up steps",
+      db
+        .from("brand_setup_steps")
+        .insert(inSandbox(seed.brandSetupSteps), { defaultToNull: false }),
+    );
   if (seed.accounts.length) {
     await run(
       "accounts",
@@ -163,6 +170,7 @@ export async function loadScenario(
     fixedClock: Boolean(options.fixedNow),
     counts: {
       brands: seed.brands.length,
+      brandSetupSteps: seed.brandSetupSteps.length,
       accounts: seed.accounts.length,
       fakeAccounts: seed.fakeAccounts.length,
       credentials: seed.credentials.length,

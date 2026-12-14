@@ -117,7 +117,7 @@ describe("no literal colours outside tokens.css", () => {
    * the kit's domain module and its tests, and brand scenarios. The UI still uses tokens only.
    */
   const BRAND_DATA =
-    /(^|\/)src\/lib\/(domain\/brand-kit(\.test)?\.ts|scenarios\/brand-[\w-]+\.ts)$/;
+    /(^|\/)src\/lib\/(domain\/(brand-kit|brand-setup|profile-kit)(\.test)?\.ts|scenarios\/brand-[\w-]+\.ts|brands\/fake-setup(\.test)?\.ts)$/;
 
   function walk(dir: string): string[] {
     return readdirSync(dir).flatMap((name) => {

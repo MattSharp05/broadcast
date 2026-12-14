@@ -1,0 +1,288 @@
+/* The guided set-up on the brand page (ADR 0011, BC-50). Tokens only; brand colours appear only
+   inside .chipColour (data). */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.count {
+  color: var(--ink-2);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.note,
+.ask {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.strip li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: var(--r-s);
+  background: var(--surface-2);
+  border-top: 3px solid var(--line-2);
+}
+
+.strip li[data-status="approved"] {
+  border-top-color: var(--good);
+}
+
+.strip li[data-status="waiting"],
+.strip li[data-status="running"] {
+  border-top-color: var(--gold);
+  background: var(--gold-soft);
+}
+
+.strip li[data-status="failed"] {
+  border-top-color: var(--bad);
+  background: var(--bad-soft);
+}
+
+.stripLabel {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.stripState {
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.current {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stepTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.attempt {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
+.yourNote {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.waiting {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.waiting a {
+  color: var(--ink);
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--bg);
+}
+
+.option > :global(button) {
+  margin-top: auto;
+}
+
+.why {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.nameOption,
+.typeOption,
+.voiceOption {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nameOption b {
+  font-size: 18px;
+}
+
+.typeSample {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.paletteRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chipColour {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--line-2);
+}
+
+.chipLabel {
+  color: var(--ink-2);
+}
+
+.preview {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  border-radius: var(--r-s);
+}
+
+.logo {
+  display: block;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: var(--surface-2);
+}
+
+.rulesOption {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.rulesOption p {
+  margin: 0 0 6px;
+}
+
+.rulesOption dl,
+.profilesOption {
+  margin: 6px 0 0;
+}
+
+.rulesOption dt,
+.profilesOption dt {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.rulesOption dd,
+.profilesOption dd {
+  margin: 0 0 6px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.redo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.ideaField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.ideaField > span {
+  font-weight: 500;
+}
+
+.ideaField textarea {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-s);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.manual {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.manual p {
+  margin: 0;
+}
+
+.error {
+  margin: 0;
+  color: var(--bad);
+  font-size: 14px;
+}
+
+@media (max-width: 720px) {
+  .strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

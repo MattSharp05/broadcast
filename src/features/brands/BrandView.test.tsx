@@ -19,13 +19,21 @@ const VOICES = [
   { key: "design-m2", label: "Warm narrator", description: "Calm, mid-low", sample_url: null },
 ];
 
+const fail = () => Promise.resolve({ ok: false as const, error: "no" });
+
 const render = (brand: BrandRecord, hasLogo = false) =>
   renderToStaticMarkup(
     <BrandView
       brand={brand}
       voices={VOICES}
       accounts={[]}
-      hasLogo={hasLogo}
+      setup={{
+        brand,
+        steps: [],
+        files: hasLogo ? { "brands/x/logo.svg": "https://storage.test/logo.svg" } : {},
+        logoPath: hasLogo ? "brands/x/logo.svg" : null,
+      }}
+      setupActions={{ start: fail, pick: fail, redo: fail, load: fail }}
       onSave={() => Promise.resolve({ ok: true, brand })}
     />,
   );

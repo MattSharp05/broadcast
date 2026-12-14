@@ -312,6 +312,70 @@ export type Database = {
           },
         ];
       };
+      brand_setup_steps: {
+        Row: {
+          attempt: number;
+          brand_id: string;
+          created_at: string;
+          id: string;
+          message: string | null;
+          note: string | null;
+          options: NonNullable<Json>;
+          picked: Json | null;
+          session_url: string | null;
+          status: Database["public"]["Enums"]["brand_setup_status"];
+          step: Database["public"]["Enums"]["brand_setup_step"];
+          updated_at: string;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempt?: number;
+          brand_id: string;
+          created_at?: string;
+          id?: string;
+          message?: string | null;
+          note?: string | null;
+          options?: NonNullable<Json>;
+          picked?: Json | null;
+          session_url?: string | null;
+          status?: Database["public"]["Enums"]["brand_setup_status"];
+          step: Database["public"]["Enums"]["brand_setup_step"];
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          attempt?: number;
+          brand_id?: string;
+          created_at?: string;
+          id?: string;
+          message?: string | null;
+          note?: string | null;
+          options?: NonNullable<Json>;
+          picked?: Json | null;
+          session_url?: string | null;
+          status?: Database["public"]["Enums"]["brand_setup_status"];
+          step?: Database["public"]["Enums"]["brand_setup_step"];
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "brand_setup_steps_brand_id_workspace_id_fkey";
+            columns: ["brand_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "brands";
+            referencedColumns: ["id", "workspace_id"];
+          },
+          {
+            foreignKeyName: "brand_setup_steps_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       brands: {
         Row: {
           created_at: string;
@@ -580,6 +644,7 @@ export type Database = {
       };
       factory_tokens: {
         Row: {
+          brand_id: string | null;
           created_at: string;
           expires_at: string;
           id: string;
@@ -593,6 +658,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          brand_id?: string | null;
           created_at?: string;
           expires_at: string;
           id?: string;
@@ -605,6 +671,7 @@ export type Database = {
           workspace_id: string;
         };
         Update: {
+          brand_id?: string | null;
           created_at?: string;
           expires_at?: string;
           id?: string;
@@ -617,6 +684,13 @@ export type Database = {
           workspace_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "factory_tokens_brand_fk";
+            columns: ["brand_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "brands";
+            referencedColumns: ["id", "workspace_id"];
+          },
           {
             foreignKeyName: "factory_tokens_production_id_workspace_id_fkey";
             columns: ["production_id", "workspace_id"];
@@ -3094,6 +3168,8 @@ export type Database = {
       account_status: "ready" | "needs_attention" | "not_connected";
       brand_asset_format: "svg" | "png";
       brand_asset_kind: "logo" | "profile_picture" | "banner";
+      brand_setup_status: "pending" | "running" | "waiting" | "approved" | "failed";
+      brand_setup_step: "name" | "palette" | "type" | "logo" | "voice" | "rules" | "profiles";
       factory_step: "idea" | "script" | "style" | "visuals" | "face_quote" | "render";
       factory_step_status: "pending" | "running" | "waiting" | "approved" | "failed" | "skipped";
       gen_job_status: "queued" | "running" | "completed" | "failed";
@@ -3217,6 +3293,8 @@ export const Constants = {
       account_status: ["ready", "needs_attention", "not_connected"],
       brand_asset_format: ["svg", "png"],
       brand_asset_kind: ["logo", "profile_picture", "banner"],
+      brand_setup_status: ["pending", "running", "waiting", "approved", "failed"],
+      brand_setup_step: ["name", "palette", "type", "logo", "voice", "rules", "profiles"],
       factory_step: ["idea", "script", "style", "visuals", "face_quote", "render"],
       factory_step_status: ["pending", "running", "waiting", "approved", "failed", "skipped"],
       gen_job_status: ["queued", "running", "completed", "failed"],

@@ -93,6 +93,8 @@ test("/dev lists every scenario and each link loads it", async ({ page }) => {
     "factory-qa-checks",
     "factory-reports",
     "routine-skipped",
+    "brand-empty",
+    "brand-kit-ready",
     "factory-ready-compliance",
     "add-content-personas",
     "posts-table",

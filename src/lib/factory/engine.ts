@@ -1,4 +1,6 @@
 import "server-only";
+import { brandOfAccount } from "@/lib/db/brands";
+import { defaultVoice, recipeBrand } from "@/lib/domain/factory/brand";
 import { configuredAppOrigin } from "@/lib/app-url";
 import {
   FactoryError,
@@ -93,6 +95,7 @@ export async function createProduction(
     // A remake keeps the idea and the style; wording, hook, voice and look are made new.
     base = { idea: src.idea, style: src.style, music_key: src.music_key, title: src.title };
   }
+  const brand = await brandOfAccount(ctx.db, ctx.workspaceId, input.accountId ?? null);
   const { data, error } = await ctx.db
     .from("productions")
     .insert({
@@ -103,6 +106,8 @@ export async function createProduction(
       // No style yet: the style step shows the same beat in 2–3 styles to pick from (BC-41).
       compare_styles: !base.style,
       music_key: base.music_key ?? null,
+      // The account's brand voice, unless one is picked later (ADR 0011).
+      voice_key: defaultVoice(null, brand),
       remake_of: input.remakeOf ?? null,
       account_id: input.accountId ?? null,
     })
@@ -445,7 +450,7 @@ async function attachRender(
   render: Partial<RenderOutput>,
 ): Promise<void> {
   const ws = ctx.workspaceId;
-  const [avatar, voice, music, spend] = await Promise.all([
+  const [avatar, voice, music, spend, brand] = await Promise.all([
     p.avatar_id ? getAvatar(ctx.db, ws, p.avatar_id) : Promise.resolve(null),
     p.voice_key
       ? ctx.db.from("factory_voices").select("key, credit").eq("key", p.voice_key).maybeSingle()
@@ -458,6 +463,7 @@ async function attachRender(
           .maybeSingle()
       : Promise.resolve({ data: null }),
     spendSoFar(ctx.db, ws, p.id, ctx.now),
+    brandOfAccount(ctx.db, ws, p.account_id),
   ]);
   const script = p.script as {
     version?: number;
@@ -482,6 +488,7 @@ async function attachRender(
     scriptVersion: script?.version ?? null,
     series: null,
     costUsd: spend.videoUsd,
+    brand: recipeBrand(brand),
   });
   const { error } = await ctx.db
     .from("media_assets")

@@ -23,7 +23,7 @@ test("a palette colour under 4.5:1 on ink is refused next to its swatch", async 
   const palette = section(page, "Palette");
   await palette.getByRole("textbox", { name: "ink colour" }).fill("#0e1726");
   await palette.getByRole("textbox", { name: "signal colour" }).fill("#1a2230");
-  await expect(palette.getByText(/on ink/)).toBeVisible();
+  await expect(palette.getByText("1.1:1 on ink")).toBeVisible();
   await palette.getByRole("button", { name: "Save palette" }).click();
   await expect(
     palette.getByText(/^Signal has .+ on ink; it needs at least 4.5:1\.$/),

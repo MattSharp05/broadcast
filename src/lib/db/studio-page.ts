@@ -9,6 +9,7 @@ import {
   summarizeQa,
   type QaSummary,
 } from "@/lib/domain/factory/reports";
+import { isCommercial } from "@/lib/domain/tags";
 import { signedUrlFor } from "@/lib/factory/assets";
 import { videoCredits } from "@/lib/factory/studio";
 import { createAdminSupabase } from "./admin";
@@ -131,6 +132,12 @@ export interface StudioData {
   credits: string[];
   /** Posts of this video are flagged as AI-generated (an avatar video). */
   aiFlag: boolean;
+  /** The video's account, for the checks about it (null until it has one). */
+  account: {
+    platform: string;
+    aiDisclosure: { label: boolean; bio: boolean };
+    commercial: boolean;
+  } | null;
 }
 
 const SIGN_TTL_S = 2 * 60 * 60;
@@ -143,13 +150,13 @@ export async function loadStudio(productionId: string): Promise<StudioData> {
   const timezone = workspace.timezone ?? "UTC";
   const production = await db
     .from("productions")
-    .select("id, use_avatar, voice_key, music_key, board_rev, board_approved_at")
+    .select("id, use_avatar, voice_key, music_key, board_rev, board_approved_at, account_id")
     .eq("workspace_id", ws)
     .eq("id", productionId)
     .single();
   if (production.error) fail("reading the video", production.error);
   const board = await loadBoard(db, ws, productionId);
-  const [versions, notes, batches, events, running, packs, credits] = await Promise.all([
+  const [versions, notes, batches, events, running, packs, credits, account] = await Promise.all([
     db
       .from("production_versions")
       .select("*")
@@ -183,8 +190,16 @@ export async function loadStudio(productionId: string): Promise<StudioData> {
       .eq("status", "running"),
     db.from("delivery_packs").select("*").eq("workspace_id", ws).eq("production_id", productionId),
     videoCredits(db, ws, production.data),
+    production.data.account_id
+      ? db
+          .from("social_accounts")
+          .select("platform, tags, ai_label_done, ai_bio_done")
+          .eq("workspace_id", ws)
+          .eq("id", production.data.account_id)
+          .maybeSingle()
+      : Promise.resolve({ data: null, error: null }),
   ]);
-  for (const r of [versions, notes, batches, events, running, packs])
+  for (const r of [versions, notes, batches, events, running, packs, account])
     if (r.error) fail("reading the studio", r.error);
   const vRows = versions.data ?? [];
   const nRows = notes.data ?? [];
@@ -307,6 +322,13 @@ export async function loadStudio(productionId: string): Promise<StudioData> {
     ),
     credits,
     aiFlag: production.data.use_avatar,
+    account: account.data
+      ? {
+          platform: account.data.platform,
+          aiDisclosure: { label: account.data.ai_label_done, bio: account.data.ai_bio_done },
+          commercial: isCommercial(account.data.tags),
+        }
+      : null,
   };
 }
 

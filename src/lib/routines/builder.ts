@@ -305,7 +305,9 @@ async function advanceBuild(
     await markReady(ctx, p.id, version.id, { actor: "system", coverOptional: !covered });
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
-    if (e instanceof FactoryError && slot.retries < 1) {
+    // An account that isn't ready (AI disclosure, NonCommercial credits on a Commercial account)
+    // isn't fixed by a new render: fail the slot with the reason instead of paying for a redo.
+    if (e instanceof FactoryError && e.code !== "account_not_ready" && slot.retries < 1) {
       const note = `Fix before posting: ${message}`.slice(0, 500);
       await updateSlot(ctx.db, ws, slot.id, { retries: slot.retries + 1, message: note });
       await redoFrom(ctx, p.id, "render", note);

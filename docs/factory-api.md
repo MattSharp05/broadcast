@@ -121,7 +121,8 @@ checks it like any Reel (9:16, MP4, ≤ 50 MB), stores it with the video's **rec
 and version, face model, face share, voice, music, hook, hook technique and opening picture, structure,
 script version, cost) and drafts caption
 options with the credit lines. `git_sha` (required, `git rev-parse HEAD` after committing the
-film) and the optional `proxy` (a 720p MP4 ≤ 15 MB, also through `/assets`) are kept with the
+film) and the optional `proxy` (a 720p MP4 ≤ 15 MB, also through `/assets`; a larger one is
+`422 proxy_too_large` with its size, before the render is stored) are kept with the
 version; `loudness_lufs` / `true_peak_db` come from `ffmpeg … ebur128` and feed the ready-to-post
 checks. Each render becomes a new numbered **version** (see below). Do **not** queue it: posting
 happens only from the dashboard.
@@ -149,7 +150,10 @@ its card on the Content Factory page, the Posts page, and a skipped or failed ro
   `facts`, `visual` (anything else is kept as `other`); `measured` / `threshold` are strings
   (numbers are turned into strings), `note` ≤ 300. Records without an id or status are dropped.
 - `visual_score`: the fresh visual reviewer's 0–2 per criterion. Broadcast recomputes `total`
-  and `passed` from the scores: passed = all seven scored, total ≥ 12, none at 0.
+  and `passed` from the scores: passed = all seven scored, total ≥ 12, none at 0. When your
+  `passed` disagrees with your scores (BC-61), the recomputed verdict is kept, your word is stored
+  as `claimed_passed`, and the video's activity says so ("The visual score said passed, but its
+  scores fail …"); the reports page shows it too. Send the verdict your scores give.
 - `stills` (≤ 40) and `contact_sheet`: JPEGs uploaded through `/assets` (`storage:` paths; https
   URLs are kept as they are). The page shows them through short-lived signed URLs.
 - `revisions`: the session's own count for this version (Ch 6 revision log). The page shows it
@@ -298,6 +302,9 @@ GET  {BROADCAST_URL}/api/gen/models  -> {"default","fallback","models":[enabled 
 
 - `video_id` must be the token's video. `image` and `audio` are data URIs, URLs, or `storage:`
   paths from `/assets`.
+- `image` is the avatar's master reference: **at most 2 MB** (BC-61). A larger data URI or
+  `storage:` file is `422 reference_too_large`, before anything is charged; send a JPEG of about
+  1024 px on the long side. (A URL elsewhere isn't measured.)
 - A slot that already has a clip returns that clip (`reused: "slot_kept"`) unless Matthew asked to
   redo that avatar slot on the page (a paid rework, priced before it runs).
 - Caps: the per-video cap (Settings, lowered by the avatar's `cost_cap_per_video_usd`) and the
@@ -376,7 +383,8 @@ POST /api/routines/{id}/fail  {"message"} -> 204                       the routi
   well; lean on what worked without copying it.
 - Follow `rules` (they often ask for an experiment, e.g. rotating voices or hook styles) and say in
   `notes` which experiment a slot belongs to. `idea` is what the video shows (20+ characters);
-  `hook` is its first line.
+  `hook` is its first line, **12 words or fewer** (`HOOK_WORDS_MAX` in
+  `src/lib/domain/factory/hook-types.ts`, the same number as video-script's hook rules; BC-61).
 - `hook_technique` (required) comes from `allowed.hook_techniques`: video-editor's explainer set
   (`video-script/references/hook-types.json`), or the creator formulas when the routine uses an
   avatar. Techniques rotate: the same one never runs twice in a row on one account, and none takes
@@ -411,7 +419,7 @@ still fail after your fix passes, so Broadcast neither redoes it nor posts it, a
 message names the failing check ids. The video stays in the Content Factory with its reports. Any
 other failed `review` keeps the single redo with your notes as `NOTE`.
 
-Broadcast then saves the pack, runs the ready-to-post checks and, depending on the routine's
+Broadcast then saves the pack, runs the ready-to-post checks (below) and, depending on the routine's
 approval, schedules the video at its slot or leaves it for Matthew. Still never queue it yourself.
 
 ### Insights in the planner brief (ADR 0012)
@@ -471,6 +479,31 @@ POST /api/insights/readings
   skip rate and follows per 1,000 views are `null` for live posts until the provider reports them.
 - In the Sandbox no session runs: a fake runner writes canned, non-causal readings at once
   (Insights → "Write readings now", or the tick).
+
+## Ready-to-post checks (BC-39, BC-57, BC-61)
+Mark ready (and Schedule, and a routine's finish) runs every check below; each passes or fails,
+and **any failure blocks** the version (there is no warning level). The Ready to post tab shows the
+same list.
+
+| Check | Fails when |
+|---|---|
+| 9:16, file size, length | not 9:16, over 50 MB, outside 3–90 s |
+| Caption length | caption plus hashtags over 2200 characters |
+| Credits in the caption | a credit line (music, voice, avatar, imagery) is missing |
+| Licences for a commercial account | the account is tagged **Commercial** (any case) and a credit line is NonCommercial (`NC` as in CC BY-NC / BY-NC-SA, or "NonCommercial") |
+| Hashtags | more than 5 on Instagram (30 elsewhere), pack and caption counted together |
+| Hashtags add new words | a hashtag (pack or caption) is a word of the caption; the caption's credit lines and its own hashtags don't count as caption words |
+| AI label | an avatar video's post isn't flagged as AI-generated |
+| AI disclosure on the account | an avatar video's account hasn't ticked Instagram's AI-generated profile label **and** the "AI creator" bio line (Accounts page, under the account's status; also in the avatar studio) |
+| Loudness, true peak | outside −16…−12 LUFS, above −1 dBTP (when the render reported them) |
+| Cover | only once a cover is being picked: none chosen |
+
+The account checks (disclosure, NC licences) aren't fixed by a new render, so a routine fails the
+slot with the reason instead of redoing the render (`account_not_ready`). Separately, **one render
+goes to one persona**: queueing a render (Schedule, a routine, Add content or `POST /api/content`)
+on an avatar account is refused (`persona`) when the same render already has a post, or is being
+added, on another avatar account; removed posts don't count and accounts without an avatar are
+never limited.
 
 ## Sandbox
 In the Sandbox workspace no session runs: a fake runner posts canned outputs (and a canned intent)

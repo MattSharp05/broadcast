@@ -93,4 +93,5 @@ file goes straight to storage, never through the app. The URL works for two hour
 | 413 | `too_large` | The JSON body is over 16 KB. |
 | 422 | `invalid_file` / `invalid_video` | The file breaks a Reels rule (message as on the dashboard). |
 | 422 | `unknown_account`, `caption_too_long`, `pinned_past`, `pinned_invalid` | Fix and send step 3 again with the same upload. |
+| 422 | `persona` | One render goes to one avatar account (BC-61): the accounts include two with an AI avatar. Send it to one of them (plus any accounts without an avatar); make a separate video per persona. |
 | 429 | `rate_limited` | Too many uploads this hour; see `Retry-After`. |

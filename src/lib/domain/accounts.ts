@@ -24,6 +24,11 @@ export interface AccountRow {
   profileUrl: string;
   /** 1–6: the --avatar-n colour. */
   avatar: number;
+  /**
+   * An avatar account's AI disclosure checklist (Instagram's AI-generated profile label, the
+   * "AI creator" bio line); null or left out for accounts without an avatar.
+   */
+  disclosure?: { label: boolean; bio: boolean } | null;
 }
 
 export interface BrandRef {

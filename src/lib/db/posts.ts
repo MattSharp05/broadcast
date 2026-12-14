@@ -9,6 +9,7 @@ import {
   type ContentTiming,
   type ExistingPost,
 } from "@/lib/domain/content";
+import { personaConflict, personaMessage } from "@/lib/domain/personas";
 import type { Database } from "./types";
 
 type Db = SupabaseClient<Database>;
@@ -81,7 +82,8 @@ export type ContentErrorCode =
   | "pinned_invalid"
   | "bad_path"
   | "no_video"
-  | "already_posted";
+  | "already_posted"
+  | "persona";
 
 /** A request that can't be queued, with a message for the person who sent it. */
 export class ContentError extends Error {
@@ -223,6 +225,54 @@ export async function replanAccount(
   return replan(db, ctx, account.data);
 }
 
+/**
+ * One render, one persona (BC-61): refuses when the render would go out on two avatar accounts,
+ * counting the accounts that already have a post of it (removed posts aside). Accounts without
+ * an avatar are never limited.
+ */
+async function checkPersonas(
+  db: Db,
+  ws: string,
+  accountIds: readonly string[],
+  byId: ReadonlyMap<string, { id: string; handle: string }>,
+  existingMediaId: string | null | undefined,
+): Promise<void> {
+  const earlier = existingMediaId
+    ? await db
+        .from("posts")
+        .select("account_id, social_accounts(handle)")
+        .eq("workspace_id", ws)
+        .eq("media_id", existingMediaId)
+        .neq("status", "removed")
+    : { data: [], error: null };
+  if (earlier.error) fail("reading the video's posts", earlier.error);
+  const earlierIds = [...new Set(earlier.data.map((p) => p.account_id))];
+  const all = [...new Set([...accountIds, ...earlierIds])];
+  const avatars = await db
+    .from("avatars")
+    .select("account_id")
+    .eq("workspace_id", ws)
+    .in("account_id", all);
+  if (avatars.error) fail("reading the avatars", avatars.error);
+  const withAvatar = new Set(avatars.data.map((a) => a.account_id));
+  const handleOf = new Map<string, string>(
+    earlier.data.map((p) => [p.account_id, p.social_accounts.handle]),
+  );
+  const conflict = personaConflict({
+    targets: accountIds.map((id) => ({
+      accountId: id,
+      handle: byId.get(id)?.handle ?? "",
+      avatar: withAvatar.has(id),
+    })),
+    existing: earlierIds.map((id) => ({
+      accountId: id,
+      handle: handleOf.get(id) ?? "",
+      avatar: withAvatar.has(id),
+    })),
+  });
+  if (conflict) throw new ContentError("persona", personaMessage(conflict));
+}
+
 export async function queueContent(db: Db, input: NewContent): Promise<QueuedContent> {
   const accountIds = validate(input);
   const ws = input.workspaceId;
@@ -237,6 +287,8 @@ export async function queueContent(db: Db, input: NewContent): Promise<QueuedCon
   if (accountIds.some((id) => !byId.has(id))) {
     throw new ContentError("unknown_account", "One of the chosen accounts no longer exists.");
   }
+
+  await checkPersonas(db, ws, accountIds, byId, input.media ? null : input.existingMediaId);
 
   const mediaId = input.media ? await insertMedia(db, ws, input.media) : input.existingMediaId;
   if (!mediaId) throw new ContentError("no_video", "Choose a video first.");

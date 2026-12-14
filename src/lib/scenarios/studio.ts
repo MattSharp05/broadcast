@@ -235,7 +235,7 @@ export function readySeed(name: string, now: Date, failing: boolean): SandboxSee
     cover_path: "/factory/fake/still-2.svg",
     cover_t_s: 2,
     caption,
-    hashtags: ["tides", "moon"],
+    hashtags: ["oceanscience", "astronomy"],
   });
   return seed;
 }
@@ -270,7 +270,7 @@ export function packReadySeed(name: string, now: Date, scheduled: boolean): Sand
   const v3 = seed.factory.versions.find((v) => v.number === 3);
   if (!p?.id || !v3?.id) return seed;
   const caption = p.caption ?? "";
-  const hashtags = ["tides", "moon"];
+  const hashtags = ["oceanscience", "astronomy"];
   seed.factory.packs.push({
     production_id: p.id,
     version_id: v3.id,
@@ -446,7 +446,7 @@ export function studioListSeed(name: string, now: Date): SandboxSeed {
     cover_path: "/factory/fake/still-1.svg",
     cover_t_s: 1,
     caption: "Clouds are heavier than you think.",
-    hashtags: ["clouds"],
+    hashtags: ["weather"],
     ready_at: at(7),
   });
   const post = (key: string, idea: string, hoursAgo: number, published: boolean) => {

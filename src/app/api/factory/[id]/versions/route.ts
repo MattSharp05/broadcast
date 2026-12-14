@@ -1,7 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { FactoryError } from "@/lib/db/factory";
 import type { NoteAnswer } from "@/lib/domain/factory/notes";
-import { parseVersionReport } from "@/lib/domain/factory/reports";
+import {
+  parseVersionReport,
+  parseVisualScore,
+  visualScoreDisagreement,
+} from "@/lib/domain/factory/reports";
 import { getSteps } from "@/lib/db/factory";
 import type { Json } from "@/lib/db/types";
 import { recordCheckpoint } from "@/lib/factory/engine";
@@ -9,6 +13,7 @@ import { isImportSteps } from "@/lib/factory/import";
 import {
   applyRevision,
   listVersions,
+  logEvent,
   logSessionIntent,
   prepareRevision,
 } from "@/lib/factory/studio";
@@ -93,6 +98,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         .eq("id", mediaId);
       throw err;
     });
+    const flag = visualScoreDisagreement(report.value.visualScore);
+    if (flag) await logEvent(ctx, id, { actor: "system", step: "revise", intent: flag });
     return NextResponse.json({ version: created.id, number: created.number }, { status: 201 });
   } catch (err) {
     if (err instanceof FactoryError && STATUS[err.code])
@@ -168,6 +175,8 @@ async function importVersion(id: string, req: FactoryRequest) {
       throw err;
     }
     await logSessionIntent(ctx, id, "render", body.intent);
+    const flag = visualScoreDisagreement(parseVisualScore(body.visual_score));
+    if (flag) await logEvent(ctx, id, { actor: "system", step: "render", intent: flag });
     const [v] = await listVersions(ctx.db, ctx.workspaceId, id);
     return NextResponse.json({ version: v?.id ?? null, number: v?.number ?? 1 }, { status: 201 });
   } catch (err) {

@@ -7,10 +7,8 @@ import { Mp4Error } from "@/lib/media/mp4";
 import { checkReel } from "@/lib/media/checks";
 import { parseRef } from "@/lib/factory/assets";
 import type { EngineContext } from "@/lib/factory/engine";
+import { dataUriBytes, proxySizeIssue } from "@/lib/domain/factory/upload-limits";
 import { apiError } from "./shared";
-
-/** A 720p draft proxy: an MP4 from /assets, at most 15 MB (docs/factory-api.md). */
-export const PROXY_MAX_BYTES = 15 * 1024 * 1024;
 
 type Checked<T> = { ok: true; value: T } | { ok: false; response: NextResponse };
 
@@ -93,12 +91,22 @@ export async function checkProxy(
   }
   const stored = await probe(ctx, ref.path, "proxy");
   if (!stored.ok) return stored.response;
-  if (stored.value.bytes > PROXY_MAX_BYTES) {
-    return apiError(
-      422,
-      "proxy_too_large",
-      "The proxy is over 15 MB. Make it with ffmpeg -vf scale=720:-2 -b:v 1.5M.",
-    );
-  }
-  return null;
+  const tooLarge = proxySizeIssue(stored.value.bytes);
+  return tooLarge ? apiError(422, "proxy_too_large", tooLarge) : null;
+}
+
+/**
+ * The size of a face-proxy input as sent: a data URI measured from its text, a `storage:` path
+ * of this workspace from Storage's metadata. Null when it can't be told (a URL elsewhere, or a
+ * file Storage doesn't know: the provider then reports it).
+ */
+export async function inputBytes(ctx: EngineContext, value: string): Promise<number | null> {
+  const inline = dataUriBytes(value);
+  if (inline !== null) return inline;
+  if (!value.startsWith("storage:")) return null;
+  const ref = parseRef(value, ctx.workspaceId);
+  if (!ref) return null;
+  const { data, error } = await ctx.db.storage.from(ref.bucket).info(ref.path);
+  if (error) return null;
+  return typeof data.size === "number" ? data.size : null;
 }

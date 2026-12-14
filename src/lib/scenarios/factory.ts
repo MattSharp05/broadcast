@@ -79,7 +79,7 @@ export function baseSeed(
   return { seed, id };
 }
 
-function addMaya(seed: SandboxSeed, id: Id, now: Date, faceModel = "fal-kling-avatar-std") {
+export function addMaya(seed: SandboxSeed, id: Id, now: Date, faceModel = "fal-kling-avatar-std") {
   const avatarId = id("avatar", "maya");
   seed.factory.avatars.push({
     id: avatarId,

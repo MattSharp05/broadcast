@@ -238,6 +238,7 @@ export function AccountsView({
             allTags={tags}
             onTags={saveTags}
             onDescription={actions.updateAccountDescription}
+            onDisclosure={actions.updateAccountDisclosure}
             onError={showError}
             onDetails={details ? onDetails : undefined}
           />
@@ -252,6 +253,7 @@ export function AccountsView({
         allTags={tags}
         onTags={saveTags}
         onDescription={actions.updateAccountDescription}
+        onDisclosure={actions.updateAccountDisclosure}
         onError={showError}
         onDetails={details ? onDetails : undefined}
       />

@@ -12,6 +12,7 @@ import {
   createBrand,
   renameBrand,
   saveAccountDescription,
+  saveAccountDisclosure,
   saveAccountTags,
 } from "@/lib/db/accounts";
 import { createServerSupabase } from "@/lib/db/server";
@@ -89,6 +90,26 @@ export async function updateAccountDescription(
     },
     { revalidate: false },
   );
+}
+
+/** An avatar account's AI disclosure checklist: the AI-generated label or the "AI creator" bio. */
+export async function updateAccountDisclosure(
+  accountId: string,
+  field: unknown,
+  done: unknown,
+): Promise<ActionResult> {
+  if (
+    !UUID.test(accountId) ||
+    (field !== "label" && field !== "bio") ||
+    typeof done !== "boolean"
+  ) {
+    return invalid("That account can't be changed.");
+  }
+  return run(async (db, ws) => {
+    await saveAccountDisclosure(db, ws, accountId, field, done);
+    revalidatePath("/factory", "layout");
+    return null;
+  });
 }
 
 export async function addBrand(name: string): Promise<ActionResult<{ id: string; name: string }>> {

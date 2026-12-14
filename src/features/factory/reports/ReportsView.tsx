@@ -11,6 +11,7 @@ import {
   QA_CATEGORY_LABELS,
   VISUAL_CRITERIA,
   VISUAL_LABELS,
+  visualScoreDisagreement,
   durationLabel,
 } from "@/lib/domain/factory/reports";
 import { tokenBreakdown, totalTokens } from "@/lib/domain/factory/usage";
@@ -322,6 +323,11 @@ function VersionChecks({ v, open }: { v: VersionReportView; open: boolean }) {
               {v.visualScore.passed ? ", passed" : ", not passed"}
             </StatusDot>
           </h3>
+          {visualScoreDisagreement(v.visualScore) ? (
+            <p className={styles.empty} data-testid="visual-disagrees">
+              {visualScoreDisagreement(v.visualScore)}
+            </p>
+          ) : null}
           <ul className={styles.rubric}>
             {VISUAL_CRITERIA.map((c) => (
               <li key={c} data-score={v.visualScore?.scores[c] ?? ""}>

@@ -692,7 +692,10 @@ export async function scheduleNow(
       ? input.hashtags.filter((t): t is string => typeof t === "string").slice(0, 60)
       : [];
     await savePackText(ctx, pid, vid, { caption, hashtags });
-    await markPackReady(ctx, pid, vid, { coverOptional: true });
+    await markPackReady(ctx, pid, vid, {
+      coverOptional: true,
+      accountId: typeof input.accountId === "string" ? checkId(input.accountId) : null,
+    });
     return scheduleIt(ctx, pid, vid, input);
   }, pid);
 }

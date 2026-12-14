@@ -5,10 +5,26 @@ import {
   CREATOR_FORMULAS,
   VERBAL_TECHNIQUES,
   VISUAL_APPROACHES,
+  HOOK_WORDS_MAX,
   hookLabel,
+  hookLengthIssue,
   techniqueRotationIssues,
   techniquesFor,
+  wordCount,
 } from "./hook-types";
+
+describe("hook length (one number for the planner and the hook rules)", () => {
+  it("counts words, contractions as one", () => {
+    expect(wordCount("You've been wrong about this your whole life.")).toBe(8);
+    expect(wordCount("  ")).toBe(0);
+    expect(wordCount("3 apps — one extra hour.")).toBe(5);
+  });
+  it("allows 12 words, not 13", () => {
+    expect(HOOK_WORDS_MAX).toBe(12);
+    expect(hookLengthIssue("a ".repeat(12))).toBeNull();
+    expect(hookLengthIssue("a ".repeat(13))).toMatch(/13 words; keep it to 12/);
+  });
+});
 
 describe("hook techniques (mirrored from video-editor)", () => {
   it("has the explainer set, the frame-0 approaches and the creator formulas, ids unique", () => {

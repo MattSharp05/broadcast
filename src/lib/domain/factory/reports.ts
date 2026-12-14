@@ -62,6 +62,8 @@ export interface VisualScore {
   max: number;
   /** total ≥ 12, every one of the seven scored, none at 0. */
   passed: boolean;
+  /** What the session said `passed` was (null when it sent none). Kept to flag a disagreement. */
+  claimedPassed: boolean | null;
   notes: string[];
 }
 
@@ -167,6 +169,15 @@ export function parseVisualScore(value: unknown): VisualScore | null {
         .filter(Boolean)
         .slice(0, NOTES_MAX)
     : [];
+  // Stored rows keep the session's word as claimed_passed (`passed` is then the recomputed one).
+  const claimed =
+    typeof value.claimed_passed === "boolean"
+      ? value.claimed_passed
+      : value.claimed_passed === null
+        ? null
+        : typeof value.passed === "boolean"
+          ? value.passed
+          : null;
   return {
     scores,
     total,
@@ -175,8 +186,29 @@ export function parseVisualScore(value: unknown): VisualScore | null {
       values.length === VISUAL_CRITERIA.length &&
       total >= VISUAL_PASS_TOTAL &&
       values.every((v) => v > 0),
+    claimedPassed: claimed,
     notes,
   };
+}
+
+/**
+ * When the session's `passed` disagrees with its own scores, the line for the activity feed
+ * (Broadcast keeps the recomputed verdict; BC-61). Null when they agree or it sent none.
+ */
+export function visualScoreDisagreement(v: VisualScore | null): string | null {
+  if (v?.claimedPassed == null || v.claimedPassed === v.passed) return null;
+  const zeros = VISUAL_CRITERIA.filter((k) => v.scores[k] === 0);
+  const missing = VISUAL_CRITERIA.filter((k) => v.scores[k] === undefined);
+  const why = v.passed
+    ? `its scores pass (${v.total} of ${v.max})`
+    : [
+        `${v.total} of ${VISUAL_CRITERIA.length * 2}`,
+        ...(zeros.length ? [`${zeros.join(", ")} at 0`] : []),
+        ...(missing.length ? [`${missing.join(", ")} not scored`] : []),
+      ].join(", ");
+  return v.passed
+    ? `The visual score said failed, but ${why}: kept as passed.`
+    : `The visual score said passed, but its scores fail (${why}; needs ${VISUAL_PASS_TOTAL}+ and no 0): kept as failed.`;
 }
 
 export function parseStills(value: unknown): ReviewStill[] {
@@ -257,7 +289,16 @@ export function parseVersionReport(
 export function reportColumns(r: VersionReport) {
   return {
     qa: r.qa,
-    visual_score: r.visualScore,
+    visual_score: r.visualScore
+      ? {
+          scores: r.visualScore.scores,
+          total: r.visualScore.total,
+          max: r.visualScore.max,
+          passed: r.visualScore.passed,
+          claimed_passed: r.visualScore.claimedPassed,
+          notes: r.visualScore.notes,
+        }
+      : null,
     stills: r.stills.map((s) => ({ url: s.url, t_s: s.tS, caption: s.caption })),
     contact_sheet_path: r.contactSheet,
     revisions: r.revisions

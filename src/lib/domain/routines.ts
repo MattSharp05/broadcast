@@ -4,7 +4,7 @@
  * anything is built; each slot's video starts `leadMinutes` before it posts.
  */
 import { cleanGenre } from "./genres";
-import { techniqueRotationIssues, techniquesFor } from "./factory/hook-types";
+import { hookLengthIssue, techniqueRotationIssues, techniquesFor } from "./factory/hook-types";
 import { STRUCTURE_IDS, structureRotationIssues } from "./factory/structures";
 import { parseSlotTime } from "./slot-time";
 import { addDays, toLocalDate, zonedTimeToUtc, type LocalDate } from "./time";
@@ -466,6 +466,8 @@ export function planIssues(input: {
         slotId,
         message: `music_key "${brief.musicKey}" isn't allowed. Use one of: ${music.join(", ")}.`,
       });
+    const hookIssue = hookLengthIssue(brief.hook);
+    if (hookIssue) issues.push({ slotId, message: hookIssue });
     if (!brief.hookTechnique)
       issues.push({
         slotId,

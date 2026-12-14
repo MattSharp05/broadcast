@@ -50,3 +50,29 @@ on fixes.
 - In the Sandbox the fake runner answers at once, so its runs take 0 s; the scenarios
   (`factory-qa-checks`, `factory-reports`, `routine-skipped`, `tracking`) seed timed runs.
 - video-editor's `broadcast-factory` skill sends the report fields with each render and revise.
+
+## Amendment (2026-12-14, BC-61): checks from the video-editor rule audit
+Source: video-editor `lab/playbook/rule-audit.md` → "Broadcast ready-to-post and plan checks" and
+video-editor `CLAUDE.md` → Rules (AI disclosure, one persona per video, sound rights).
+- **Grading stays pass/fail.** Every ready-to-post check blocks Mark ready; there is no warning
+  level, so the new ones fail too: a hashtag that repeats a caption word (`hashtag_repeats`; credit
+  lines and the caption's own hashtags aren't caption words), the account's AI disclosure on avatar
+  videos (`ai_disclosure`, from the existing `social_accounts.ai_label_done` / `ai_bio_done`, now
+  also ticked on the Accounts page), and NonCommercial credits on an account tagged **Commercial**
+  (`nc_credits`; the tag is matched ignoring case and is a suggested tag). No migration: the
+  disclosure columns existed (0010) and "commercial" is an account tag.
+- **Account checks don't redo renders.** When `ai_disclosure` or `nc_credits` fails, Mark ready
+  throws `account_not_ready`; a routine fails the slot with the reason instead of its one redo.
+- **One render, one persona.** `queueContent` (every path that makes posts) refuses a render on a
+  second avatar account (`persona`), counting earlier posts of the same media (removed ones aside).
+  An avatar account is one with `avatars.account_id`. Two separate uploads of the same file aren't
+  recognised (no content hash).
+- **Upload limits** live in `src/lib/domain/factory/upload-limits.ts`: the proxy ≤ 15 MB (as
+  before, now with its size in the refusal) and the face proxy's master reference `image` ≤ 2 MB
+  (`422 reference_too_large`, before any charge; data URIs and `storage:` files are measured, other
+  URLs aren't).
+- **Planner hook ≤ 12 words** (`HOOK_WORDS_MAX`, one constant for `planIssues` and the hook rules).
+- **`visual_score` disagreement.** The recomputed `passed` was already kept; the session's own
+  word is now stored as `claimed_passed`, and a disagreement is logged in the activity and shown on
+  the reports page rather than refused (the render is still kept and reviewable).
+- Scenarios: `factory-ready-compliance`, `add-content-personas`.

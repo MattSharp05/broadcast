@@ -23,7 +23,9 @@ import {
   type NoteKind,
 } from "@/lib/domain/factory/notes";
 import { CAPTION_MAX, creditLines } from "@/lib/domain/factory/captions";
+import { isCommercial } from "@/lib/domain/tags";
 import {
+  ACCOUNT_CHECKS,
   HASHTAGS_MAX,
   addHashtags,
   deliveryChecks,
@@ -1024,11 +1026,13 @@ export async function packChecks(
   ctx: EngineContext,
   productionId: string,
   versionId: string,
-  opts: { coverOptional?: boolean } = {},
+  opts: { coverOptional?: boolean; accountId?: string | null } = {},
 ) {
   const ws = ctx.workspaceId;
   const version = await getVersion(ctx.db, ws, productionId, versionId);
   const p = await getProduction(ctx.db, ws, productionId);
+  // The video's account, or the one it is about to be scheduled on (Ready to post's Schedule).
+  const accountId = p.account_id ?? opts.accountId ?? null;
   const [pack, credits, account] = await Promise.all([
     ctx.db
       .from("delivery_packs")
@@ -1037,12 +1041,12 @@ export async function packChecks(
       .eq("version_id", version.id)
       .maybeSingle(),
     videoCredits(ctx.db, ws, p),
-    p.account_id
+    accountId
       ? ctx.db
           .from("social_accounts")
-          .select("platform")
+          .select("platform, tags, ai_label_done, ai_bio_done")
           .eq("workspace_id", ws)
-          .eq("id", p.account_id)
+          .eq("id", accountId)
           .maybeSingle()
       : Promise.resolve({ data: null, error: null }),
   ]);
@@ -1063,6 +1067,10 @@ export async function packChecks(
     avatar: p.use_avatar,
     aiFlag: p.use_avatar,
     platform: account.data?.platform ?? null,
+    aiDisclosure: account.data
+      ? { label: account.data.ai_label_done, bio: account.data.ai_bio_done }
+      : undefined,
+    commercial: account.data ? isCommercial(account.data.tags) : undefined,
     // Left out (no cover check) when a routine posts without one: Instagram picks a frame.
     coverChosen:
       opts.coverOptional && !pack.data?.cover_path ? undefined : Boolean(pack.data?.cover_path),
@@ -1075,19 +1083,20 @@ export async function markReady(
   ctx: EngineContext,
   productionId: string,
   versionId: string,
-  opts: { actor?: EventActor; coverOptional?: boolean } = {},
+  opts: { actor?: EventActor; coverOptional?: boolean; accountId?: string | null } = {},
 ): Promise<void> {
   const ws = ctx.workspaceId;
   const { version, pack, caption, hashtags, checks } = await packChecks(
     ctx,
     productionId,
     versionId,
-    { coverOptional: opts.coverOptional },
+    { coverOptional: opts.coverOptional, accountId: opts.accountId },
   );
   const failing = checks.filter((c) => !c.ok);
   if (!pack || failing.length) {
     throw new FactoryError(
-      "not_ready",
+      // Only the account can fix these (a new render can't): routines don't redo for them.
+      failing.some((c) => ACCOUNT_CHECKS.includes(c.key)) ? "account_not_ready" : "not_ready",
       failing.length ? failing.map((c) => c.message).join(" ") : "Pick a cover first.",
     );
   }

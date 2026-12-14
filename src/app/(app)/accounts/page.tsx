@@ -11,6 +11,7 @@ import {
   finishAddAccount,
   readConnectedAccount,
   updateAccountDescription,
+  updateAccountDisclosure,
   updateAccountTags,
   updateBrandName,
 } from "./actions";
@@ -51,6 +52,7 @@ export default async function AccountsPage({
       actions={{
         updateAccountTags,
         updateAccountDescription,
+        updateAccountDisclosure,
         addBrand,
         updateBrandName,
         readConnectedAccount,

@@ -34,6 +34,8 @@ interface RowProps {
   allTags: readonly string[];
   onTags: (accountId: string, tags: string[]) => void;
   onDescription: AccountsActions["updateAccountDescription"];
+  /** Saves an avatar account's AI disclosure checklist; without it the list is read-only. */
+  onDisclosure?: AccountsActions["updateAccountDisclosure"];
   onError: (message: string) => void;
   /** Opens the account drawer (BC-15); the button is disabled without it. */
   onDetails?: (accountId: string, opener: HTMLElement) => void;
@@ -210,12 +212,58 @@ function DescriptionCell({
   );
 }
 
+/**
+ * An avatar account's AI disclosure (BC-61): Instagram's AI-generated profile label and the
+ * "AI creator" bio line. Ready to post refuses avatar videos until both are ticked.
+ */
+function DisclosureCell({
+  account,
+  onDisclosure,
+  onError,
+}: Pick<RowProps, "account" | "onDisclosure" | "onError">) {
+  const [state, setState] = useState(account.disclosure ?? { label: false, bio: false });
+  const toggle = (field: "label" | "bio", done: boolean) => {
+    const before = state;
+    setState({ ...state, [field]: done });
+    void onDisclosure?.(account.id, field, done).then((res) => {
+      if (!res.ok) {
+        setState(before);
+        onError(res.error);
+      }
+    });
+  };
+  const items = [
+    ["label", "AI-generated label"],
+    ["bio", "“AI creator” in bio"],
+  ] as const;
+  return (
+    <fieldset className={styles.disclosure} data-testid="ai-disclosure">
+      <legend className={styles.small}>AI disclosure</legend>
+      {items.map(([field, text]) => (
+        <label key={field} className={styles.small}>
+          <input
+            type="checkbox"
+            checked={state[field]}
+            disabled={!onDisclosure}
+            aria-label={`${text} on @${account.handle}`}
+            onChange={(e) => {
+              toggle(field, e.target.checked);
+            }}
+          />{" "}
+          {text}
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
 /** One account row: who, status, inline tags and description, numbers, Details. */
 export function AccountRowView({
   account,
   allTags,
   onTags,
   onDescription,
+  onDisclosure,
   onError,
   onDetails,
 }: RowProps) {
@@ -258,6 +306,9 @@ export function AccountRowView({
           >
             Reconnect
           </a>
+        ) : null}
+        {account.disclosure ? (
+          <DisclosureCell account={account} onDisclosure={onDisclosure} onError={onError} />
         ) : null}
       </td>
       <td>

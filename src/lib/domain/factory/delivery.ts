@@ -28,8 +28,11 @@ export type DeliveryCheckKey =
   | "duration"
   | "caption_length"
   | "credits"
+  | "nc_credits"
   | "hashtags"
+  | "hashtag_repeats"
   | "ai_flag"
+  | "ai_disclosure"
   | "loudness"
   | "true_peak"
   | "cover";
@@ -61,7 +64,21 @@ export interface DeliveryInput {
   coverChosen?: boolean;
   /** The account's platform; left out, Instagram (the MVP's only one). */
   platform?: string | null;
+  /**
+   * The account's AI disclosure checklist (Instagram's AI-generated profile label and the
+   * "AI creator" bio line, ticked on the Accounts page). Checked on avatar videos when given; left
+   * out (no account known yet), no check.
+   */
+  aiDisclosure?: { label: boolean; bio: boolean } | null;
+  /** The account is tagged Commercial (tags.ts): NonCommercial credits fail. Left out, no check. */
+  commercial?: boolean;
 }
+
+/**
+ * Checks about the account rather than the video: a new render doesn't fix them (Matthew does, on
+ * the Accounts page or by choosing other music), so a routine doesn't redo the render for them.
+ */
+export const ACCOUNT_CHECKS: readonly DeliveryCheckKey[] = ["ai_disclosure", "nc_credits"];
 
 /** What each check is about, for the checks panel. */
 export const CHECK_LABELS: Record<DeliveryCheckKey, string> = {
@@ -70,8 +87,11 @@ export const CHECK_LABELS: Record<DeliveryCheckKey, string> = {
   duration: "Length",
   caption_length: "Caption length",
   credits: "Credits in the caption",
+  nc_credits: "Licences for a commercial account",
   hashtags: "Hashtags",
+  hashtag_repeats: "Hashtags add new words",
   ai_flag: "AI label",
+  ai_disclosure: "AI disclosure on the account",
   loudness: "Loudness",
   true_peak: "True peak",
   cover: "Cover",
@@ -133,6 +153,55 @@ export function postedCaption(caption: string, hashtags: readonly string[]): str
   return `${text}${text ? "\n\n" : ""}${extra.join(" ")}`;
 }
 
+const TAG_RE = /#([\p{L}\p{N}_]+)/gu;
+
+/**
+ * The hashtags (pack and caption) that repeat a word of the caption (playbook Ch 10: a hashtag
+ * adds a word the caption doesn't already say). The caption's own hashtags and its credit lines
+ * aren't counted as caption words. Returned once each, as written, with their `#`.
+ */
+export function repeatedHashtags(
+  caption: string,
+  hashtags: readonly string[],
+  credits: readonly string[] = [],
+): string[] {
+  const creditSet = new Set(credits.map((c) => c.trim()).filter(Boolean));
+  const body = caption
+    .split("\n")
+    .filter((line) => !creditSet.has(line.trim()))
+    .join("\n")
+    .replace(TAG_RE, " ");
+  const words = new Set(
+    body
+      .toLowerCase()
+      .split(/[^\p{L}\p{N}_]+/u)
+      .filter(Boolean),
+  );
+  const out: string[] = [];
+  const seen = new Set<string>();
+  const tags = [
+    ...hashtags.map((t) => t.trim().replace(/^#+/, "")),
+    ...[...caption.matchAll(TAG_RE)].map((m) => m[1] ?? ""),
+  ];
+  for (const tag of tags) {
+    const lower = tag.toLowerCase();
+    if (!lower || seen.has(lower)) continue;
+    seen.add(lower);
+    if (words.has(lower)) out.push(`#${tag}`);
+  }
+  return out;
+}
+
+/**
+ * Credit lines under a NonCommercial licence (CC BY-NC, BY-NC-SA, BY-NC-ND, or "NonCommercial"
+ * spelled out): they can't go out on an account tagged Commercial.
+ */
+export function nonCommercialCredits(credits: readonly string[]): string[] {
+  return credits.filter(
+    (c) => /(?:^|[^A-Za-z])NC(?:[^A-Za-z]|$)/.test(c) || /non-?commercial/i.test(c),
+  );
+}
+
 const pass = (key: DeliveryCheckKey): DeliveryCheck => ({ key, ok: true, message: "" });
 const fail = (key: DeliveryCheckKey, message: string): DeliveryCheck => ({
   key,
@@ -186,6 +255,18 @@ export function deliveryChecks(input: DeliveryInput): DeliveryCheck[] {
       : pass("credits"),
   );
 
+  if (input.commercial !== undefined) {
+    const nc = input.commercial ? nonCommercialCredits(input.credits) : [];
+    checks.push(
+      nc.length
+        ? fail(
+            "nc_credits",
+            `The account is tagged Commercial, and ${nc.length === 1 ? "a credit is" : "credits are"} NonCommercial (CC BY-NC): ${nc.join(" · ")}. Use CC BY or CC0 music, voice and imagery here, or remove the Commercial tag if the account doesn't sell anything.`,
+          )
+        : pass("nc_credits"),
+    );
+  }
+
   const tags = countHashtags(caption, input.hashtags);
   const limit = hashtagLimit(input.platform);
   const instagram = limit === INSTAGRAM_HASHTAGS_MAX;
@@ -200,11 +281,37 @@ export function deliveryChecks(input: DeliveryInput): DeliveryCheck[] {
       : pass("hashtags"),
   );
 
+  const repeats = repeatedHashtags(caption, input.hashtags, input.credits);
+  checks.push(
+    repeats.length
+      ? fail(
+          "hashtag_repeats",
+          `${repeats.join(" ")} ${repeats.length === 1 ? "repeats a word" : "repeat words"} of the caption. Use hashtags that add words the caption doesn't say.`,
+        )
+      : pass("hashtag_repeats"),
+  );
+
   checks.push(
     input.avatar && !input.aiFlag
       ? fail("ai_flag", "This video has an AI avatar, so the post must be flagged as AI-generated.")
       : pass("ai_flag"),
   );
+
+  const disclosure = input.aiDisclosure;
+  if (input.avatar && disclosure) {
+    const todo = [
+      ...(disclosure.label ? [] : ["turn on Instagram's AI-generated profile label"]),
+      ...(disclosure.bio ? [] : ["add “AI creator” to the bio"]),
+    ];
+    checks.push(
+      todo.length
+        ? fail(
+            "ai_disclosure",
+            `This avatar video needs its account disclosed as AI first: ${todo.join(" and ")}, then tick it on the Accounts page.`,
+          )
+        : pass("ai_disclosure"),
+    );
+  }
 
   const lufs = input.loudnessLufs;
   if (lufs !== null && lufs !== undefined) {

@@ -201,8 +201,9 @@ export function AssignPanel({
       {video.useAvatar && account && !(account.aiLabelDone && account.aiBioDone) ? (
         <div className={factory.notice} role="note">
           Avatar videos are disclosed as AI. On @{account.handle}, turn on Instagram&apos;s
-          AI-generated profile label and add “AI creator” to the bio (Accounts → the account). Posts
-          from the factory are marked is_ai_generated.
+          AI-generated profile label and add “AI creator” to the bio, then tick both under its
+          status on the Accounts page: Ready to post needs them. Posts from the factory are marked
+          is_ai_generated.
         </div>
       ) : null}
       <div className={styles.row}>

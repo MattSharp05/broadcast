@@ -14,7 +14,56 @@ import {
   revisionLog,
   storedReport,
   summarizeQa,
+  visualScoreDisagreement,
 } from "./reports";
+
+describe("visual_score passed vs its scores (BC-61)", () => {
+  const scores = {
+    frame0: 2,
+    safe_area: 2,
+    contrast: 2,
+    tokens: 2,
+    highlight: 2,
+    script: 2,
+    facts: 2,
+  };
+
+  it("keeps the recomputed verdict and the session's word, and flags a disagreement", () => {
+    const lied = parseVisualScore({ scores: { ...scores, frame0: 0 }, passed: true });
+    expect(lied).toMatchObject({ total: 12, passed: false, claimedPassed: true });
+    expect(visualScoreDisagreement(lied)).toBe(
+      "The visual score said passed, but its scores fail (12 of 14, frame0 at 0; needs 12+ and no 0): kept as failed.",
+    );
+    const short = parseVisualScore({
+      scores: { ...scores, facts: undefined, tokens: 1 },
+      passed: true,
+    });
+    expect(visualScoreDisagreement(short)).toMatch(/\(11 of 14, facts not scored;/);
+    const modest = parseVisualScore({ scores, passed: false });
+    expect(visualScoreDisagreement(modest)).toMatch(
+      /said failed, but its scores pass \(14 of 14\)/,
+    );
+  });
+
+  it("says nothing when they agree or the session sent no verdict", () => {
+    expect(visualScoreDisagreement(parseVisualScore({ scores, passed: true }))).toBeNull();
+    expect(visualScoreDisagreement(parseVisualScore({ scores }))).toBeNull();
+    expect(visualScoreDisagreement(null)).toBeNull();
+  });
+
+  it("stores the session's word as claimed_passed, so a stored row still shows it", () => {
+    const r = parseVersionReport({
+      visual_score: { scores: { ...scores, frame0: 0 }, passed: true },
+    });
+    if (!r.ok) throw new Error(r.error);
+    const cols = reportColumns(r.value);
+    expect(cols.visual_score).toMatchObject({ passed: false, claimed_passed: true });
+    expect(parseVisualScore(cols.visual_score)).toMatchObject({
+      passed: false,
+      claimedPassed: true,
+    });
+  });
+});
 
 const rec = (id: string, status: string, category = "timing") => ({
   id,

@@ -215,6 +215,7 @@ describe("delivery checks", () => {
       "caption_length",
       "credits",
       "hashtags",
+      "hashtag_repeats",
       "ai_flag",
       "loudness",
       "true_peak",
@@ -289,8 +290,8 @@ describe("delivery checks", () => {
 
   it("refuses more than 5 hashtags for Instagram (pack and caption counted together)", () => {
     // The caption carries #space and #moon; the pack adds three more: 5 in all.
-    expect(failing({ ...good, hashtags: ["science", "physics", "tides"] })).toEqual([]);
-    expect(failing({ ...good, hashtags: ["science", "physics", "tides", "ocean"] })).toEqual([
+    expect(failing({ ...good, hashtags: ["science", "physics", "oceans"] })).toEqual([]);
+    expect(failing({ ...good, hashtags: ["science", "physics", "oceans", "waves"] })).toEqual([
       ["hashtags", "There are 6 hashtags. Keep Instagram posts to 5 descriptive ones."],
     ]);
     expect(

@@ -13,6 +13,12 @@ export interface AccountsActions {
     accountId: string,
     description: string,
   ) => Promise<ActionResult<string>>;
+  /** An avatar account's AI disclosure checklist item (BC-61). */
+  updateAccountDisclosure?: (
+    accountId: string,
+    field: "label" | "bio",
+    done: boolean,
+  ) => Promise<ActionResult>;
   addBrand: (name: string) => Promise<ActionResult<BrandRef>>;
   updateBrandName: (brandId: string, name: string) => Promise<ActionResult<string>>;
   /** Add account wizard: the account a connect reported, read back from the server. */

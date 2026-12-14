@@ -50,6 +50,26 @@ export function hookLabel(id: string | null | undefined): string | null {
   return NAMES.get(id) ?? id;
 }
 
+/**
+ * The hook (the video's first spoken line, the planner's `hook`) has at most this many words:
+ * one number for the planner and the hook rules (video-script hook-types.md: "its first sentence
+ * is the routine planner's hook, under 12 words"; ear rules: sentences of 12 words or fewer).
+ */
+export const HOOK_WORDS_MAX = 12;
+
+/** Words in a line (runs of letters, digits and apostrophes; "don't" is one word). */
+export function wordCount(line: string): number {
+  return (line.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) ?? []).length;
+}
+
+/** Why a hook is too long, or null when it fits HOOK_WORDS_MAX. */
+export function hookLengthIssue(hook: string): string | null {
+  const n = wordCount(hook);
+  return n > HOOK_WORDS_MAX
+    ? `hook is ${n} words; keep it to ${HOOK_WORDS_MAX} or fewer (the first spoken line).`
+    : null;
+}
+
 /** At most this share of a plan may use one verbal technique (rounded up, at least 1). */
 export const MAX_TECHNIQUE_SHARE = MAX_ROTATION_SHARE;
 

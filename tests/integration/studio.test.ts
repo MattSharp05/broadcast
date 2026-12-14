@@ -452,11 +452,11 @@ describe("delivery packs (Ready to post)", () => {
       caption:
         (await admin.from("productions").select("caption").eq("id", pid).single()).data?.caption ??
         "",
-      hashtags: ["#Tides", "moon", "tides", "two words"],
+      hashtags: ["#Oceans", "gravity", "oceans", "two words"],
     });
     await markReady(ctx, pid, v3);
     const pack = await admin.from("delivery_packs").select("*").eq("version_id", v3).single();
-    expect(pack.data?.hashtags).toEqual(["Tides", "moon", "two", "words"]);
+    expect(pack.data?.hashtags).toEqual(["Oceans", "gravity", "two", "words"]);
     expect(pack.data?.ready_at).not.toBeNull();
     expect(pack.data?.cover_path).toBe(`${SANDBOX}/covers/${v3}.jpg`);
     expect(pack.data?.manifest).toMatchObject({ version: 3, git_sha: "c52e118" });
@@ -740,7 +740,7 @@ describe("assign and schedule (BC-43)", () => {
     );
     expect(mine).toHaveLength(1);
     expect(mine[0]?.timing).toBe("pinned");
-    expect(mine[0]?.caption).toMatch(/#tides #moon$/);
+    expect(mine[0]?.caption).toMatch(/#oceanscience #astronomy$/);
     const p = await admin.from("productions").select("*").eq("id", pid).single();
     expect(p.data).toMatchObject({ post_id: out.postId, status: "scheduled", account_id: cj });
     const events = await admin

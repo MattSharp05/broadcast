@@ -1,5 +1,6 @@
 import { STRUCTURE_IDS, structureRotationIssues } from "./factory/structures";
 import { describe, expect, it } from "vitest";
+import { HOOK_WORDS_MAX } from "./factory/hook-types";
 import {
   genreMixLabel,
   routineAbout,
@@ -178,6 +179,22 @@ describe("planIssues", () => {
         past: [],
       }),
     ).toEqual([]);
+  });
+  it("refuses a hook over HOOK_WORDS_MAX words (the hook rules' number)", () => {
+    const issues = (hook: string) =>
+      planIssues({
+        slotIds: ["s1"],
+        briefs: [{ slotId: "s1", brief: brief({ hook }) }],
+        config,
+        libraries,
+        past: [],
+      }).map((i) => i.message);
+    const twelve = "One two three four five six seven eight nine ten eleven twelve.";
+    expect(HOOK_WORDS_MAX).toBe(12);
+    expect(issues(twelve)).toEqual([]);
+    expect(issues(`${twelve} Thirteen.`)).toEqual([
+      "hook is 13 words; keep it to 12 or fewer (the first spoken line).",
+    ]);
   });
   it("reports missing slots, disallowed keys and repeats", () => {
     const issues = planIssues({

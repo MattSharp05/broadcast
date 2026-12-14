@@ -1,11 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getProduction, getSteps } from "@/lib/db/factory";
 import type { Json } from "@/lib/db/types";
-import { parseVersionReport } from "@/lib/domain/factory/reports";
+import { parseVersionReport, visualScoreDisagreement } from "@/lib/domain/factory/reports";
 import { isStep, nextStep } from "@/lib/domain/factory/steps";
 import { recordCheckpoint } from "@/lib/factory/engine";
 import { nudgeRoutine } from "@/lib/routines/builder";
-import { logSessionIntent } from "@/lib/factory/studio";
+import { logEvent, logSessionIntent } from "@/lib/factory/studio";
 import { apiError, errorResponse, factoryRequest } from "../../shared";
 import { checkProxy, storeRender } from "../../uploads";
 
@@ -48,6 +48,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
 
     let mediaId: string | null = null;
+    let visualFlag: string | null = null;
     if (step === "render") {
       const out = output as Record<string, unknown>;
       if (typeof out.git_sha !== "string" || !out.git_sha.trim()) {
@@ -61,6 +62,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       // the upload is stored, so a malformed one costs nothing.
       const report = parseVersionReport(out);
       if (!report.ok) return apiError(422, "bad_report", `output.${report.error}`);
+      visualFlag = visualScoreDisagreement(report.value.visualScore);
       if (out.proxy !== undefined && out.proxy !== null) {
         const proxyError = await checkProxy(ctx, id, out.proxy);
         if (proxyError) return proxyError;
@@ -83,6 +85,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const said = intent ?? (output as Record<string, unknown>).intent;
     await recordCheckpoint(ctx, id, step, output as Json, { mediaId, intent: said });
     await logSessionIntent(ctx, id, step, said);
+    // The session's visual verdict disagrees with its scores: Broadcast keeps the recomputed one
+    // and says so in the activity (BC-61).
+    if (visualFlag) await logEvent(ctx, id, { actor: "system", step, intent: visualFlag });
     const after = await getSteps(ctx.db, ctx.workspaceId, id);
     const p = await getProduction(ctx.db, ctx.workspaceId, id);
     const status = after.find((s) => s.step === step)?.status;

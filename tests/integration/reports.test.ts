@@ -121,7 +121,21 @@ describe("render checkpoint with a version report", () => {
       .single();
     expect(v.data?.qa).toHaveLength(2);
     // The rubric is recomputed: a 0 never passes, whatever the session said.
-    expect(v.data?.visual_score).toMatchObject({ total: 12, passed: false });
+    expect(v.data?.visual_score).toMatchObject({ total: 12, passed: false, claimed_passed: true });
+    // BC-61: the disagreement is said in the activity.
+    const flagged = await admin
+      .from("production_events")
+      .select("actor, step, intent")
+      .eq("production_id", render)
+      .like("intent", "The visual score said passed%");
+    expect(flagged.data).toEqual([
+      {
+        actor: "system",
+        step: "render",
+        intent:
+          "The visual score said passed, but its scores fail (12 of 14, contrast at 0; needs 12+ and no 0): kept as failed.",
+      },
+    ]);
     expect(v.data?.stills).toEqual([
       { url: "storage:factory/x/s01.jpg", t_s: 0, caption: "frame 0" },
     ]);

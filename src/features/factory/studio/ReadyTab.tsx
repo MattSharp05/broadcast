@@ -96,6 +96,9 @@ function ReadyPanels({
     hashtags,
     avatar: studio.aiFlag,
     aiFlag: studio.aiFlag,
+    platform: studio.account?.platform ?? null,
+    aiDisclosure: studio.account?.aiDisclosure,
+    commercial: studio.account?.commercial,
     // Optional: without one, Instagram picks a frame.
     coverChosen: pack?.coverPath ? true : undefined,
   });

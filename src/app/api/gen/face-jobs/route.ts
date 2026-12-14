@@ -2,7 +2,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { workspaceKindOf } from "@/lib/db/workspaces";
 import { signedUrlFor } from "@/lib/factory/assets";
 import { jobJson, submitFaceJob } from "@/lib/factory/gen";
+import { referenceSizeIssue } from "@/lib/domain/factory/upload-limits";
 import { apiError, errorResponse, factoryRequest } from "../../factory/shared";
+import { inputBytes } from "../../factory/uploads";
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +47,10 @@ export async function POST(request: NextRequest) {
       "image and audio are required (data URI, URL or storage: path).",
     );
   try {
+    // The avatar's master reference: at most 2 MB, refused before anything is charged (BC-61).
+    const imageBytes = await inputBytes(ctx, image);
+    const tooLarge = imageBytes === null ? null : referenceSizeIssue(imageBytes);
+    if (tooLarge) return apiError(422, "reference_too_large", tooLarge);
     const result = await submitFaceJob(
       {
         db: ctx.db,

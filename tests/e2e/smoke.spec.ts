@@ -93,6 +93,8 @@ test("/dev lists every scenario and each link loads it", async ({ page }) => {
     "factory-qa-checks",
     "factory-reports",
     "routine-skipped",
+    "factory-ready-compliance",
+    "add-content-personas",
     "posts-table",
     "tracking",
     "insights",
@@ -138,6 +140,8 @@ test("/dev lists every scenario and each link loads it", async ({ page }) => {
     "routine-draft": 2,
     "routine-planned": 2,
     "routine-running": 2,
+    "factory-ready-compliance": 2,
+    "add-content-personas": 3,
     "posts-table": 2,
   };
   for (const [name, accounts] of Object.entries(expected)) {

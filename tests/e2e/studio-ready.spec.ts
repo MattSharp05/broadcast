@@ -28,10 +28,10 @@ test("pick a cover, add hashtags, pass every check and save the draft", async ({
   await expect(checks.locator('[data-check="cover"]')).toHaveAttribute("data-ok", "true");
 
   const tags = page.getByLabel(/Hashtags/);
-  await tags.fill("#tides moon ");
+  await tags.fill("#oceans gravity ");
   await tags.fill("science");
   await tags.press("Enter");
-  await expect(page.getByTestId("hashtags")).toContainText("#tides");
+  await expect(page.getByTestId("hashtags")).toContainText("#oceans");
   await expect(page.getByTestId("hashtags").getByRole("button", { name: /Remove #/ })).toHaveCount(
     3,
   );

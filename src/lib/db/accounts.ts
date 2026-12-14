@@ -24,7 +24,7 @@ export async function loadAccounts(db: Db, workspaceId: string): Promise<Account
     db
       .from("social_accounts")
       .select(
-        "id, handle, platform, brand_id, description, tags, slots, status, status_reason, followers, brands(name), backlog:posts(count)",
+        "id, handle, platform, brand_id, description, tags, slots, status, status_reason, followers, ai_label_done, ai_bio_done, brands(name), avatars(id), backlog:posts(count)",
       )
       .eq("workspace_id", workspaceId)
       // Counted in the database: the embedded count only sees waiting posts.
@@ -51,6 +51,7 @@ export async function loadAccounts(db: Db, workspaceId: string): Promise<Account
       backlog: a.backlog[0]?.count ?? 0,
       profileUrl: profileUrl(a.platform, a.handle),
       avatar: avatarIndex(a.id),
+      disclosure: a.avatars.length ? { label: a.ai_label_done, bio: a.ai_bio_done } : null,
     })),
   };
 }
@@ -107,6 +108,25 @@ export function saveAccountDescription(
   description: string,
 ): Promise<void> {
   return updateAccount(db, workspaceId, accountId, { description });
+}
+
+/**
+ * One item of an avatar account's AI disclosure checklist: Instagram's AI-generated profile label
+ * (`label`) or the "AI creator" bio line (`bio`). Ready to post needs both on avatar videos.
+ */
+export function saveAccountDisclosure(
+  db: Db,
+  workspaceId: string,
+  accountId: string,
+  field: "label" | "bio",
+  done: boolean,
+): Promise<void> {
+  return updateAccount(
+    db,
+    workspaceId,
+    accountId,
+    field === "label" ? { ai_label_done: done } : { ai_bio_done: done },
+  );
 }
 
 /**

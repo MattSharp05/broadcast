@@ -7,6 +7,7 @@ import {
   cleanTag,
   cleanTags,
   filterByTag,
+  isCommercial,
   removeTag,
   tagCounts,
   tagSuggestions,
@@ -72,6 +73,14 @@ describe("tag edits", () => {
       "App",
       "Explainers",
       "Sport",
+      "Commercial",
     ]);
+  });
+
+  it("knows a commercial account by its tag, ignoring case", () => {
+    expect(isCommercial(["Tech", "commercial"])).toBe(true);
+    expect(isCommercial([" COMMERCIAL "])).toBe(true);
+    expect(isCommercial(["Commercials", "Tech"])).toBe(false);
+    expect(isCommercial([])).toBe(false);
   });
 });

@@ -37,7 +37,21 @@ export const SUGGESTED_TAGS: readonly string[] = [
   "Explainers",
   "Tech",
   "Sport",
+  "Commercial",
 ];
+
+/**
+ * The account tag that marks an account as commercial (it sells or promotes something). Matched
+ * ignoring case. Ready to post refuses CC BY-NC credits on such accounts (BC-61): NonCommercial
+ * music, voices or imagery can't go out on them.
+ */
+export const COMMERCIAL_TAG = "Commercial";
+
+/** The account carries the commercial tag (any case). */
+export function isCommercial(tags: readonly string[]): boolean {
+  const want = COMMERCIAL_TAG.toLowerCase();
+  return tags.some((t) => t.trim().toLowerCase() === want);
+}
 
 /** A typed tag tidied up: spaces collapsed and trimmed, cut to TAG_MAX_LENGTH. Empty → null. */
 export function cleanTag(raw: string): string | null {

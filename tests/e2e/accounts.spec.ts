@@ -162,6 +162,10 @@ test.describe("canvas-busy", () => {
     await page.getByRole("button", { name: "New brand" }).click();
     await page.getByRole("textbox", { name: "New brand name" }).fill("Kart Racer");
     await page.getByRole("textbox", { name: "New brand name" }).press("Enter");
+    // A new brand opens its page (ADR 0011); its group is on the Accounts tab.
+    await expect(page).toHaveURL(/\/accounts\/brands\/[0-9a-f-]{36}$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Kart Racer" })).toBeVisible();
+    await page.goto("/accounts");
     await expect(page.locator('tr[data-brand="Kart Racer"]')).toContainText("0 accounts");
 
     await page.getByRole("button", { name: "Brand options for Trip" }).click();
@@ -187,6 +191,8 @@ test("no-accounts shows the empty state", async ({ page, loadScenario }) => {
   await page.getByRole("button", { name: "New brand" }).click();
   await page.getByRole("textbox", { name: "New brand name" }).fill("Kart Racer");
   await page.getByRole("button", { name: "Create brand" }).click();
+  await expect(page).toHaveURL(/\/accounts\/brands\//);
+  await page.goto("/accounts");
   await expect(page.locator('tr[data-brand="Kart Racer"]')).toContainText("0 accounts");
   await expect(
     page.getByText("No accounts yet. Add your first account to start posting."),

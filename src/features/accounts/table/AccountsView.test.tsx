@@ -6,6 +6,8 @@ import type { AccountsActions } from "./actions";
 import { AccountsView } from "./AccountsView";
 import { accountsStats } from "./stats";
 
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
+
 const ok = vi.fn(() => Promise.resolve({ ok: true as const, value: "" }));
 const actions = {
   updateAccountTags: ok,

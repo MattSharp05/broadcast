@@ -1,4 +1,6 @@
 import "server-only";
+import { brandOfAccount } from "@/lib/db/brands";
+import { briefBrand } from "@/lib/domain/factory/brand";
 import {
   avatarCap,
   avatarGeneration,
@@ -38,33 +40,35 @@ export async function buildBrief(ctx: EngineContext, id: string) {
   ]);
   if (cards.error)
     throw new Error(`Content Factory: reading the board failed: ${cards.error.message}`);
-  const [steps, jobs, reworks, settings, spend, avatar, account, voice, music] = await Promise.all([
-    getSteps(ctx.db, ws, id),
-    jobsFor(ctx.db, ws, id),
-    ctx.db
-      .from("production_reworks")
-      .select("target, ref, note, status")
-      .eq("workspace_id", ws)
-      .eq("production_id", id)
-      .order("created_at"),
-    loadFactorySettings(ctx.db, ws),
-    spendSoFar(ctx.db, ws, id, ctx.now),
-    p.avatar_id ? getAvatar(ctx.db, ws, p.avatar_id) : Promise.resolve(null),
-    p.account_id
-      ? ctx.db
-          .from("social_accounts")
-          .select("handle")
-          .eq("workspace_id", ws)
-          .eq("id", p.account_id)
-          .maybeSingle()
-      : Promise.resolve({ data: null }),
-    p.voice_key
-      ? ctx.db.from("factory_voices").select("*").eq("key", p.voice_key).maybeSingle()
-      : Promise.resolve({ data: null }),
-    p.music_key
-      ? ctx.db.from("factory_music").select("*").eq("key", p.music_key).maybeSingle()
-      : Promise.resolve({ data: null }),
-  ]);
+  const [steps, jobs, reworks, settings, spend, avatar, account, voice, music, brand] =
+    await Promise.all([
+      getSteps(ctx.db, ws, id),
+      jobsFor(ctx.db, ws, id),
+      ctx.db
+        .from("production_reworks")
+        .select("target, ref, note, status")
+        .eq("workspace_id", ws)
+        .eq("production_id", id)
+        .order("created_at"),
+      loadFactorySettings(ctx.db, ws),
+      spendSoFar(ctx.db, ws, id, ctx.now),
+      p.avatar_id ? getAvatar(ctx.db, ws, p.avatar_id) : Promise.resolve(null),
+      p.account_id
+        ? ctx.db
+            .from("social_accounts")
+            .select("handle")
+            .eq("workspace_id", ws)
+            .eq("id", p.account_id)
+            .maybeSingle()
+        : Promise.resolve({ data: null }),
+      p.voice_key
+        ? ctx.db.from("factory_voices").select("*").eq("key", p.voice_key).maybeSingle()
+        : Promise.resolve({ data: null }),
+      p.music_key
+        ? ctx.db.from("factory_music").select("*").eq("key", p.music_key).maybeSingle()
+        : Promise.resolve({ data: null }),
+      brandOfAccount(ctx.db, ws, p.account_id),
+    ]);
   const caps = capsFor(settings.caps, avatarCap(avatar));
   const modelKey = p.use_avatar ? await faceModelFor(ctx, p) : null;
   const model = faceModel(modelKey);
@@ -150,6 +154,8 @@ export async function buildBrief(ctx: EngineContext, id: string) {
             sample_url: abs(music.data.sample_url),
           }
         : null,
+      // The account's brand kit (ADR 0011): it overrides the style pack's colours and fonts.
+      brand: briefBrand(brand),
       script: p.script,
       genre: p.genre,
       tags: p.tags,

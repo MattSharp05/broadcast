@@ -58,6 +58,7 @@ Everything the step needs:
     "face_model": { "key": "fal-kling-avatar-std", "fallback": "placeholder", "price_usd_per_s": 0.0562, "max_s": 300 },
     "voice": { "key": "design-m2", "label": "…", "model": "Qwen3-TTS-12Hz-1.7B-Base", "sample_url": "https://…/factory/voices/design-m2.mp3", "credit": "Voice: AI (Qwen3-TTS)" },
     "music": { "key": "floating-cities", "title": "Floating Cities", "artist": "Kevin MacLeod", "licence": "CC BY 4.0", "credit": "Music: …", "source_url": "https://incompetech.com/…" },
+    "brand": { "id": "…", "name": "How It Works", "promise": "One mechanism a minute", "kit": { "palette": { "ink": "…", "signal": "…" }, "typefaces": { "headline": "Space Grotesk", "body": "Inter" }, "treatments": { "titles": "…" }, "signature": "…", "never": ["…"] }, "kit_version": 4, "color_roles": { "signal": "The one thing to notice right now" }, "voice": "design-m2", "rule": "The brand overrides the style pack: …" },
     "script": { "version": 2, "hook": "…", "lines": [{ "id": "l1", "text": "…", "slot": "hook" }] },
     "style_compare": { "candidates": ["luminous-3d"], "options": [{ "key": "luminous-3d", "label": "Luminous 3D", "suits": "…", "signature": "…" }] }
   },
@@ -77,6 +78,12 @@ Everything the step needs:
   }
 }
 ```
+
+`brand` is the target account's brand kit (ADR 0011), or `null` when that brand has no kit yet.
+**The brand overrides the style pack:** the pack sets the rendering technique; the brand's colours
+(each used only for its role's job in `color_roles`), typefaces, signature and never-list win.
+A new video for that account starts with the brand's voice. The delivered video's recipe keeps
+`brand: { id, kit_version, kit }` as it was at delivery.
 
 `versions` lists every kept version, newest first; `url` is the 720p proxy when there is one, else
 the full file (signed, valid 2 hours; `null` once a version is pruned). `batch` is the open review

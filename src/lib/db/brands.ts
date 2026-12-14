@@ -121,3 +121,20 @@ export async function saveBrand(
     throw new Error("Saving the brand failed: it changed meanwhile; reload and try again.");
   return { ok: true, brand: toRecord(res.data) };
 }
+
+/** The brand of an account (for a factory video), or null when the account has none or is unset. */
+export async function brandOfAccount(
+  db: Db,
+  workspaceId: string,
+  accountId: string | null,
+): Promise<BrandRecord | null> {
+  if (!accountId) return null;
+  const res = await db
+    .from("social_accounts")
+    .select(`brands(${COLUMNS})`)
+    .eq("workspace_id", workspaceId)
+    .eq("id", accountId)
+    .maybeSingle();
+  if (res.error) throw new Error(`Reading the account's brand failed: ${res.error.message}`);
+  return res.data?.brands ? toRecord(res.data.brands) : null;
+}

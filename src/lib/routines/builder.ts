@@ -1,4 +1,6 @@
 import "server-only";
+import { brandOfAccount } from "@/lib/db/brands";
+import { defaultVoice } from "@/lib/domain/factory/brand";
 import { FactoryError, getProduction, getSteps, type Db } from "@/lib/db/factory";
 import type { Json } from "@/lib/db/types";
 import { ContentError } from "@/lib/db/posts";
@@ -98,6 +100,7 @@ async function startSlot(
     return;
   }
   const config = parseConfig(r.config);
+  const brand = b.voiceKey ? null : await brandOfAccount(ctx.db, ws, slot.accountId);
   const { data, error } = await ctx.db
     .from("productions")
     .insert({
@@ -107,7 +110,7 @@ async function startSlot(
       genre: b.genre,
       style: b.style,
       compare_styles: false,
-      voice_key: b.voiceKey,
+      voice_key: defaultVoice(b.voiceKey, brand),
       music_key: b.musicKey,
       use_avatar: config.useAvatar,
       avatar_id: config.useAvatar ? config.avatarId : null,

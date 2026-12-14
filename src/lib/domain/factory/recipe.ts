@@ -1,3 +1,4 @@
+import type { RecipeBrand } from "./brand";
 import { hookLabel } from "./hook-types";
 import { structureLabel } from "./structures";
 
@@ -29,6 +30,8 @@ export interface Recipe {
   cost_usd: number;
   /** Free-form extra tags (layout, experiment arm…). */
   tags: Record<string, string>;
+  /** The brand kit the video followed, as it was at delivery (ADR 0011); absent on older recipes. */
+  brand?: RecipeBrand | null;
 }
 
 export interface RecipeInput {
@@ -48,6 +51,7 @@ export interface RecipeInput {
   series: string | null;
   costUsd: number;
   tags?: Record<string, string>;
+  brand?: RecipeBrand | null;
 }
 
 export function buildRecipe(input: RecipeInput): Recipe {
@@ -70,6 +74,7 @@ export function buildRecipe(input: RecipeInput): Recipe {
     series: input.series,
     cost_usd: Math.round(input.costUsd * 10_000) / 10_000,
     tags: input.tags ?? {},
+    brand: input.brand ?? null,
   };
 }
 
@@ -104,6 +109,7 @@ export function recipeRows(recipe: unknown): RecipeRow[] {
   add("Structure", structureLabel(r.structure));
   if (r.script_version) add("Script", `v${r.script_version}`);
   add("Series", r.series);
+  if (r.brand) add("Brand kit", `v${r.brand.kit_version}`);
   if (typeof r.cost_usd === "number") add("Cost", `$${r.cost_usd.toFixed(2)}`);
   return rows;
 }

@@ -9,7 +9,7 @@ const section = (page: Page, name: string) => page.getByRole("region", { name })
 test("a new brand starts with every part to do", async ({ page, loadScenario }) => {
   await loadScenario("brand-empty", { path: `/accounts/brands/${BRAND_IDS.empty}` });
   await expect(page.getByRole("heading", { level: 1, name: "Tiny Engines" })).toBeVisible();
-  await expect(page.getByText("0 of 7")).toBeVisible();
+  await expect(page.getByText("0 of 7")).toBeAttached(); // header stats hide on phones
   for (const part of ["Name and promise", "Palette", "Typefaces", "Voiceover", "Video rules"]) {
     await expect(section(page, part).getByText("To do", { exact: true })).toBeVisible();
   }
@@ -36,14 +36,14 @@ test("a palette colour under 4.5:1 on ink is refused next to its swatch", async 
 
 test("a saved voice stays picked and the kit version goes up", async ({ page, loadScenario }) => {
   await loadScenario("brand-empty", { path: `/accounts/brands/${BRAND_IDS.empty}` });
-  await expect(page.getByText("v0")).toBeVisible();
+  await expect(page.getByText("v0")).toBeAttached(); // header stats hide on phones
   const voice = section(page, "Voiceover");
   await voice.getByRole("radio").first().check();
   await voice.getByRole("button", { name: "Save voice" }).click();
   await expect(voice.getByRole("status")).toHaveText("Saved.");
   await page.reload();
   await expect(section(page, "Voiceover").getByRole("radio").first()).toBeChecked();
-  await expect(page.getByText("v1")).toBeVisible();
+  await expect(page.getByText("v1")).toBeAttached(); // header stats hide on phones
   await expect(section(page, "Voiceover").getByText("Done", { exact: true })).toBeVisible();
 });
 
@@ -53,7 +53,7 @@ test("a filled kit shows its parts done and the measured contrast", async ({
 }) => {
   await loadScenario("brand-kit-ready", { path: `/accounts/brands/${BRAND_IDS.ready}` });
   await expect(page.getByRole("heading", { level: 1, name: "How It Works" })).toBeVisible();
-  await expect(page.getByText("5 of 7")).toBeVisible();
+  await expect(page.getByText("5 of 7")).toBeAttached(); // header stats hide on phones
   const palette = section(page, "Palette");
   await expect(palette.getByText("Done", { exact: true })).toBeVisible();
   await expect(palette.locator('[data-role="paper"]')).toContainText("17.9:1 on ink");

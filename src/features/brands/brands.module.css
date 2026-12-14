@@ -153,7 +153,8 @@
   border-color: var(--accent);
 }
 
-[aria-invalid="true"] {
+.field [aria-invalid="true"],
+.swatchLabel [aria-invalid="true"] {
   border-color: var(--bad-line);
 }
 

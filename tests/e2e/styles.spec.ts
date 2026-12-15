@@ -80,3 +80,16 @@ test("a candidate's page shows the demo's brief and shot plan; unknown styles 40
   const res = await page.goto("/styles/no-such-style");
   expect(res?.status()).toBe(404);
 });
+
+test("the 3D science shorts kit has a card and a page with its own brief pattern", async ({
+  page,
+}) => {
+  await page.goto("/styles");
+  const item = page.getByTestId("style-item").filter({ hasText: "3D science shorts" });
+  await expect(item).toBeVisible();
+  await item.getByTestId("style-card").click();
+  await expect(page).toHaveURL(/\/styles\/3d-science-shorts$/);
+  await expect(page.getByRole("heading", { level: 1, name: "3D science shorts" })).toBeVisible();
+  await expect(page.getByText("Brief pattern (from the kit's SKILL.md)")).toBeVisible();
+  await expect(page.getByText("Shot pattern (from the kit's look.md)")).toBeVisible();
+});

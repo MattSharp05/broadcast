@@ -119,9 +119,35 @@
               "seconds": 3.62,
               "wordsOk": true,
               "heard": "Your phone can find you anywhere on Earth and it never sends a thing.",
-              "peaks": []
+              "peaks": [
+                0.49, 0.87, 0.77, 0.28, 0.85, 0.72, 0.77, 0.57, 0.53, 0.75, 0.53, 0.86, 1, 0.71,
+                0.49, 0.5, 0.46, 0.73, 0.91, 0.71, 0.53, 0.75, 0.7, 0.74, 0.73, 0.77, 0.71, 0.34,
+                0.54, 0.73, 0.73, 0.56, 0.28, 0.04, 0.14, 0.58, 0.75, 0.62, 0.48, 0.47, 0.69, 0.66,
+                0.63, 0.54, 0.39, 0.72, 0.48, 0.47, 0.59, 0.29, 0.78, 0.84, 0.47, 0.28, 0.08, 0.02
+              ]
             },
-            "directed": null
+            "directed": {
+              "file": "/voices-library/m5-1-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.7,
+              "cfgWeight": 0.3,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.25,
+              "rawWpm": 214,
+              "wpm": 181,
+              "pitchRangeSt": 10,
+              "seconds": 4.63,
+              "wordsOk": true,
+              "heard": "Your phone can find you anywhere on Earth, and it never sends a thing.",
+              "peaks": [
+                0.38, 1, 0.93, 0.27, 0.11, 0.85, 0.68, 0.62, 0.46, 0.56, 0.56, 0.38, 1, 0.95, 0.63,
+                0.48, 0.49, 0.17, 0, 1, 0.66, 0.57, 0.53, 0.53, 0.77, 0.64, 0.79, 0.65, 0.72, 0.8,
+                0.52, 0.07, 0.04, 0.01, 0, 0.83, 0.58, 0.62, 0.17, 0.57, 0.78, 0.78, 0.63, 0.76,
+                0.4, 0.63, 0.72, 0.64, 0.57, 0.54, 0.36, 0.05, 0.7, 0.42, 0.15, 0.01
+              ]
+            }
           }
         },
         {
@@ -132,8 +158,50 @@
           "stress": ["exact time"],
           "direction": "Steady and warm; \"over and over\" a touch lighter, like a shrug.",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/m5-2-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.938,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 173,
+              "wpm": 162,
+              "pitchRangeSt": 13.1,
+              "seconds": 5.55,
+              "wordsOk": true,
+              "heard": "about 30 satellites circle above you,  each one shouting the exact time over and over.",
+              "peaks": [
+                1, 1, 0.67, 0.12, 0.94, 0.74, 0.45, 0.48, 0.99, 0.91, 0.61, 0.51, 0.36, 0.41, 0.78,
+                0.56, 0.73, 0.72, 1, 0.85, 0.23, 0.15, 0.02, 0.2, 0.62, 0.58, 0.51, 0.98, 0.82,
+                0.53, 0.76, 1, 0.89, 0.59, 0.54, 0.54, 0.38, 0.63, 0.99, 0.69, 0.31, 0.92, 0.87,
+                0.49, 0.1, 0.02, 1, 0.65, 0.49, 0.46, 0.31, 0.38, 0.75, 0.82, 0.26, 0.2
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/m5-2-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.5,
+              "cfgWeight": 0.5,
+              "speed": 1.038,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.3,
+              "rawWpm": 154,
+              "wpm": 160,
+              "pitchRangeSt": 12.3,
+              "seconds": 5.62,
+              "wordsOk": true,
+              "heard": "About 30 satellites circle above you, each one shouting the exact time, over and over.",
+              "peaks": [
+                0.99, 1, 0.95, 0.04, 0.88, 0.88, 0.46, 0.66, 1, 0.62, 0.77, 0.35, 0.3, 0.99, 0.62,
+                0.6, 0.6, 1, 0.6, 0.26, 0.15, 0.01, 0.02, 0.02, 0.66, 0.56, 0.58, 0.84, 0.56, 0.67,
+                1, 0.71, 0.61, 0.55, 0.5, 0.4, 1, 0.69, 0.6, 0.69, 0.51, 0.06, 0.01, 0, 0.02, 1,
+                0.57, 0.61, 0.54, 0.2, 0.64, 0.99, 0.56, 0.25, 0.09, 0.05
+              ]
+            }
           }
         },
         {
@@ -144,8 +212,50 @@
           "stress": ["clock"],
           "direction": "Slow down, lift on \"where you are\", leave it hanging.",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/m5-3-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 321,
+              "wpm": 273,
+              "pitchRangeSt": 19.7,
+              "seconds": 2.2,
+              "wordsOk": true,
+              "heard": "So how does a clock tell you where you are?",
+              "peaks": [
+                0.01, 0.42, 0.98, 1, 0.75, 0.52, 0.58, 0.84, 0.57, 0.64, 0.55, 0.65, 0.51, 0.4,
+                0.92, 0.86, 0.01, 0.68, 0.18, 0.84, 0.75, 0.7, 0.6, 0.57, 0.09, 0.17, 0.01, 0.46,
+                0.4, 0.87, 0.93, 0.68, 0.63, 0.41, 0.46, 0.54, 0.53, 0.45, 0.31, 0.58, 0.54, 0.45,
+                0.48, 0.29, 0.3, 0.28, 0.27, 0.33, 0.38, 0.31, 0.27, 0.19, 0.08, 0.07, 0.01, 0
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/m5-3-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.55,
+              "cfgWeight": 0.4,
+              "speed": 0.85,
+              "pauseBeforeS": 0.1,
+              "pauseAfterS": 0.5,
+              "rawWpm": 300,
+              "wpm": 254,
+              "pitchRangeSt": 13.5,
+              "seconds": 2.36,
+              "wordsOk": true,
+              "heard": "So how does a clock tell you where you are?",
+              "peaks": [
+                0.02, 0.24, 0.58, 0.44, 0.58, 0.91, 1, 0.73, 0.42, 0.42, 0.41, 0.54, 0.54, 0.02,
+                0.42, 0.24, 0.15, 0.59, 0.72, 0.72, 0.4, 0.31, 0.19, 0.03, 0.04, 0.02, 0.15, 0.28,
+                0.51, 0.54, 0.53, 0.41, 0.35, 0.35, 0.3, 0.18, 0.38, 0.41, 0.46, 0.47, 0.41, 0.29,
+                0.29, 0.25, 0.22, 0.31, 0.46, 0.46, 0.43, 0.41, 0.22, 0.1, 0.05, 0.04, 0.01, 0
+              ]
+            }
           }
         },
         {
@@ -156,8 +266,50 @@
           "stress": ["delays", "location"],
           "direction": "A beat before it, slower, drop the pitch on \"your location\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/m5-4-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.933,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 174,
+              "wpm": 163,
+              "pitchRangeSt": 8.9,
+              "seconds": 3.32,
+              "wordsOk": true,
+              "heard": "The tiny delays between those clocks are your location.",
+              "peaks": [
+                0.5, 0.89, 0.26, 0.5, 0.97, 0.87, 0.85, 0.51, 0.45, 0.66, 0.7, 0.68, 0.61, 0.52,
+                0.59, 0.37, 0.75, 0.45, 0.29, 0.71, 0.63, 0.56, 0.64, 0.58, 0.56, 0.5, 0.19, 0.77,
+                0.85, 0.82, 0.77, 0.47, 0.27, 0.3, 0.09, 0.01, 0, 0.72, 1, 0.95, 0.69, 0.52, 0.58,
+                0.65, 0.53, 0.63, 0.58, 0.39, 0.4, 0.83, 0.78, 0.45, 0.38, 0.25, 0.14, 0.02
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/m5-4-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.6,
+              "cfgWeight": 0.35,
+              "speed": 0.85,
+              "pauseBeforeS": 0.45,
+              "pauseAfterS": 0.4,
+              "rawWpm": 162,
+              "wpm": 137,
+              "pitchRangeSt": 6.7,
+              "seconds": 3.94,
+              "wordsOk": true,
+              "heard": "The tiny delays between those clocks are your location.",
+              "peaks": [
+                0.56, 0.77, 0.28, 0.88, 1, 0.69, 0.7, 0.57, 0.79, 0.71, 0.78, 0.59, 0.58, 0.54,
+                0.34, 0.11, 0.58, 0.32, 0.31, 0.73, 0.66, 0.64, 0.68, 0.66, 0.47, 0.42, 0.31, 0.62,
+                0.69, 0.82, 0.7, 0.12, 0.3, 0.27, 0.11, 0, 0.03, 1, 0.66, 0.42, 0.48, 0.63, 0.7,
+                0.59, 0.57, 0.52, 0.38, 0.3, 0.7, 0.72, 0.51, 0.53, 0.54, 0.29, 0.09, 0.02
+              ]
+            }
           }
         },
         {
@@ -168,14 +320,62 @@
           "stress": ["without telling you"],
           "direction": "Bright and short, a smile on \"without telling you\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/m5-5-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 237,
+              "wpm": 202,
+              "pitchRangeSt": 7.3,
+              "seconds": 3.27,
+              "wordsOk": true,
+              "heard": "Follow for one more thing your phone does without telling you?",
+              "peaks": [
+                0.08, 1, 0.85, 0.87, 0.65, 0.72, 0.64, 0.22, 0.48, 0.75, 0.56, 0.28, 0.83, 0.89,
+                0.51, 0.37, 0.54, 0.58, 0.55, 0.36, 0.02, 0.72, 0.63, 0.48, 0.5, 0.55, 0.48, 0.1,
+                0.87, 0.89, 0.67, 0.54, 0.48, 0.83, 0.86, 0.85, 0.64, 0.43, 0.33, 0.76, 0.79, 0.94,
+                0.88, 0.73, 0.06, 0.32, 0.66, 0.77, 0.61, 0.51, 0.45, 0.5, 0.54, 0.54, 0.26, 0.01
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/m5-5-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.6,
+              "cfgWeight": 0.4,
+              "speed": 0.85,
+              "pauseBeforeS": 0.2,
+              "pauseAfterS": 0,
+              "rawWpm": 204,
+              "wpm": 173,
+              "pitchRangeSt": 8.7,
+              "seconds": 3.82,
+              "wordsOk": true,
+              "heard": "Follow for one more thing your phone does without telling you.",
+              "peaks": [
+                0.05, 1, 1, 0.84, 0.51, 0.54, 0.26, 0.59, 0.7, 0.39, 0.55, 0.77, 0.55, 0.52, 0.55,
+                0.59, 0.48, 0.24, 0.04, 0.43, 0.84, 0.54, 0.4, 0.37, 0.29, 0.56, 0.5, 0.08, 0.68, 1,
+                0.51, 0.45, 0.48, 0.41, 0.19, 0.69, 0.79, 0.7, 0.64, 0.37, 0.26, 0.17, 0.39, 0.73,
+                0.85, 0.52, 0.04, 0.29, 0.88, 0.8, 0.51, 0.43, 0.27, 0.12, 0.07, 0.02
+              ]
+            }
           }
         }
       ],
       "reads": {
-        "today": null,
-        "directed": null
+        "today": {
+          "file": "/voices-library/m5-read-today.mp3",
+          "seconds": 20.12
+        },
+        "directed": {
+          "file": "/voices-library/m5-read-directed.mp3",
+          "seconds": 23.33
+        }
       }
     },
     {
@@ -205,8 +405,50 @@
           "stress": ["never sends"],
           "direction": "Quick and bright, a tiny lift on \"anywhere\", hard stop on \"never sends a thing\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/design-m2-1-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 225,
+              "wpm": 190,
+              "pitchRangeSt": 9.8,
+              "seconds": 4.41,
+              "wordsOk": true,
+              "heard": "Your phone can find you anywhere on Earth, and it never sends a thing.",
+              "peaks": [
+                0.37, 1, 0.34, 1, 1, 0.79, 0.62, 0.8, 0.59, 0.17, 1, 0.83, 0.68, 0.59, 0.55, 0.22,
+                0.94, 0.94, 0.9, 0.88, 0.92, 0.98, 0.8, 0.49, 0.89, 0.98, 0.48, 0.09, 0.03, 0.03, 0,
+                0, 0, 0, 0, 0, 0.6, 0.74, 0.91, 0.39, 1, 1, 0.85, 0.92, 0.33, 0.91, 0.9, 0.56, 0.5,
+                0.21, 0.9, 0.91, 0.44, 0.22, 0.1, 0.01
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/design-m2-1-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.7,
+              "cfgWeight": 0.3,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.25,
+              "rawWpm": 215,
+              "wpm": 183,
+              "pitchRangeSt": 7.7,
+              "seconds": 4.58,
+              "wordsOk": true,
+              "heard": "Your phone can find you anywhere on earth, and it never sends a thing.",
+              "peaks": [
+                0.04, 0.04, 0.01, 0.51, 0.47, 0.04, 0.84, 0.81, 0.79, 0.39, 1, 0.43, 0.84, 0.93,
+                0.85, 0.48, 0.55, 0.05, 0.67, 0.78, 0.66, 0.47, 0.81, 0.71, 0.78, 0.67, 0.65, 0.62,
+                0.19, 0.05, 0, 0, 0, 0.47, 0.75, 0.79, 0.23, 0.4, 0.78, 0.91, 0.7, 0.83, 0.39, 0.29,
+                0.86, 0.82, 0.6, 0.33, 0.55, 0.09, 0.05, 0.81, 0.52, 0.41, 0.11, 0
+              ]
+            }
           }
         },
         {
@@ -217,8 +459,50 @@
           "stress": ["exact time"],
           "direction": "Steady and warm; \"over and over\" a touch lighter, like a shrug.",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/design-m2-2-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.961,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 169,
+              "wpm": 162,
+              "pitchRangeSt": 10.7,
+              "seconds": 5.54,
+              "wordsOk": true,
+              "heard": "About 30 satellites circle above you, each one shouting the exact time, over and over.",
+              "peaks": [
+                1, 1, 1, 0.09, 0.92, 0.94, 0.49, 1, 1, 0.94, 0.98, 0.26, 1, 0.93, 0.76, 0.99, 0.99,
+                0.92, 0.33, 0.2, 0.04, 0, 0, 0, 0, 0.82, 0.78, 1, 0.9, 0.4, 1, 0.98, 0.79, 0.65,
+                0.69, 0.76, 1, 0.32, 0.57, 0.75, 0.49, 0.13, 0.01, 0, 0, 0, 0, 0.96, 1, 0.71, 0.97,
+                0.83, 0.8, 0.43, 0.25, 0.06
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/design-m2-2-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.5,
+              "cfgWeight": 0.5,
+              "speed": 0.896,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.3,
+              "rawWpm": 179,
+              "wpm": 160,
+              "pitchRangeSt": 7.1,
+              "seconds": 5.63,
+              "wordsOk": true,
+              "heard": "about 30 satellites circle above you, each one shouting the exact time over and over.",
+              "peaks": [
+                0.37, 1, 0.91, 0.1, 1, 0.97, 0.66, 0.32, 0.88, 0.88, 0.43, 0.79, 0.48, 0.28, 0.8,
+                0.83, 0.37, 0.53, 0.93, 0.89, 0.29, 0.2, 0.08, 0, 0.38, 0.67, 0.31, 0.87, 0.87,
+                0.56, 0.38, 0.9, 0.94, 0.48, 0.43, 0.42, 0.19, 0.65, 0.71, 0.33, 0.24, 0.43, 0.65,
+                0.7, 0.36, 0.33, 0.78, 0.68, 0.46, 0.51, 0.43, 0.68, 0.62, 0.36, 0.37, 0.03
+              ]
+            }
           }
         },
         {
@@ -229,8 +513,50 @@
           "stress": ["clock"],
           "direction": "Slow down, lift on \"where you are\", leave it hanging.",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/design-m2-3-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 330,
+              "wpm": 279,
+              "pitchRangeSt": 13.1,
+              "seconds": 2.15,
+              "wordsOk": true,
+              "heard": "So how does a clock tell you where you are?",
+              "peaks": [
+                0.02, 0.14, 0.2, 0.75, 0.88, 0.94, 0.63, 0.93, 1, 1, 0.73, 0.72, 0.31, 0.32, 0.62,
+                0.29, 0.24, 0.22, 0.05, 0.96, 0.98, 0.96, 0.87, 0.35, 0.15, 0.01, 0.19, 0.06, 0.81,
+                0.8, 0.65, 0.47, 0.38, 0.41, 0.4, 0.34, 0.57, 0.59, 0.56, 0.49, 0.43, 0.33, 0.4,
+                0.41, 0.53, 0.55, 0.57, 0.53, 0.5, 0.41, 0.38, 0.26, 0.22, 0.13, 0.09, 0.02
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/design-m2-3-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.55,
+              "cfgWeight": 0.4,
+              "speed": 0.85,
+              "pauseBeforeS": 0.1,
+              "pauseAfterS": 0.5,
+              "rawWpm": 333,
+              "wpm": 283,
+              "pitchRangeSt": 11.1,
+              "seconds": 2.12,
+              "wordsOk": true,
+              "heard": "So how does a clock tell you where you are?",
+              "peaks": [
+                0, 0.21, 0.31, 0.55, 0.43, 0.67, 1, 0.95, 0.47, 0.45, 0.44, 0.82, 0.81, 0.01, 0.31,
+                0.34, 0.1, 0.03, 0.65, 0.72, 0.86, 0.77, 0.59, 0.12, 0.01, 0.22, 0.05, 0, 0.18,
+                0.17, 0.47, 0.49, 0.44, 0.38, 0.28, 0.33, 0.34, 0.26, 0.42, 0.52, 0.47, 0.39, 0.35,
+                0.33, 0.35, 0.42, 0.52, 0.63, 0.66, 0.52, 0.36, 0.23, 0.1, 0.03, 0.01, 0
+              ]
+            }
           }
         },
         {
@@ -241,8 +567,50 @@
           "stress": ["delays", "location"],
           "direction": "A beat before it, slower, drop the pitch on \"your location\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/design-m2-4-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 211,
+              "wpm": 178,
+              "pitchRangeSt": 11,
+              "seconds": 3.03,
+              "wordsOk": true,
+              "heard": "The tiny delays between those clocks are your location.",
+              "peaks": [
+                0.26, 0.91, 0.25, 0.43, 0.91, 0.94, 0.72, 0.85, 0.82, 0.46, 0.8, 0.67, 0.99, 0.88,
+                0.91, 0.78, 0.49, 0.09, 0.66, 0.52, 0.19, 0.77, 0.81, 0.85, 0.6, 0.87, 0.89, 0.65,
+                0.24, 0.17, 0.81, 0.98, 1, 0.95, 0.85, 0.22, 0.17, 0.46, 0.63, 0.62, 0.42, 0.55,
+                0.5, 0.61, 0.68, 0.33, 0.23, 0.44, 0.43, 0.4, 0.26, 0.18, 0.17, 0.06, 0.05, 0.01
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/design-m2-4-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.6,
+              "cfgWeight": 0.35,
+              "speed": 0.85,
+              "pauseBeforeS": 0.45,
+              "pauseAfterS": 0.4,
+              "rawWpm": 184,
+              "wpm": 157,
+              "pitchRangeSt": 6.4,
+              "seconds": 3.45,
+              "wordsOk": true,
+              "heard": "The tiny delays between those clocks are your location.",
+              "peaks": [
+                0.09, 0.66, 0.45, 0.47, 1, 0.98, 0.9, 0.84, 0.88, 0.92, 0.54, 0.76, 0.92, 0.84,
+                0.84, 0.3, 0.45, 0.47, 0.32, 0.57, 0.7, 0.61, 0.67, 0.61, 0.4, 0.21, 0.24, 0.57,
+                0.76, 1, 0.62, 0.21, 0.23, 0.23, 0.16, 0.01, 0.01, 0.74, 0.76, 0.38, 0.22, 0.62,
+                0.71, 0.63, 0.6, 0.49, 0.35, 0.43, 0.27, 0.56, 0.41, 0.23, 0.31, 0.34, 0.09, 0
+              ]
+            }
           }
         },
         {
@@ -253,14 +621,62 @@
           "stress": ["without telling you"],
           "direction": "Bright and short, a smile on \"without telling you\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/design-m2-5-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 237,
+              "wpm": 201,
+              "pitchRangeSt": 11.4,
+              "seconds": 3.28,
+              "wordsOk": true,
+              "heard": "Follow for one more thing your phone does without telling you.",
+              "peaks": [
+                0.05, 0.43, 1, 0.84, 0.65, 1, 0.78, 0.18, 0.7, 0.77, 0.72, 0.71, 1, 0.96, 0.56,
+                0.58, 0.99, 0.9, 0.77, 0.1, 0.83, 0.86, 0.73, 0.63, 0.7, 0.66, 0.11, 0.07, 0.94,
+                0.99, 0.97, 0.68, 0.5, 0.62, 0.69, 0.6, 0.4, 0.2, 0.17, 0.41, 0.39, 0.82, 0.85, 0.6,
+                0.21, 0.25, 0.6, 0.55, 0.37, 0.3, 0.26, 0.22, 0.2, 0.09, 0.02, 0
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/design-m2-5-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.6,
+              "cfgWeight": 0.4,
+              "speed": 0.85,
+              "pauseBeforeS": 0.2,
+              "pauseAfterS": 0,
+              "rawWpm": 208,
+              "wpm": 176,
+              "pitchRangeSt": 9.7,
+              "seconds": 3.74,
+              "wordsOk": true,
+              "heard": "Follow for one more thing, your phone does without telling you.",
+              "peaks": [
+                0.06, 1, 0.92, 0.67, 0.79, 0.92, 0.19, 0.69, 0.74, 0.65, 0.72, 0.83, 0.65, 0.54,
+                0.65, 0.63, 0.54, 0.11, 0.66, 0.6, 0.52, 0.3, 0.11, 0.09, 0, 0, 0, 0, 0.03, 0.41,
+                0.7, 0.52, 0.1, 0.75, 0.73, 0.65, 0.51, 0.68, 0.62, 0.6, 0.56, 0.21, 0.45, 0.34,
+                0.73, 0.66, 0.09, 0.16, 0.5, 0.49, 0.38, 0.2, 0.18, 0.17, 0.06, 0
+              ]
+            }
           }
         }
       ],
       "reads": {
-        "today": null,
-        "directed": null
+        "today": {
+          "file": "/voices-library/design-m2-read-today.mp3",
+          "seconds": 20.58
+        },
+        "directed": {
+          "file": "/voices-library/design-m2-read-directed.mp3",
+          "seconds": 22.5
+        }
       }
     },
     {
@@ -286,8 +702,50 @@
           "stress": ["never sends"],
           "direction": "Quick and bright, a tiny lift on \"anywhere\", hard stop on \"never sends a thing\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/am_puck-1-today.mp3",
+              "engine": "kokoro",
+              "seed": null,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 260,
+              "wpm": 220,
+              "pitchRangeSt": 9.9,
+              "seconds": 3.81,
+              "wordsOk": true,
+              "heard": "Your phone can find you anywhere on earth and it never sends a thing.",
+              "peaks": [
+                0.21, 0.71, 0.45, 0.13, 1, 0.95, 0.64, 0.73, 0.53, 0.8, 0.64, 0.26, 1, 0.97, 0.83,
+                0.57, 0.56, 0.45, 0.62, 0.7, 0.66, 0.52, 0.64, 0.62, 0.69, 0.65, 0.61, 0.31, 0.54,
+                0.58, 0.4, 0.04, 0.03, 0.03, 0.35, 0.35, 0.45, 0.27, 0.52, 0.76, 0.24, 0.55, 0.52,
+                0.64, 0.43, 0.44, 0.27, 0.28, 0.24, 0.03, 0.45, 0.52, 0.26, 0.12, 0.05, 0.01
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/am_puck-1-directed.mp3",
+              "engine": "kokoro",
+              "seed": null,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.25,
+              "rawWpm": 260,
+              "wpm": 220,
+              "pitchRangeSt": 9.9,
+              "seconds": 3.81,
+              "wordsOk": true,
+              "heard": "Your phone can find you anywhere on earth and it never sends a thing.",
+              "peaks": [
+                0.21, 0.71, 0.45, 0.13, 1, 0.95, 0.64, 0.73, 0.53, 0.8, 0.64, 0.26, 1, 0.97, 0.83,
+                0.57, 0.56, 0.45, 0.62, 0.7, 0.66, 0.52, 0.64, 0.62, 0.69, 0.65, 0.61, 0.31, 0.54,
+                0.58, 0.4, 0.04, 0.03, 0.03, 0.35, 0.35, 0.45, 0.27, 0.52, 0.76, 0.24, 0.55, 0.52,
+                0.64, 0.43, 0.44, 0.27, 0.28, 0.24, 0.03, 0.45, 0.52, 0.26, 0.12, 0.05, 0.01
+              ]
+            }
           }
         },
         {
@@ -298,8 +756,50 @@
           "stress": ["exact time"],
           "direction": "Steady and warm; \"over and over\" a touch lighter, like a shrug.",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/am_puck-2-today.mp3",
+              "engine": "kokoro",
+              "seed": null,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.882,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 184,
+              "wpm": 162,
+              "pitchRangeSt": 11,
+              "seconds": 5.56,
+              "wordsOk": true,
+              "heard": "About 30 satellites circle above you, each one shouting the exact time over and over.",
+              "peaks": [
+                0.18, 1, 1, 0.03, 0.93, 0.98, 0.67, 0.55, 1, 0.91, 0.87, 0.87, 0.74, 0.5, 0.6, 0.6,
+                0.51, 0.54, 0.37, 0.58, 0.42, 0.27, 0.32, 0.1, 0.01, 0.49, 0.5, 0.33, 0.7, 0.54,
+                0.37, 0.97, 0.62, 0.46, 0.38, 0.44, 0.44, 0.43, 0.97, 0.92, 0.27, 0.5, 0.56, 0.65,
+                0.28, 0.11, 0.43, 0.32, 0.55, 0.43, 0.28, 0.42, 0.34, 0.38, 0.27, 0.02
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/am_puck-2-directed.mp3",
+              "engine": "kokoro",
+              "seed": null,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.871,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.3,
+              "rawWpm": 184,
+              "wpm": 160,
+              "pitchRangeSt": 10.6,
+              "seconds": 5.63,
+              "wordsOk": true,
+              "heard": "About 30 satellites circle above you, each one shouting the exact time over and over.",
+              "peaks": [
+                0.18, 1, 1, 0.03, 0.93, 0.98, 0.67, 0.55, 1, 0.91, 0.86, 0.87, 0.76, 0.44, 0.58,
+                0.6, 0.51, 0.54, 0.4, 0.58, 0.35, 0.27, 0.32, 0.18, 0.01, 0.49, 0.48, 0.33, 0.7,
+                0.54, 0.37, 0.97, 0.62, 0.46, 0.38, 0.44, 0.44, 0.43, 0.97, 0.86, 0.27, 0.5, 0.61,
+                0.64, 0.27, 0.11, 0.44, 0.32, 0.55, 0.43, 0.28, 0.41, 0.34, 0.34, 0.24, 0.02
+              ]
+            }
           }
         },
         {
@@ -310,8 +810,50 @@
           "stress": ["clock"],
           "direction": "Slow down, lift on \"where you are\", leave it hanging.",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/am_puck-3-today.mp3",
+              "engine": "kokoro",
+              "seed": null,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 403,
+              "wpm": 343,
+              "pitchRangeSt": 7,
+              "seconds": 1.75,
+              "wordsOk": true,
+              "heard": "So how does a clock tell you where you are?",
+              "peaks": [
+                0, 0.13, 0.17, 0.39, 0.45, 0.64, 0.73, 0.83, 0.57, 0.58, 0.43, 0.45, 0.61, 0.55,
+                0.12, 0.2, 0.08, 0.64, 0.91, 0.89, 1, 0.71, 0.4, 0.01, 0.02, 0.13, 0.33, 0.36, 0.55,
+                0.7, 0.5, 0.41, 0.44, 0.36, 0.3, 0.42, 0.48, 0.36, 0.31, 0.31, 0.32, 0.33, 0.28,
+                0.29, 0.48, 0.54, 0.54, 0.51, 0.42, 0.27, 0.11, 0.08, 0.05, 0.01, 0.01, 0.01
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/am_puck-3-directed.mp3",
+              "engine": "kokoro",
+              "seed": null,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0.1,
+              "pauseAfterS": 0.5,
+              "rawWpm": 403,
+              "wpm": 343,
+              "pitchRangeSt": 7,
+              "seconds": 1.75,
+              "wordsOk": true,
+              "heard": "So how does a clock tell you where you are?",
+              "peaks": [
+                0, 0.13, 0.17, 0.39, 0.45, 0.64, 0.73, 0.83, 0.57, 0.58, 0.43, 0.45, 0.61, 0.55,
+                0.12, 0.2, 0.08, 0.64, 0.91, 0.89, 1, 0.71, 0.4, 0.01, 0.02, 0.13, 0.33, 0.36, 0.55,
+                0.7, 0.5, 0.41, 0.44, 0.36, 0.3, 0.42, 0.48, 0.36, 0.31, 0.31, 0.32, 0.33, 0.28,
+                0.29, 0.48, 0.54, 0.54, 0.51, 0.42, 0.27, 0.11, 0.08, 0.05, 0.01, 0.01, 0.01
+              ]
+            }
           }
         },
         {
@@ -322,8 +864,50 @@
           "stress": ["delays", "location"],
           "direction": "A beat before it, slower, drop the pitch on \"your location\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/am_puck-4-today.mp3",
+              "engine": "kokoro",
+              "seed": null,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 215,
+              "wpm": 182,
+              "pitchRangeSt": 7,
+              "seconds": 2.96,
+              "wordsOk": true,
+              "heard": "The tiny delays between those clocks are your location.",
+              "peaks": [
+                0.12, 0.26, 0.46, 0.51, 1, 0.99, 0.84, 0.82, 0.87, 0.46, 0.99, 0.58, 0.8, 0.73,
+                0.74, 0.76, 0.47, 0.13, 0.37, 0.38, 0.18, 0.68, 0.7, 0.5, 0.61, 0.58, 0.46, 0.32,
+                0.23, 0.86, 1, 0.98, 0.75, 0.07, 0.32, 0.27, 0.37, 0.42, 0.52, 0.47, 0.33, 0.56,
+                0.52, 0.21, 0.11, 0.52, 0.58, 0.5, 0.27, 0.24, 0.34, 0.25, 0.19, 0.09, 0.01, 0.01
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/am_puck-4-directed.mp3",
+              "engine": "kokoro",
+              "seed": null,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0.45,
+              "pauseAfterS": 0.4,
+              "rawWpm": 215,
+              "wpm": 182,
+              "pitchRangeSt": 7,
+              "seconds": 2.96,
+              "wordsOk": true,
+              "heard": "The tiny delays between those clocks are your location.",
+              "peaks": [
+                0.12, 0.26, 0.46, 0.51, 1, 0.99, 0.84, 0.82, 0.87, 0.46, 0.99, 0.58, 0.8, 0.73,
+                0.74, 0.76, 0.47, 0.13, 0.37, 0.38, 0.18, 0.68, 0.7, 0.5, 0.61, 0.58, 0.46, 0.32,
+                0.23, 0.86, 1, 0.98, 0.75, 0.07, 0.32, 0.27, 0.37, 0.42, 0.52, 0.47, 0.33, 0.56,
+                0.52, 0.21, 0.11, 0.52, 0.58, 0.5, 0.27, 0.24, 0.34, 0.25, 0.19, 0.09, 0.01, 0.01
+              ]
+            }
           }
         },
         {
@@ -334,14 +918,62 @@
           "stress": ["without telling you"],
           "direction": "Bright and short, a smile on \"without telling you\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/am_puck-5-today.mp3",
+              "engine": "kokoro",
+              "seed": null,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 252,
+              "wpm": 214,
+              "pitchRangeSt": 7.7,
+              "seconds": 3.09,
+              "wordsOk": true,
+              "heard": "Follow for one more thing your phone does without telling you.",
+              "peaks": [
+                0.15, 1, 1, 0.83, 0.95, 0.68, 0.2, 0.75, 0.77, 0.84, 0.77, 0.73, 0.65, 0.77, 0.87,
+                0.7, 0.03, 0.77, 0.71, 0.48, 0.46, 0.51, 0.48, 0.13, 0.08, 0.69, 0.62, 0.54, 0.53,
+                0.48, 0.3, 0.75, 0.67, 0.67, 0.51, 0.36, 0.22, 0.46, 0.94, 0.99, 0.8, 0.45, 0.57,
+                0.39, 0.53, 0.55, 0.43, 0.51, 0.39, 0.23, 0.19, 0.24, 0.21, 0.08, 0.02, 0
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/am_puck-5-directed.mp3",
+              "engine": "kokoro",
+              "seed": null,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0.2,
+              "pauseAfterS": 0,
+              "rawWpm": 252,
+              "wpm": 214,
+              "pitchRangeSt": 7.7,
+              "seconds": 3.09,
+              "wordsOk": true,
+              "heard": "Follow for one more thing your phone does without telling you.",
+              "peaks": [
+                0.15, 1, 1, 0.83, 0.95, 0.68, 0.2, 0.75, 0.77, 0.84, 0.77, 0.73, 0.65, 0.77, 0.87,
+                0.7, 0.03, 0.77, 0.71, 0.48, 0.46, 0.51, 0.48, 0.13, 0.08, 0.69, 0.62, 0.54, 0.53,
+                0.48, 0.3, 0.75, 0.67, 0.67, 0.51, 0.36, 0.22, 0.46, 0.94, 0.99, 0.8, 0.45, 0.57,
+                0.39, 0.53, 0.55, 0.43, 0.51, 0.39, 0.23, 0.19, 0.24, 0.21, 0.08, 0.02, 0
+              ]
+            }
           }
         }
       ],
       "reads": {
-        "today": null,
-        "directed": null
+        "today": {
+          "file": "/voices-library/am_puck-read-today.mp3",
+          "seconds": 19.38
+        },
+        "directed": {
+          "file": "/voices-library/am_puck-read-directed.mp3",
+          "seconds": 20.26
+        }
       }
     },
     {
@@ -371,8 +1003,50 @@
           "stress": ["never sends"],
           "direction": "Quick and bright, a tiny lift on \"anywhere\", hard stop on \"never sends a thing\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-m02-1-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 251,
+              "wpm": 213,
+              "pitchRangeSt": 8,
+              "seconds": 3.95,
+              "wordsOk": true,
+              "heard": "Your phone can find you anywhere on Earth, and it never sends a thing.",
+              "peaks": [
+                0.32, 0.58, 0.13, 1, 0.87, 0.83, 0.55, 0.63, 0.51, 0.11, 1, 0.71, 0.59, 0.47, 0.48,
+                0.37, 0.57, 0.52, 0.48, 0.85, 0.85, 0.94, 0.89, 0.74, 0.86, 0.98, 0.82, 0.47, 0.04,
+                0.01, 0.02, 0.03, 0.02, 0.01, 0.01, 0, 0.34, 0.46, 0.48, 0.28, 0.73, 0.85, 0.81,
+                0.56, 0.27, 0.76, 0.65, 0.38, 0.42, 0.2, 0.04, 0.44, 0.43, 0.19, 0.09, 0.03
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-m02-1-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.7,
+              "cfgWeight": 0.3,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.25,
+              "rawWpm": 229,
+              "wpm": 194,
+              "pitchRangeSt": 12.3,
+              "seconds": 4.32,
+              "wordsOk": true,
+              "heard": "Your phone can find you anywhere on Earth, and it never sends a thing.",
+              "peaks": [
+                0.21, 1, 0.92, 0.63, 1, 0.74, 0.53, 0.37, 0.52, 0.21, 1, 0.83, 0.32, 0.36, 0.11,
+                0.8, 0.95, 0.4, 0.52, 0.62, 0.85, 0.92, 0.9, 0.69, 0.72, 1, 0.64, 0.24, 0.02, 0.02,
+                0, 0.42, 0.42, 0.46, 0.18, 0.76, 1, 0.51, 0.7, 0.61, 0.27, 0.72, 0.55, 0.5, 0.26,
+                0.15, 0.32, 0.26, 0.01, 0.03, 0.56, 0.41, 0.27, 0.09, 0.05, 0
+              ]
+            }
           }
         },
         {
@@ -383,8 +1057,50 @@
           "stress": ["exact time"],
           "direction": "Steady and warm; \"over and over\" a touch lighter, like a shrug.",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-m02-2-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.913,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 178,
+              "wpm": 162,
+              "pitchRangeSt": 11.8,
+              "seconds": 5.55,
+              "wordsOk": true,
+              "heard": "About 30 satellites circle above you, each one shouting the exact time over and over.",
+              "peaks": [
+                0.64, 1, 0.82, 0.71, 0.7, 0.6, 0.84, 0.99, 0.81, 0.87, 0.2, 0.24, 0.73, 0.58, 0.64,
+                1, 1, 0.39, 0.38, 0.23, 0.02, 0.02, 0.01, 0.55, 0.78, 0.52, 0.81, 1, 0.79, 0.51, 1,
+                1, 0.67, 0.61, 0.74, 0.21, 0.98, 0.87, 0.15, 0.64, 0.64, 0.7, 0.43, 0.16, 0, 0.73,
+                0.91, 0.63, 0.66, 0.74, 0.33, 0.46, 0.71, 0.37, 0.17, 0.05
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-m02-2-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.5,
+              "cfgWeight": 0.5,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.3,
+              "rawWpm": 191,
+              "wpm": 163,
+              "pitchRangeSt": 13.9,
+              "seconds": 5.53,
+              "wordsOk": true,
+              "heard": "About 30 satellites circle above you, each one shouting the exact time, over and over.",
+              "peaks": [
+                0.87, 1, 1, 0.07, 0.96, 0.49, 0.35, 0.83, 1, 0.63, 1, 0.36, 0.23, 0.66, 0.52, 0.63,
+                0.37, 0.94, 0.44, 0.24, 0.23, 0.08, 0, 0.31, 0.35, 0.24, 0.66, 0.63, 0.3, 1, 0.99,
+                0.6, 0.34, 0.41, 0.22, 0.88, 0.99, 0.01, 0.56, 0.59, 0.52, 0.19, 0.16, 0.01, 0.87,
+                0.51, 0.47, 0.53, 0.32, 0.51, 0.75, 0.63, 0.29, 0.33, 0.2, 0.01
+              ]
+            }
           }
         },
         {
@@ -395,8 +1111,50 @@
           "stress": ["clock"],
           "direction": "Slow down, lift on \"where you are\", leave it hanging.",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-m02-3-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 287,
+              "wpm": 243,
+              "pitchRangeSt": 11,
+              "seconds": 2.47,
+              "wordsOk": true,
+              "heard": "So how does a clock tell you where you are?",
+              "peaks": [
+                0.04, 0.11, 0.24, 0.93, 0.87, 0.74, 0.28, 0.25, 0.73, 0.89, 0.75, 0.68, 0.49, 0.56,
+                0.21, 0.92, 0.87, 0.01, 0.15, 0.07, 0.67, 1, 0.97, 0.78, 0.28, 0, 0.09, 0.18, 0.25,
+                0.78, 0.63, 0.48, 0.44, 0.63, 0.58, 0.29, 0.17, 0.63, 0.58, 0.7, 0.73, 0.66, 0.5,
+                0.26, 0.32, 0.33, 0.41, 0.79, 0.73, 0.72, 0.55, 0.52, 0.41, 0.21, 0.13, 0.03
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-m02-3-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.55,
+              "cfgWeight": 0.4,
+              "speed": 0.85,
+              "pauseBeforeS": 0.1,
+              "pauseAfterS": 0.5,
+              "rawWpm": 275,
+              "wpm": 233,
+              "pitchRangeSt": 8.2,
+              "seconds": 2.57,
+              "wordsOk": true,
+              "heard": "So how does a clock tell you where you are?",
+              "peaks": [
+                0.02, 0.16, 0.2, 0.36, 0.96, 0.67, 0.61, 0.7, 0.69, 0.59, 0.25, 0.3, 0.77, 0.82,
+                0.48, 0.34, 0.29, 0.27, 0.48, 0.13, 0.14, 0.11, 0.25, 0.64, 0.99, 1, 0.96, 0.1,
+                0.17, 0.04, 0.13, 0.19, 0.53, 0.7, 0.65, 0.47, 0.28, 0.27, 0.26, 0.22, 0.57, 0.5,
+                0.55, 0.29, 0.31, 0.24, 0.38, 0.47, 0.41, 0.45, 0.59, 0.57, 0.43, 0.08, 0.04, 0
+              ]
+            }
           }
         },
         {
@@ -407,8 +1165,50 @@
           "stress": ["delays", "location"],
           "direction": "A beat before it, slower, drop the pitch on \"your location\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-m02-4-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.912,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 178,
+              "wpm": 162,
+              "pitchRangeSt": 12.1,
+              "seconds": 3.33,
+              "wordsOk": true,
+              "heard": "The tiny delays between those clocks are your location.",
+              "peaks": [
+                0.38, 0.54, 0.25, 0.39, 0.55, 0.76, 0.59, 0.37, 0.41, 0.21, 0.67, 0.52, 0.88, 0.69,
+                0.61, 0.57, 0.21, 0.58, 0.58, 0.15, 0.43, 0.53, 0.53, 0.39, 0.76, 0.71, 0.7, 0.29,
+                0.17, 0.17, 1, 1, 0.74, 0.1, 0.26, 0.42, 0.54, 0.54, 0.25, 0.3, 0.8, 0.9, 0.79, 0.6,
+                0.7, 0.46, 0.16, 0.31, 0.51, 0.37, 0.21, 0.18, 0.19, 0.08, 0.08, 0.01
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-m02-4-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.6,
+              "cfgWeight": 0.35,
+              "speed": 0.85,
+              "pauseBeforeS": 0.45,
+              "pauseAfterS": 0.4,
+              "rawWpm": 180,
+              "wpm": 153,
+              "pitchRangeSt": 11.2,
+              "seconds": 3.54,
+              "wordsOk": true,
+              "heard": "The tiny delays between those clocks are your location.",
+              "peaks": [
+                0.5, 0.21, 0.24, 0.18, 1, 0.99, 0.83, 0.45, 0.43, 0.66, 1, 0.8, 0.99, 0.91, 0.92,
+                0.73, 0.09, 0.57, 0.26, 0.29, 0.65, 0.56, 0.29, 0.9, 0.78, 0.38, 0.14, 0.11, 0.63,
+                0.67, 0.73, 0.61, 0.18, 0.19, 0.16, 0.02, 0.91, 0.98, 0.54, 0.23, 0.56, 0.73, 0.73,
+                0.68, 0.81, 0.73, 0.27, 0.68, 0.96, 0.65, 0.29, 0.44, 0.34, 0.09, 0.07, 0.01
+              ]
+            }
           }
         },
         {
@@ -419,14 +1219,62 @@
           "stress": ["without telling you"],
           "direction": "Bright and short, a smile on \"without telling you\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-m02-5-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 276,
+              "wpm": 234,
+              "pitchRangeSt": 11.1,
+              "seconds": 2.82,
+              "wordsOk": true,
+              "heard": "Follow for one more thing your phone does without telling you.",
+              "peaks": [
+                0.04, 1, 1, 0.92, 0.57, 0.7, 0.46, 0.05, 0.49, 0.55, 0.53, 0.46, 0.72, 0.57, 0.24,
+                0.42, 0.59, 0.59, 0.24, 0.02, 0.57, 0.41, 0.24, 0.23, 0.51, 0.69, 0.11, 0.07, 0.72,
+                0.6, 0.57, 0.36, 0.32, 0.61, 0.7, 0.63, 0.45, 0.19, 0.32, 0.65, 0.71, 0.73, 0.5,
+                0.04, 0.16, 0.53, 0.53, 0.19, 0.21, 0.23, 0.23, 0.2, 0.12, 0.05, 0.02, 0
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-m02-5-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 11,
+              "exaggeration": 0.6,
+              "cfgWeight": 0.4,
+              "speed": 0.85,
+              "pauseBeforeS": 0.2,
+              "pauseAfterS": 0,
+              "rawWpm": 233,
+              "wpm": 198,
+              "pitchRangeSt": 14.8,
+              "seconds": 3.33,
+              "wordsOk": true,
+              "heard": "Follow for one more thing your phone does without telling you.",
+              "peaks": [
+                0.09, 1, 0.97, 0.7, 0.85, 0.83, 0.05, 0.6, 0.55, 0.27, 0.9, 0.87, 0.39, 0.46, 0.72,
+                0.79, 0.26, 0.04, 0.57, 0.37, 0.33, 0.1, 0.07, 0.06, 0.26, 0.61, 0.3, 0.17, 0.7,
+                0.61, 0.5, 0.37, 0.83, 0.96, 1, 0.94, 0.54, 0.15, 0.02, 0.16, 0.47, 0.6, 0.94, 0.8,
+                0.36, 0.18, 0.49, 0.55, 0.42, 0.41, 0.27, 0.16, 0.12, 0.09, 0.09, 0
+              ]
+            }
           }
         }
       ],
       "reads": {
-        "today": null,
-        "directed": null
+        "today": {
+          "file": "/voices-library/r3-m02-read-today.mp3",
+          "seconds": 20.27
+        },
+        "directed": {
+          "file": "/voices-library/r3-m02-read-directed.mp3",
+          "seconds": 22.26
+        }
       }
     },
     {
@@ -456,8 +1304,50 @@
           "stress": ["never sends"],
           "direction": "Quick and bright, a tiny lift on \"anywhere\", hard stop on \"never sends a thing\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-m04-1-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 244,
+              "wpm": 207,
+              "pitchRangeSt": 13.4,
+              "seconds": 4.05,
+              "wordsOk": true,
+              "heard": "Your phone can find you anywhere on Earth, and it never sends a thing.",
+              "peaks": [
+                0.27, 0.9, 0.22, 1, 0.99, 0.64, 0.41, 0.58, 0.5, 0.45, 0.99, 1, 0.72, 0.44, 0.42,
+                0.52, 0.04, 0.96, 0.93, 0.52, 0.51, 1, 1, 1, 0.78, 0.57, 0.75, 0.66, 0.06, 0.03,
+                0.02, 0.02, 0.02, 0.01, 0.85, 0.8, 0.89, 0.27, 0.45, 0.51, 1, 1, 0.82, 0.75, 0.25,
+                0.49, 0.99, 0.66, 0.44, 0.71, 0.08, 0.74, 0.92, 0.63, 0.17, 0.03
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-m04-1-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.7,
+              "cfgWeight": 0.3,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.25,
+              "rawWpm": 225,
+              "wpm": 192,
+              "pitchRangeSt": 12.9,
+              "seconds": 4.38,
+              "wordsOk": true,
+              "heard": "Your phone can find you anywhere on Earth and it never sends a thing.",
+              "peaks": [
+                0.15, 1, 0.93, 0.42, 1, 0.96, 0.96, 0.44, 0.51, 0.4, 0.67, 0.88, 0.75, 0.24, 0.24,
+                0.15, 0.36, 0.9, 0.41, 0.31, 0.72, 0.99, 1, 0.74, 0.65, 0.73, 0.78, 0.36, 0.04,
+                0.02, 0.01, 0.01, 0.31, 0.43, 0.36, 0.35, 0.13, 0.3, 0.95, 1, 0.69, 0.72, 0.37,
+                0.13, 0.55, 0.5, 0.38, 0.33, 0.48, 0.02, 0.48, 0.51, 0.33, 0.13, 0.05, 0.01
+              ]
+            }
           }
         },
         {
@@ -468,8 +1358,50 @@
           "stress": ["exact time"],
           "direction": "Steady and warm; \"over and over\" a touch lighter, like a shrug.",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-m04-2-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 1,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 161,
+              "wpm": 161,
+              "pitchRangeSt": 13.6,
+              "seconds": 5.58,
+              "wordsOk": true,
+              "heard": "about 30 satellites circle above you,  each one shouting the exact time over and over.",
+              "peaks": [
+                0.35, 1, 0.68, 0.03, 1, 1, 0.4, 0.38, 1, 0.97, 0.81, 1, 0.28, 0.22, 0.99, 0.59,
+                0.99, 1, 0.97, 0.27, 0.27, 0.02, 0, 0, 0, 0, 0.46, 0.33, 0.98, 1, 0.36, 0.99, 0.84,
+                0.63, 0.45, 0.67, 0.23, 1, 0.88, 0.07, 0.3, 0.89, 0.83, 0.67, 0.18, 0, 0, 1, 1, 1,
+                0.97, 0.69, 1, 0.71, 0.49, 0.06
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-m04-2-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.5,
+              "cfgWeight": 0.5,
+              "speed": 1,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.3,
+              "rawWpm": 157,
+              "wpm": 157,
+              "pitchRangeSt": 11.6,
+              "seconds": 5.75,
+              "wordsOk": true,
+              "heard": "about 30 satellites circle above you, each one shouting the exact time, over and over.",
+              "peaks": [
+                0.91, 1, 0.61, 0.98, 1, 0.35, 0.26, 1, 0.95, 0.99, 0.8, 0.14, 1, 0.52, 0.75, 0.83,
+                0.93, 0.17, 0.17, 0.06, 0, 0, 0.01, 0.42, 0.51, 0.9, 1, 0.38, 0.87, 1, 0.87, 0.4,
+                0.47, 0.53, 0.73, 0.99, 0.48, 0.69, 1, 0.86, 0.33, 0.12, 0.02, 0.75, 0.87, 0.47,
+                0.6, 0.37, 0.01, 0.07, 0.85, 0.65, 0.97, 0.99, 0.54, 0.12
+              ]
+            }
           }
         },
         {
@@ -480,8 +1412,50 @@
           "stress": ["clock"],
           "direction": "Slow down, lift on \"where you are\", leave it hanging.",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-m04-3-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 306,
+              "wpm": 259,
+              "pitchRangeSt": 9.9,
+              "seconds": 2.32,
+              "wordsOk": true,
+              "heard": "So how does a clock tell you where you are?",
+              "peaks": [
+                0.05, 0.14, 0.36, 0.36, 0.21, 0.41, 0.42, 1, 0.88, 0.25, 0.24, 0.28, 0.23, 0.49,
+                0.37, 0, 0.13, 0.29, 0.08, 0.62, 0.84, 0.91, 0.9, 0.51, 0.01, 0.01, 0.11, 0.23, 0.3,
+                0.58, 0.68, 0.61, 0.4, 0.28, 0.39, 0.34, 0.22, 0.79, 0.83, 0.88, 0.84, 0.31, 0.31,
+                0.4, 0.5, 1, 0.96, 1, 0.81, 0.6, 0.48, 0.38, 0.08, 0.07, 0.03, 0.01
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-m04-3-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.55,
+              "cfgWeight": 0.4,
+              "speed": 0.85,
+              "pauseBeforeS": 0.1,
+              "pauseAfterS": 0.5,
+              "rawWpm": 248,
+              "wpm": 210,
+              "pitchRangeSt": 12.5,
+              "seconds": 2.85,
+              "wordsOk": true,
+              "heard": "So, how does a clock tell you where you are?",
+              "peaks": [
+                0.07, 0.16, 0.54, 0.7, 0.69, 0.65, 0.59, 0.53, 0.39, 0.14, 0.01, 0.01, 0.02, 0.02,
+                0.01, 0, 0.29, 1, 1, 0.48, 0.34, 0.83, 0.74, 0.01, 0.36, 0.94, 1, 1, 0.64, 0.35,
+                0.03, 0.11, 0, 0.19, 0.93, 1, 0.78, 0.44, 0.2, 0.34, 0.34, 0.2, 0.67, 0.79, 0.84,
+                0.42, 0.34, 0.36, 0.7, 0.94, 0.92, 0.87, 0.94, 0.48, 0.06, 0.02
+              ]
+            }
           }
         },
         {
@@ -492,8 +1466,50 @@
           "stress": ["delays", "location"],
           "direction": "A beat before it, slower, drop the pitch on \"your location\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-m04-4-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 206,
+              "wpm": 174,
+              "pitchRangeSt": 14,
+              "seconds": 3.1,
+              "wordsOk": true,
+              "heard": "The tiny delays between those clocks are your location.",
+              "peaks": [
+                0.22, 0.67, 0.27, 0.31, 0.71, 0.71, 0.61, 0.62, 0.61, 0.36, 0.9, 0.34, 0.93, 0.83,
+                0.81, 0.45, 0.19, 0.53, 0.52, 0.15, 0.12, 0.47, 0.5, 0.39, 0.62, 0.71, 0.58, 0.18,
+                0.13, 0.24, 0.78, 0.79, 0.67, 0.16, 0.19, 0.69, 0.55, 0.25, 0.12, 0.69, 1, 0.69, 1,
+                0.47, 1, 0.69, 0.16, 0.16, 0.38, 0.59, 0.29, 0.19, 0.2, 0.08, 0.06, 0.01
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-m04-4-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 11,
+              "exaggeration": 0.6,
+              "cfgWeight": 0.35,
+              "speed": 0.85,
+              "pauseBeforeS": 0.45,
+              "pauseAfterS": 0.4,
+              "rawWpm": 183,
+              "wpm": 155,
+              "pitchRangeSt": 10.9,
+              "seconds": 3.48,
+              "wordsOk": true,
+              "heard": "The tiny delays between those clocks are your location.",
+              "peaks": [
+                0.47, 0.75, 0.18, 0.37, 1, 0.92, 0.63, 0.49, 0.49, 0.74, 0.8, 0.95, 0.95, 0.69,
+                0.59, 0.4, 0.11, 0.36, 0.15, 0.31, 0.49, 0.57, 0.61, 0.83, 0.69, 0.19, 0.13, 0.63,
+                0.92, 0.93, 0.52, 0.07, 0.16, 0.11, 0.03, 0, 0.58, 0.9, 0.5, 0.19, 0.89, 0.89, 1,
+                0.35, 0.68, 0.5, 0.11, 0.45, 0.63, 0.6, 0.22, 0.23, 0.27, 0.17, 0.03, 0.02
+              ]
+            }
           }
         },
         {
@@ -504,14 +1520,62 @@
           "stress": ["without telling you"],
           "direction": "Bright and short, a smile on \"without telling you\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-m04-5-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 249,
+              "wpm": 211,
+              "pitchRangeSt": 14.8,
+              "seconds": 3.13,
+              "wordsOk": true,
+              "heard": "Follow for one more thing your phone does without telling you.",
+              "peaks": [
+                0.06, 0.43, 1, 1, 1, 0.5, 0.89, 0.53, 0.07, 0.42, 0.75, 0.67, 0.15, 1, 0.99, 0.56,
+                0.45, 0.74, 1, 0.93, 0.47, 0.04, 0.65, 0.59, 0.37, 0.67, 0.67, 0.08, 0.09, 0.91,
+                0.93, 0.72, 0.31, 0.23, 0.58, 0.6, 0.52, 0.27, 0.09, 0.28, 0.3, 0.72, 0.9, 0.55, 0,
+                0.25, 0.39, 0.78, 0.55, 0.25, 0.2, 0.18, 0.18, 0.16, 0.04, 0
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-m04-5-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.6,
+              "cfgWeight": 0.4,
+              "speed": 0.85,
+              "pauseBeforeS": 0.2,
+              "pauseAfterS": 0,
+              "rawWpm": 260,
+              "wpm": 220,
+              "pitchRangeSt": 12.3,
+              "seconds": 3,
+              "wordsOk": true,
+              "heard": "Follow for one more thing your phone does without telling you.",
+              "peaks": [
+                0.1, 0.99, 0.79, 0.64, 1, 0.62, 0.57, 0.54, 0.68, 0.52, 0.32, 0.97, 0.9, 0.39, 0.38,
+                0.72, 0.79, 0.53, 0.06, 0.59, 0.51, 0.44, 0.32, 0.2, 0.28, 0.35, 0.34, 0.02, 0.82,
+                0.82, 0.58, 0.43, 0.34, 0.66, 0.99, 0.8, 0.62, 0.17, 0.18, 0.45, 0.89, 0.99, 0.71,
+                0.07, 0.12, 0.63, 0.99, 0.85, 0.64, 0.29, 0.24, 0.18, 0.2, 0.13, 0.03, 0.01
+              ]
+            }
           }
         }
       ],
       "reads": {
-        "today": null,
-        "directed": null
+        "today": {
+          "file": "/voices-library/r3-m04-read-today.mp3",
+          "seconds": 20.33
+        },
+        "directed": {
+          "file": "/voices-library/r3-m04-read-directed.mp3",
+          "seconds": 22.43
+        }
       }
     },
     {
@@ -541,8 +1605,50 @@
           "stress": ["never sends"],
           "direction": "Quick and bright, a tiny lift on \"anywhere\", hard stop on \"never sends a thing\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-m06-1-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 255,
+              "wpm": 215,
+              "pitchRangeSt": 11,
+              "seconds": 3.9,
+              "wordsOk": true,
+              "heard": "Your phone can find you anywhere on Earth, and it never sends a thing.",
+              "peaks": [
+                0.5, 0.91, 0.57, 0.64, 0.83, 0.66, 0.52, 0.48, 0.68, 0.44, 0.99, 0.9, 0.79, 0.42,
+                0.43, 0.34, 0.04, 0.92, 0.93, 0.64, 0.48, 0.83, 0.84, 0.76, 0.79, 0.73, 0.67, 0.69,
+                0.59, 0.13, 0.03, 0.02, 0.04, 0.04, 0.08, 0.67, 0.77, 0.49, 0.37, 0.99, 1, 0.69,
+                0.69, 0.19, 0.74, 0.92, 0.7, 0.42, 0.67, 0.05, 0.66, 0.82, 0.69, 0.25, 0.08, 0.01
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-m06-1-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.7,
+              "cfgWeight": 0.3,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.25,
+              "rawWpm": 326,
+              "wpm": 276,
+              "pitchRangeSt": 14.6,
+              "seconds": 3.04,
+              "wordsOk": true,
+              "heard": "Your phone can find you anywhere on Earth and it never sends a thing.",
+              "peaks": [
+                0.08, 0.92, 0.97, 0.1, 0.98, 1, 0.69, 0.34, 0.64, 0.62, 0.26, 0.98, 0.86, 0.75,
+                0.35, 0.4, 0.39, 0.53, 0.76, 0.66, 0.63, 0.61, 0.81, 0.87, 0.81, 0.73, 0.53, 0.65,
+                0.68, 0.43, 0.2, 0.02, 0.22, 0.35, 0.42, 0.49, 0.15, 0.67, 0.83, 0.34, 0.76, 0.6,
+                0.52, 0.68, 0.43, 0.25, 0.58, 0.51, 0.36, 0.65, 0.59, 0.44, 0.16, 0.08, 0.02, 0
+              ]
+            }
           }
         },
         {
@@ -553,8 +1659,50 @@
           "stress": ["exact time"],
           "direction": "Steady and warm; \"over and over\" a touch lighter, like a shrug.",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-m06-2-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.941,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 172,
+              "wpm": 162,
+              "pitchRangeSt": 11.7,
+              "seconds": 5.55,
+              "wordsOk": true,
+              "heard": "About 30 satellites circle above you, each one shouting the exact time, over and over.",
+              "peaks": [
+                0.06, 0.79, 0.99, 0.89, 0.03, 0.99, 0.59, 0.41, 1, 0.96, 0.62, 0.99, 0.37, 0.23,
+                0.92, 0.67, 0.93, 1, 1, 0.28, 0.44, 0.38, 0.15, 0.41, 0.45, 0.37, 0.79, 0.91, 0.48,
+                0.5, 0.99, 0.72, 0.55, 0.53, 0.66, 0.85, 0.99, 0.16, 0.78, 0.76, 0.56, 0.34, 0.02,
+                0.02, 0.81, 1, 0.63, 0.84, 0.58, 0.62, 0.56, 0.64, 0.77, 0.3, 0.35, 0.04
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-m06-2-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.5,
+              "cfgWeight": 0.5,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.3,
+              "rawWpm": 196,
+              "wpm": 166,
+              "pitchRangeSt": 14.9,
+              "seconds": 5.42,
+              "wordsOk": true,
+              "heard": "About 30 satellites circle above you, each one shouting the exact time, over and over.",
+              "peaks": [
+                0.85, 1, 1, 0.05, 0.99, 0.85, 0.6, 0.17, 1, 0.87, 0.99, 1, 0.16, 0.61, 0.61, 0.45,
+                0.62, 0.94, 0.97, 0.34, 0.41, 0.23, 0.06, 0, 0.72, 0.73, 0.65, 0.85, 0.51, 0.72,
+                0.99, 0.7, 0.38, 0.72, 0.74, 0.25, 0.98, 0.78, 0.08, 0.32, 0.99, 0.82, 0.42, 0.23,
+                0.6, 0.76, 0.46, 0.67, 0.72, 0.46, 0.76, 0.79, 0.64, 0.63, 0.17, 0.01
+              ]
+            }
           }
         },
         {
@@ -565,8 +1713,50 @@
           "stress": ["clock"],
           "direction": "Slow down, lift on \"where you are\", leave it hanging.",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-m06-3-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 264,
+              "wpm": 225,
+              "pitchRangeSt": 13.4,
+              "seconds": 2.67,
+              "wordsOk": true,
+              "heard": "So how does a clock tell you where you are?",
+              "peaks": [
+                0.03, 0.16, 0.21, 1, 0.84, 0.7, 0.47, 0.18, 0.7, 0.73, 0.72, 0.5, 0.61, 0.54, 0.77,
+                0.76, 0.14, 0.17, 0.53, 0.87, 0.85, 0.89, 0.79, 0, 0.09, 0, 0.14, 0.29, 0.13, 0.75,
+                0.9, 0.72, 0.47, 0.28, 0.35, 0.48, 0.5, 0.43, 0.3, 0.67, 0.67, 0.66, 0.61, 0.47,
+                0.46, 0.52, 0.63, 0.92, 0.77, 0.78, 0.82, 0.73, 0.64, 0.16, 0.08, 0
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-m06-3-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.55,
+              "cfgWeight": 0.4,
+              "speed": 0.85,
+              "pauseBeforeS": 0.1,
+              "pauseAfterS": 0.5,
+              "rawWpm": 326,
+              "wpm": 276,
+              "pitchRangeSt": 18.3,
+              "seconds": 2.17,
+              "wordsOk": true,
+              "heard": "So how does a clock tell you where you are?",
+              "peaks": [
+                0, 0.12, 0.23, 1, 0.75, 0.34, 0.44, 0.91, 0.73, 0.67, 0.45, 0.39, 0.25, 0.5, 0.8,
+                0.21, 0.22, 0.12, 0.33, 0.9, 0.92, 0.83, 0.7, 0.04, 0.07, 0, 0.13, 0.25, 0.82, 0.74,
+                0.56, 0.38, 0.27, 0.37, 0.33, 0.25, 0.49, 0.81, 0.76, 0.59, 0.29, 0.33, 0.35, 0.34,
+                0.58, 0.79, 0.88, 0.65, 0.58, 0.47, 0.3, 0.19, 0.04, 0.04, 0.02, 0.01
+              ]
+            }
           }
         },
         {
@@ -577,8 +1767,50 @@
           "stress": ["delays", "location"],
           "direction": "A beat before it, slower, drop the pitch on \"your location\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-m06-4-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.858,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 189,
+              "wpm": 162,
+              "pitchRangeSt": 17.1,
+              "seconds": 3.33,
+              "wordsOk": true,
+              "heard": "The tiny delays between those clocks are your location.",
+              "peaks": [
+                0.35, 0.62, 0.32, 0.46, 1, 0.92, 0.93, 0.9, 0.4, 0.99, 0.47, 0.98, 0.75, 0.88, 0.83,
+                0.23, 0.08, 0.43, 0.25, 0.14, 0.62, 0.67, 0.58, 0.64, 0.7, 0.61, 0.17, 0.13, 0.24,
+                1, 0.98, 0.83, 0.74, 0.14, 0.18, 0.18, 0.52, 0.57, 0.43, 0.25, 0.39, 0.52, 0.61,
+                0.48, 0.38, 0.57, 0.33, 0.17, 0.48, 0.51, 0.23, 0.22, 0.31, 0.14, 0.06, 0.01
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-m06-4-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.6,
+              "cfgWeight": 0.35,
+              "speed": 0.85,
+              "pauseBeforeS": 0.45,
+              "pauseAfterS": 0.4,
+              "rawWpm": 220,
+              "wpm": 187,
+              "pitchRangeSt": 6.4,
+              "seconds": 2.89,
+              "wordsOk": true,
+              "heard": "The tiny delays between those clocks are your location.",
+              "peaks": [
+                0.07, 0.71, 0.12, 0.59, 0.95, 1, 0.71, 0.69, 0.66, 0.26, 0.84, 0.6, 0.84, 0.85,
+                0.99, 0.66, 0.23, 0.24, 0.25, 0.26, 0.73, 0.7, 0.73, 0.42, 0.93, 0.78, 0.18, 0.02,
+                0.21, 1, 0.99, 0.83, 0.78, 0.16, 0.11, 0.08, 0.68, 0.8, 0.43, 0.48, 0.6, 0.75, 0.64,
+                0.74, 0.55, 0.22, 0.49, 0.87, 0.88, 0.4, 0.3, 0.21, 0.21, 0.14, 0.03, 0
+              ]
+            }
           }
         },
         {
@@ -589,14 +1821,62 @@
           "stress": ["without telling you"],
           "direction": "Bright and short, a smile on \"without telling you\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-m06-5-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 230,
+              "wpm": 195,
+              "pitchRangeSt": 12.3,
+              "seconds": 3.38,
+              "wordsOk": true,
+              "heard": "Follow for one more thing your phone does without telling you.",
+              "peaks": [
+                0.06, 0.08, 1, 0.57, 0.73, 0.67, 0.69, 0.79, 0.11, 0.63, 0.7, 0.42, 0.47, 0.86,
+                0.78, 0.41, 0.57, 0.7, 0.64, 0.05, 0.17, 0.71, 0.6, 0.43, 0.37, 0.61, 0.56, 0.09,
+                0.66, 0.74, 0.6, 0.57, 0.47, 0.5, 0.63, 0.8, 0.77, 0.61, 0.13, 0.52, 0.56, 0.84,
+                0.94, 0.73, 0.14, 0.15, 0.56, 0.68, 0.43, 0.38, 0.35, 0.31, 0.32, 0.25, 0.07, 0
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-m06-5-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.6,
+              "cfgWeight": 0.4,
+              "speed": 0.85,
+              "pauseBeforeS": 0.2,
+              "pauseAfterS": 0,
+              "rawWpm": 284,
+              "wpm": 243,
+              "pitchRangeSt": 10.3,
+              "seconds": 2.72,
+              "wordsOk": true,
+              "heard": "Follow for one more thing your phone does without telling you.",
+              "peaks": [
+                0.02, 0.67, 1, 0.75, 0.8, 0.47, 0.25, 0.39, 0.52, 0.52, 0.6, 0.73, 0.5, 0.28, 0.44,
+                0.63, 0.52, 0.34, 0.02, 0.46, 0.49, 0.41, 0.28, 0.28, 0.24, 0.49, 0.4, 0.04, 0.52,
+                0.59, 0.49, 0.42, 0.29, 0.55, 0.65, 0.57, 0.16, 0.16, 0.26, 0.52, 0.86, 0.86, 0.13,
+                0.13, 0.12, 0.7, 0.64, 0.5, 0.3, 0.2, 0.15, 0.14, 0.11, 0.13, 0.02, 0
+              ]
+            }
           }
         }
       ],
       "reads": {
-        "today": null,
-        "directed": null
+        "today": {
+          "file": "/voices-library/r3-m06-read-today.mp3",
+          "seconds": 20.99
+        },
+        "directed": {
+          "file": "/voices-library/r3-m06-read-directed.mp3",
+          "seconds": 19.24
+        }
       }
     },
     {
@@ -626,8 +1906,50 @@
           "stress": ["never sends"],
           "direction": "Quick and bright, a tiny lift on \"anywhere\", hard stop on \"never sends a thing\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-m07-1-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 223,
+              "wpm": 190,
+              "pitchRangeSt": 7.4,
+              "seconds": 4.43,
+              "wordsOk": true,
+              "heard": "Your phone can find you anywhere on Earth, and it never sends a thing.",
+              "peaks": [
+                0.39, 0.73, 0.72, 0.07, 1, 0.83, 0.71, 0.59, 0.73, 0.64, 0.38, 1, 0.81, 0.56, 0.64,
+                0.65, 0.1, 0.65, 0.66, 0.66, 0.62, 0.84, 0.76, 0.85, 0.84, 0.44, 0.81, 0.81, 0.71,
+                0.3, 0.02, 0.01, 0.01, 0.01, 0.21, 0.66, 0.71, 0.6, 0.52, 0.87, 0.99, 0.71, 0.98,
+                0.32, 0.22, 0.77, 0.6, 0.6, 0.48, 0.75, 0.06, 0.62, 0.61, 0.54, 0.16, 0.03
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-m07-1-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.7,
+              "cfgWeight": 0.3,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.25,
+              "rawWpm": 243,
+              "wpm": 206,
+              "pitchRangeSt": 10,
+              "seconds": 4.08,
+              "wordsOk": true,
+              "heard": "Your phone can find you anywhere on earth, and it never sends a thing.",
+              "peaks": [
+                0.21, 0.83, 0.8, 0.09, 0.3, 0.99, 0.97, 0.66, 0.41, 0.8, 0.48, 0.03, 0.89, 0.89,
+                0.58, 0.24, 0.4, 0.33, 0.01, 0.73, 0.88, 0.63, 0.64, 0.66, 1, 1, 0.82, 0.75, 0.77,
+                0.84, 0.26, 0.04, 0.02, 0.01, 0.01, 0, 0.27, 0.67, 0.67, 0.32, 0.62, 0.82, 0.98, 1,
+                0.25, 0.72, 0.63, 0.5, 0.53, 0.08, 0.85, 0.55, 0.58, 0.19, 0.05, 0.01
+              ]
+            }
           }
         },
         {
@@ -638,8 +1960,50 @@
           "stress": ["exact time"],
           "direction": "Steady and warm; \"over and over\" a touch lighter, like a shrug.",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-m07-2-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 1,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 164,
+              "wpm": 164,
+              "pitchRangeSt": 12.6,
+              "seconds": 5.5,
+              "wordsOk": true,
+              "heard": "about 30 satellites circle above you, each one shouting the exact time, over and over.",
+              "peaks": [
+                1, 1, 0.86, 0.06, 0.89, 0.83, 0.41, 1, 0.97, 1, 1, 0.27, 0.44, 0.79, 0.25, 0.7,
+                0.91, 1, 0.91, 0.21, 0.23, 0.1, 0, 0, 0, 0.6, 0.5, 0.52, 0.83, 0.44, 0.48, 1, 0.72,
+                0.45, 0.8, 0.54, 0.71, 1, 0.46, 0.31, 0.7, 0.78, 0.49, 0.2, 0, 0, 0.81, 1, 0.81,
+                0.71, 0.65, 0.82, 0.85, 0.59, 0.32, 0.03
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-m07-2-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.5,
+              "cfgWeight": 0.5,
+              "speed": 1,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.3,
+              "rawWpm": 159,
+              "wpm": 159,
+              "pitchRangeSt": 13.6,
+              "seconds": 5.67,
+              "wordsOk": true,
+              "heard": "about 30 satellites circle above you, each one shouting the exact time, over and over.",
+              "peaks": [
+                0.7, 1, 0.71, 0.04, 0.87, 1, 0.38, 0.86, 1, 0.57, 0.9, 0.59, 0.24, 0.94, 0.63, 0.64,
+                0.82, 1, 0.87, 0.3, 0.25, 0.05, 0.02, 0.03, 0.44, 0.47, 0.28, 0.79, 0.62, 0.3, 1,
+                0.97, 0.56, 0.4, 0.69, 0.7, 0.45, 0.83, 0.42, 0.86, 0.86, 0.68, 0.31, 0.05, 0.01, 0,
+                0.9, 1, 0.45, 0.55, 0.47, 0.89, 0.75, 0.41, 0.37, 0.04
+              ]
+            }
           }
         },
         {
@@ -650,8 +2014,50 @@
           "stress": ["clock"],
           "direction": "Slow down, lift on \"where you are\", leave it hanging.",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-m07-3-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 300,
+              "wpm": 254,
+              "pitchRangeSt": 19,
+              "seconds": 2.36,
+              "wordsOk": true,
+              "heard": "So how does a clock tell you where you are?",
+              "peaks": [
+                0.05, 0.16, 0.36, 0.93, 0.74, 0.68, 0.33, 0.33, 0.57, 0.59, 0.52, 0.5, 0.38, 0.48,
+                0.73, 0.04, 0, 0.29, 0.1, 0.81, 1, 0.97, 0.4, 0.01, 0.19, 0.01, 0, 0.24, 0.44, 0.55,
+                0.56, 0.47, 0.27, 0.41, 0.47, 0.4, 0.27, 0.32, 0.79, 0.68, 0.67, 0.61, 0.31, 0.35,
+                0.45, 0.42, 0.7, 0.99, 0.89, 0.69, 0.59, 0.27, 0.15, 0.09, 0.05, 0.01
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-m07-3-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.55,
+              "cfgWeight": 0.4,
+              "speed": 0.85,
+              "pauseBeforeS": 0.1,
+              "pauseAfterS": 0.5,
+              "rawWpm": 226,
+              "wpm": 191,
+              "pitchRangeSt": 15.4,
+              "seconds": 3.15,
+              "wordsOk": true,
+              "heard": "So, how does a clock tell you where you are?",
+              "peaks": [
+                0.05, 0.19, 0.27, 0.97, 0.88, 0.77, 0.6, 0.54, 0.25, 0.03, 0, 0, 0, 0.08, 0.52, 1,
+                1, 1, 0.86, 0.94, 0.34, 0.46, 0.51, 0.06, 0.19, 0.44, 0.8, 0.74, 0.57, 0.31, 0.03,
+                0, 0.24, 0.34, 0.99, 1, 0.78, 0.45, 0.54, 0.58, 0.37, 0.6, 0.7, 0.67, 0.58, 0.3,
+                0.46, 0.56, 0.99, 0.9, 0.73, 0.62, 0.33, 0.1, 0.03, 0.01
+              ]
+            }
           }
         },
         {
@@ -662,8 +2068,50 @@
           "stress": ["delays", "location"],
           "direction": "A beat before it, slower, drop the pitch on \"your location\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-m07-4-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 1,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 166,
+              "wpm": 166,
+              "pitchRangeSt": 11.9,
+              "seconds": 3.25,
+              "wordsOk": true,
+              "heard": "The tiny delays between those clocks are your location.",
+              "peaks": [
+                0.27, 0.58, 0.28, 0.25, 0.82, 0.86, 0.52, 0.5, 0.52, 0.81, 0.84, 0.7, 0.73, 0.66,
+                0.48, 0.23, 0.69, 0.63, 0.33, 0.7, 0.75, 0.65, 0.91, 1, 0.89, 0.63, 0.34, 0.19,
+                0.82, 1, 0.81, 0.23, 0.25, 0.16, 0.01, 0.01, 0, 0.46, 0.83, 0.73, 0.63, 0.87, 1,
+                0.82, 0.97, 0.88, 0.17, 0.27, 0.73, 0.68, 0.27, 0.21, 0.24, 0.13, 0.05, 0.01
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-m07-4-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.6,
+              "cfgWeight": 0.35,
+              "speed": 0.85,
+              "pauseBeforeS": 0.45,
+              "pauseAfterS": 0.4,
+              "rawWpm": 188,
+              "wpm": 159,
+              "pitchRangeSt": 9.3,
+              "seconds": 3.39,
+              "wordsOk": true,
+              "heard": "The tiny delays between those clocks are your location.",
+              "peaks": [
+                0.11, 0.61, 0.61, 0.39, 0.53, 0.92, 1, 0.61, 0.77, 0.55, 0.97, 0.62, 0.74, 0.88,
+                0.88, 0.68, 0.1, 0.49, 0.21, 0.31, 0.51, 0.59, 0.47, 0.75, 0.59, 0.19, 0.17, 0.48,
+                0.99, 0.95, 0.53, 0.1, 0.19, 0.21, 0.1, 0.01, 0.08, 0.77, 0.76, 0.43, 0.74, 0.86,
+                0.87, 0.85, 0.92, 0.24, 0.64, 0.7, 0.65, 0.31, 0.23, 0.35, 0.18, 0.1, 0.03, 0
+              ]
+            }
           }
         },
         {
@@ -674,14 +2122,62 @@
           "stress": ["without telling you"],
           "direction": "Bright and short, a smile on \"without telling you\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-m07-5-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 206,
+              "wpm": 174,
+              "pitchRangeSt": 7.9,
+              "seconds": 3.79,
+              "wordsOk": true,
+              "heard": "Follow for one more thing your phone does without telling you.",
+              "peaks": [
+                0.04, 1, 0.89, 0.82, 0.57, 0.68, 0.66, 0.39, 0.13, 0.67, 0.64, 0.47, 0.72, 0.79,
+                0.47, 0.37, 0.51, 0.65, 0.6, 0.55, 0.04, 0.61, 0.66, 0.46, 0.41, 0.51, 0.61, 0.61,
+                0.07, 0.61, 0.89, 0.76, 0.57, 0.47, 0.6, 0.6, 0.54, 0.42, 0.12, 0.58, 0.57, 0.72,
+                0.75, 0.38, 0, 0.23, 0.34, 0.61, 0.48, 0.5, 0.43, 0.33, 0.23, 0.15, 0.03, 0.01
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-m07-5-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.6,
+              "cfgWeight": 0.4,
+              "speed": 0.85,
+              "pauseBeforeS": 0.2,
+              "pauseAfterS": 0,
+              "rawWpm": 188,
+              "wpm": 159,
+              "pitchRangeSt": 13,
+              "seconds": 4.15,
+              "wordsOk": true,
+              "heard": "Follow for one more thing your phone does without telling you.",
+              "peaks": [
+                0.57, 1, 0.94, 0.86, 0.86, 0.73, 0.07, 0.61, 0.47, 0.36, 0.67, 0.84, 0.64, 0.59,
+                0.73, 0.71, 0.32, 0.79, 0.91, 0.45, 0.22, 0.06, 0.04, 0, 0, 0, 0.01, 0.52, 0.78,
+                0.16, 0.01, 1, 1, 0.54, 0.51, 0.43, 0.66, 0.84, 0.76, 0.55, 0.16, 0.51, 0.25, 0.71,
+                0.89, 0.75, 0.27, 0.38, 0.84, 0.83, 0.52, 0.39, 0.27, 0.22, 0.08, 0.01
+              ]
+            }
           }
         }
       ],
       "reads": {
-        "today": null,
-        "directed": null
+        "today": {
+          "file": "/voices-library/r3-m07-read-today.mp3",
+          "seconds": 21.48
+        },
+        "directed": {
+          "file": "/voices-library/r3-m07-read-directed.mp3",
+          "seconds": 23.39
+        }
       }
     },
     {
@@ -711,8 +2207,50 @@
           "stress": ["never sends"],
           "direction": "Quick and bright, a tiny lift on \"anywhere\", hard stop on \"never sends a thing\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-m09-1-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 237,
+              "wpm": 200,
+              "pitchRangeSt": 16.2,
+              "seconds": 4.19,
+              "wordsOk": true,
+              "heard": "Your phone can find you anywhere on Earth, and it never sends a thing.",
+              "peaks": [
+                0.2, 0.99, 0.88, 0.06, 1, 1, 0.76, 0.7, 0.42, 0.48, 0.36, 0.2, 0.95, 1, 0.61, 0.46,
+                0.5, 0.09, 0.69, 0.64, 0.51, 0.44, 0.9, 0.99, 1, 0.98, 0.27, 0.63, 0.65, 0.33, 0.04,
+                0.02, 0.01, 0, 0, 0, 0.69, 0.63, 0.52, 0.16, 0.3, 1, 0.96, 0.63, 0.58, 0.11, 0.56,
+                0.47, 0.17, 0.24, 0.01, 0.33, 0.32, 0.14, 0.05, 0.03
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-m09-1-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.7,
+              "cfgWeight": 0.3,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.25,
+              "rawWpm": 245,
+              "wpm": 207,
+              "pitchRangeSt": 13.8,
+              "seconds": 4.05,
+              "wordsOk": true,
+              "heard": "Your phone can find you anywhere on Earth, and it never sends a thing.",
+              "peaks": [
+                0.18, 0.98, 0.86, 0.07, 0.41, 1, 0.8, 0.64, 0.43, 0.16, 0.5, 0.3, 0.88, 1, 0.88,
+                0.29, 0.38, 0.41, 0.01, 0.88, 0.98, 0.5, 0.56, 0.62, 0.83, 0.64, 0.66, 0.88, 1,
+                0.91, 0.44, 0.02, 0.02, 0.03, 0.03, 0.77, 0.76, 0.55, 0.21, 0.43, 1, 0.76, 0.77,
+                0.27, 0.18, 0.86, 0.79, 0.36, 0.52, 0.58, 0.01, 0.46, 0.54, 0.28, 0.09, 0
+              ]
+            }
           }
         },
         {
@@ -723,8 +2261,50 @@
           "stress": ["exact time"],
           "direction": "Steady and warm; \"over and over\" a touch lighter, like a shrug.",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-m09-2-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.936,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 173,
+              "wpm": 162,
+              "pitchRangeSt": 12.2,
+              "seconds": 5.55,
+              "wordsOk": true,
+              "heard": "About 30 satellites circle above you, each one shouting the exact time over and over.",
+              "peaks": [
+                1, 0.99, 0.91, 0.03, 0.88, 0.98, 0.42, 0.19, 1, 0.93, 1, 0.98, 0.18, 0.51, 0.93,
+                0.55, 0.79, 1, 1, 0.28, 0.39, 0.23, 0.02, 0.01, 0.16, 0.54, 0.46, 0.29, 0.99, 0.57,
+                0.26, 0.88, 1, 0.63, 0.41, 0.62, 0.59, 0.21, 1, 0.96, 0.1, 0.6, 0.82, 0.86, 0.44, 0,
+                0.87, 1, 0.86, 0.78, 0.54, 0.6, 0.75, 0.77, 0.3, 0.22
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-m09-2-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.5,
+              "cfgWeight": 0.5,
+              "speed": 1,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.3,
+              "rawWpm": 164,
+              "wpm": 164,
+              "pitchRangeSt": 16.2,
+              "seconds": 5.49,
+              "wordsOk": true,
+              "heard": "About 30 satellites circle above you, each one shouting the exact time, over and over.",
+              "peaks": [
+                0.74, 0.99, 0.79, 0.54, 1, 0.51, 0.36, 1, 0.99, 0.51, 0.81, 0.47, 0.2, 0.89, 0.49,
+                0.7, 0.41, 1, 0.79, 0.14, 0.14, 0, 0.01, 0.01, 0.13, 0.45, 0.36, 0.23, 0.94, 0.88,
+                0.26, 0.98, 1, 0.43, 0.33, 0.52, 0.52, 0.36, 1, 0.93, 0.11, 0.82, 0.8, 0.45, 0.1, 0,
+                0.64, 0.52, 0.64, 0.68, 0.44, 0.53, 0.58, 0.3, 0.28, 0.03
+              ]
+            }
           }
         },
         {
@@ -735,8 +2315,50 @@
           "stress": ["clock"],
           "direction": "Slow down, lift on \"where you are\", leave it hanging.",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-m09-3-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 321,
+              "wpm": 273,
+              "pitchRangeSt": 12,
+              "seconds": 2.2,
+              "wordsOk": true,
+              "heard": "So how does a clock tell you where you are?",
+              "peaks": [
+                0.01, 0.09, 0.11, 0.2, 0.71, 0.84, 0.72, 0.25, 0.23, 0.59, 0.9, 1, 0.82, 0.42, 0.34,
+                0.21, 0.37, 0.03, 0.13, 0.1, 0.53, 0.89, 0.92, 0.97, 0.73, 0.01, 0.06, 0.1, 0.26,
+                0.63, 0.8, 0.52, 0.36, 0.39, 0.28, 0.23, 0.26, 0.43, 0.65, 0.64, 0.52, 0.32, 0.3,
+                0.34, 0.33, 0.44, 0.76, 0.88, 0.86, 0.8, 0.79, 0.53, 0.41, 0.33, 0.06, 0
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-m09-3-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.55,
+              "cfgWeight": 0.4,
+              "speed": 0.85,
+              "pauseBeforeS": 0.1,
+              "pauseAfterS": 0.5,
+              "rawWpm": 288,
+              "wpm": 245,
+              "pitchRangeSt": 14.2,
+              "seconds": 2.45,
+              "wordsOk": true,
+              "heard": "So how does a clock tell you where you are?",
+              "peaks": [
+                0.02, 0.09, 0.13, 0.41, 0.53, 0.5, 0.23, 0.59, 0.87, 1, 0.8, 0.41, 0.29, 0.22, 0.48,
+                0.29, 0.16, 0.13, 0.03, 0.5, 0.77, 0.74, 0.92, 0.46, 0.11, 0.05, 0, 0.08, 0.19,
+                0.46, 0.51, 0.4, 0.26, 0.17, 0.25, 0.22, 0.18, 0.07, 0.26, 0.34, 0.34, 0.31, 0.1,
+                0.08, 0.14, 0.13, 0.14, 0.22, 0.3, 0.36, 0.42, 0.47, 0.18, 0.06, 0, 0
+              ]
+            }
           }
         },
         {
@@ -747,8 +2369,50 @@
           "stress": ["delays", "location"],
           "direction": "A beat before it, slower, drop the pitch on \"your location\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-m09-4-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 198,
+              "wpm": 168,
+              "pitchRangeSt": 13.2,
+              "seconds": 3.22,
+              "wordsOk": true,
+              "heard": "The tiny delays between those clocks are your location.",
+              "peaks": [
+                0.13, 0.78, 0.24, 0.31, 0.3, 1, 1, 0.6, 0.63, 0.51, 0.82, 0.81, 0.99, 0.95, 0.83,
+                0.76, 0.14, 0.47, 0.19, 0.16, 0.49, 0.57, 0.55, 0.45, 0.93, 0.93, 0.2, 0.08, 0.09,
+                0.87, 1, 0.97, 0.91, 0.09, 0.2, 0.15, 0, 0.89, 1, 0.81, 0.45, 0.62, 0.66, 0.67,
+                0.74, 0.68, 0.21, 0.14, 0.62, 0.67, 0.33, 0.25, 0.29, 0.23, 0.06, 0.03
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-m09-4-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.6,
+              "cfgWeight": 0.35,
+              "speed": 0.85,
+              "pauseBeforeS": 0.45,
+              "pauseAfterS": 0.4,
+              "rawWpm": 179,
+              "wpm": 152,
+              "pitchRangeSt": 12.2,
+              "seconds": 3.56,
+              "wordsOk": true,
+              "heard": "The tiny delays between those clocks are your location.",
+              "peaks": [
+                0.5, 0.74, 0.21, 0.33, 1, 1, 0.53, 0.46, 0.43, 1, 0.81, 1, 0.93, 0.91, 0.76, 0.32,
+                0.2, 0.44, 0.24, 0.22, 0.57, 0.6, 0.46, 0.97, 1, 0.46, 0.22, 0.2, 0.99, 0.95, 0.8,
+                0.49, 0.12, 0.19, 0.14, 0.05, 0, 0, 0.04, 0.91, 0.75, 0.26, 0.4, 0.88, 1, 0.48,
+                0.98, 0.73, 0.3, 0.69, 0.63, 0.27, 0.14, 0.13, 0.07, 0.04
+              ]
+            }
           }
         },
         {
@@ -759,14 +2423,62 @@
           "stress": ["without telling you"],
           "direction": "Bright and short, a smile on \"without telling you\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-m09-5-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 284,
+              "wpm": 241,
+              "pitchRangeSt": 12.8,
+              "seconds": 2.74,
+              "wordsOk": true,
+              "heard": "Follow for one more thing your phone does without telling you.",
+              "peaks": [
+                0.05, 1, 0.99, 0.78, 0.6, 0.63, 0.42, 0.05, 0.37, 0.45, 0.32, 0.17, 0.58, 0.98,
+                0.83, 0.31, 0.5, 0.63, 0.72, 0.46, 0.06, 0.32, 0.36, 0.33, 0.26, 0.41, 0.39, 0.05,
+                0.09, 0.48, 0.58, 0.57, 0.3, 0.16, 0.51, 0.62, 0.59, 0.54, 0.07, 0.16, 0.24, 0.44,
+                0.47, 0.39, 0.02, 0.14, 0.16, 0.42, 0.37, 0.21, 0.1, 0.06, 0.05, 0.05, 0.04, 0.02
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-m09-5-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.6,
+              "cfgWeight": 0.4,
+              "speed": 0.85,
+              "pauseBeforeS": 0.2,
+              "pauseAfterS": 0,
+              "rawWpm": 227,
+              "wpm": 192,
+              "pitchRangeSt": 10.8,
+              "seconds": 3.44,
+              "wordsOk": true,
+              "heard": "Follow for one more thing your phone does without telling you.",
+              "peaks": [
+                0.19, 1, 1, 0.55, 0.87, 0.86, 0.3, 0.46, 0.61, 0.34, 0.08, 0.67, 0.99, 0.84, 0.41,
+                0.39, 0.65, 0.88, 1, 0.28, 0.03, 0.53, 0.58, 0.65, 0.5, 0.15, 0.18, 0.39, 0.3, 0.03,
+                0.8, 1, 0.8, 0.44, 0.36, 0.13, 0.85, 1, 0.99, 0.25, 0.13, 0.3, 0.9, 1, 0.34, 0.11,
+                0.74, 0.96, 0.73, 0.43, 0.23, 0.2, 0.23, 0.18, 0.05, 0
+              ]
+            }
           }
         }
       ],
       "reads": {
-        "today": null,
-        "directed": null
+        "today": {
+          "file": "/voices-library/r3-m09-read-today.mp3",
+          "seconds": 20.06
+        },
+        "directed": {
+          "file": "/voices-library/r3-m09-read-directed.mp3",
+          "seconds": 21.96
+        }
       }
     },
     {
@@ -796,8 +2508,50 @@
           "stress": ["never sends"],
           "direction": "Quick and bright, a tiny lift on \"anywhere\", hard stop on \"never sends a thing\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-m10-1-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 243,
+              "wpm": 206,
+              "pitchRangeSt": 18.8,
+              "seconds": 4.08,
+              "wordsOk": true,
+              "heard": "Your phone can find you anywhere on Earth, and it never sends a thing.",
+              "peaks": [
+                0.15, 0.51, 0.31, 0.12, 1, 0.86, 0.87, 0.49, 0.69, 0.84, 0.35, 1, 0.8, 0.68, 0.48,
+                0.37, 0.36, 0.88, 0.9, 0.99, 0.83, 0.75, 0.87, 0.84, 0.78, 0.51, 0.5, 0.35, 0.16,
+                0.05, 0.03, 0.01, 0, 0, 0, 0.24, 0.39, 0.39, 0.37, 0.27, 0.32, 0.67, 0.7, 0.58,
+                0.33, 0.44, 0.54, 0.35, 0.54, 0.64, 0.45, 0.62, 0.48, 0.26, 0.08, 0.03
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-m10-1-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.7,
+              "cfgWeight": 0.3,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.25,
+              "rawWpm": 296,
+              "wpm": 251,
+              "pitchRangeSt": 13.5,
+              "seconds": 3.35,
+              "wordsOk": true,
+              "heard": "Your phone can find you anywhere on Earth, and it never sends a thing.",
+              "peaks": [
+                0.19, 0.83, 0.54, 0.14, 0.94, 0.83, 0.48, 0.32, 0.96, 0.97, 0.29, 0.6, 0.93, 0.79,
+                0.45, 0.42, 0.39, 0.61, 0.61, 0.62, 0.57, 0.86, 0.71, 0.95, 1, 0.88, 0.63, 0.69,
+                0.32, 0.03, 0.02, 0.03, 0, 0, 0.14, 0.19, 0.26, 0.23, 0.17, 0.72, 0.8, 0.33, 0.78,
+                0.46, 0.18, 0.69, 0.65, 0.39, 0.59, 0.48, 0.02, 0.46, 0.46, 0.27, 0.07, 0.02
+              ]
+            }
           }
         },
         {
@@ -808,8 +2562,50 @@
           "stress": ["exact time"],
           "direction": "Steady and warm; \"over and over\" a touch lighter, like a shrug.",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-m10-2-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.943,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 172,
+              "wpm": 162,
+              "pitchRangeSt": 14.8,
+              "seconds": 5.56,
+              "wordsOk": true,
+              "heard": "About 30 satellites circle above you, each one shouting the exact time over and over.",
+              "peaks": [
+                0.31, 0.99, 0.83, 0.35, 0.95, 1, 0.53, 0.39, 0.97, 0.88, 0.9, 0.63, 0.23, 0.87,
+                0.84, 0.54, 0.47, 0.99, 0.57, 0.21, 0.14, 0.01, 0.01, 0.01, 0.52, 0.5, 0.36, 0.79,
+                0.62, 0.28, 0.9, 0.79, 0.41, 0.42, 0.67, 0.14, 0.17, 0.99, 0.82, 0.38, 0.14, 0.22,
+                0.72, 0.66, 0.3, 0.15, 0.1, 0.52, 1, 0.67, 0.76, 0.44, 0.75, 0.69, 0.15, 0.05
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-m10-2-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.5,
+              "cfgWeight": 0.5,
+              "speed": 0.855,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.3,
+              "rawWpm": 187,
+              "wpm": 160,
+              "pitchRangeSt": 13.7,
+              "seconds": 5.63,
+              "wordsOk": true,
+              "heard": "About 30 satellites circle above you, each one shouting the exact time, over and over.",
+              "peaks": [
+                0.54, 1, 1, 0.42, 1, 1, 0.55, 0.21, 1, 1, 0.57, 0.51, 0.25, 0.16, 0.82, 0.77, 0.32,
+                0.46, 0.78, 0.95, 0.14, 0.12, 0.05, 0.01, 0.2, 0.43, 0.3, 0.52, 0.61, 0.27, 0.56, 1,
+                0.69, 0.59, 0.3, 0.38, 0.14, 0.81, 0.92, 0.11, 0.65, 0.85, 0.7, 0.31, 0.06, 0.01,
+                0.61, 0.94, 0.54, 0.6, 0.57, 0.97, 0.77, 0.51, 0.21, 0.03
+              ]
+            }
           }
         },
         {
@@ -820,8 +2616,50 @@
           "stress": ["clock"],
           "direction": "Slow down, lift on \"where you are\", leave it hanging.",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-m10-3-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 258,
+              "wpm": 219,
+              "pitchRangeSt": 10.1,
+              "seconds": 2.75,
+              "wordsOk": true,
+              "heard": "So, how does a clock tell you where you are?",
+              "peaks": [
+                0.06, 0.13, 0.73, 0.91, 0.76, 0.74, 0.86, 0.61, 0.03, 0, 0, 0.13, 0.28, 0.44, 0.98,
+                0.84, 0.85, 0.57, 0.59, 0.77, 0.95, 0.01, 0.28, 0.07, 0.71, 0.88, 1, 0.81, 0.46,
+                0.14, 0.02, 0.21, 0.21, 0.63, 0.7, 0.61, 0.63, 0.26, 0.46, 0.47, 0.27, 0.68, 0.72,
+                0.8, 0.52, 0.3, 0.46, 0.37, 0.68, 0.71, 0.76, 0.74, 0.5, 0.2, 0.12, 0.03
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-m10-3-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.55,
+              "cfgWeight": 0.4,
+              "speed": 0.85,
+              "pauseBeforeS": 0.1,
+              "pauseAfterS": 0.5,
+              "rawWpm": 353,
+              "wpm": 298,
+              "pitchRangeSt": 13,
+              "seconds": 2.01,
+              "wordsOk": true,
+              "heard": "So how does a clock tell you where you are?",
+              "peaks": [
+                0.02, 0.07, 0.43, 0.49, 0.41, 0.25, 0.3, 0.78, 0.8, 0.59, 0.43, 0.41, 0.21, 0.51,
+                0.47, 0.1, 0.08, 0.21, 0.18, 0.67, 0.8, 1, 0.73, 0.61, 0.52, 0.03, 0, 0.08, 0.11,
+                0.35, 0.59, 0.45, 0.33, 0.27, 0.29, 0.27, 0.21, 0.31, 0.46, 0.48, 0.46, 0.31, 0.27,
+                0.33, 0.3, 0.43, 0.6, 0.66, 0.64, 0.73, 0.53, 0.37, 0.15, 0.03, 0.01, 0.01
+              ]
+            }
           }
         },
         {
@@ -832,8 +2670,50 @@
           "stress": ["delays", "location"],
           "direction": "A beat before it, slower, drop the pitch on \"your location\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-m10-4-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 191,
+              "wpm": 162,
+              "pitchRangeSt": 12.5,
+              "seconds": 3.34,
+              "wordsOk": true,
+              "heard": "The tiny delays between those clocks are your location.",
+              "peaks": [
+                0.11, 0.35, 0.26, 0.35, 0.88, 0.63, 0.55, 0.51, 0.59, 0.87, 0.56, 0.6, 0.67, 0.74,
+                0.43, 0.16, 0.59, 0.39, 0.29, 0.58, 0.51, 0.39, 0.62, 0.59, 0.57, 0.14, 0.09, 0.46,
+                1, 0.9, 0.82, 0.4, 0.18, 0.1, 0.04, 0, 0, 0, 0.45, 0.71, 0.67, 0.81, 0.44, 0.79,
+                0.73, 0.5, 0.44, 0.26, 0.17, 0.45, 0.49, 0.22, 0.17, 0.16, 0.09, 0.03
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-m10-4-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.6,
+              "cfgWeight": 0.35,
+              "speed": 0.85,
+              "pauseBeforeS": 0.45,
+              "pauseAfterS": 0.4,
+              "rawWpm": 189,
+              "wpm": 160,
+              "pitchRangeSt": 11.8,
+              "seconds": 3.37,
+              "wordsOk": true,
+              "heard": "The tiny delays between those clocks are your location.",
+              "peaks": [
+                0.06, 0.57, 0.53, 0.36, 0.3, 0.98, 0.81, 0.48, 0.43, 1, 0.83, 0.43, 0.99, 0.82,
+                0.88, 0.59, 0.15, 0.31, 0.48, 0.21, 0.14, 0.65, 0.71, 0.54, 0.5, 0.83, 0.82, 0.48,
+                0.22, 0.14, 0.5, 0.74, 0.98, 0.93, 0.16, 0.13, 0.15, 0.26, 0.69, 0.74, 0.3, 0.56,
+                0.64, 0.57, 0.55, 0.89, 0.53, 0.23, 0.7, 0.65, 0.51, 0.23, 0.33, 0.26, 0.08, 0.01
+              ]
+            }
           }
         },
         {
@@ -844,14 +2724,62 @@
           "stress": ["without telling you"],
           "direction": "Bright and short, a smile on \"without telling you\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-m10-5-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 220,
+              "wpm": 186,
+              "pitchRangeSt": 9.1,
+              "seconds": 3.54,
+              "wordsOk": true,
+              "heard": "Follow for one more thing your phone does without telling you.",
+              "peaks": [
+                0.05, 0.45, 1, 0.84, 0.56, 0.58, 0.67, 0.63, 0.17, 0.58, 0.59, 0.24, 0.99, 0.85,
+                0.38, 0.35, 0.5, 0.66, 0.7, 0.08, 0.1, 0.51, 0.5, 0.34, 0.38, 0.59, 0.56, 0.06,
+                0.75, 0.84, 0.63, 0.54, 0.33, 0.09, 0.8, 0.84, 0.71, 0.55, 0.21, 0.14, 0.35, 0.42,
+                0.54, 0.74, 0.58, 0.05, 0.14, 0.55, 0.67, 0.35, 0.29, 0.21, 0.12, 0.12, 0.05, 0.02
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-m10-5-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.6,
+              "cfgWeight": 0.4,
+              "speed": 0.85,
+              "pauseBeforeS": 0.2,
+              "pauseAfterS": 0,
+              "rawWpm": 243,
+              "wpm": 206,
+              "pitchRangeSt": 13.3,
+              "seconds": 3.21,
+              "wordsOk": true,
+              "heard": "Follow for one more thing, your phone does without telling you.",
+              "peaks": [
+                0.13, 1, 1, 0.61, 1, 0.71, 0.44, 0.51, 0.45, 0.51, 0.9, 1, 0.47, 0.54, 0.64, 0.89,
+                0.65, 0.26, 0.04, 0.44, 0.5, 0.4, 0.24, 0.1, 0.04, 0.01, 0.05, 0.21, 0.55, 0.39,
+                0.04, 1, 0.95, 0.67, 0.52, 0.7, 0.6, 0.6, 0.56, 0.18, 0.38, 0.38, 0.89, 0.89, 0.48,
+                0.16, 0.7, 0.81, 0.52, 0.56, 0.29, 0.2, 0.21, 0.13, 0.04, 0.01
+              ]
+            }
           }
         }
       ],
       "reads": {
-        "today": null,
-        "directed": null
+        "today": {
+          "file": "/voices-library/r3-m10-read-today.mp3",
+          "seconds": 21.42
+        },
+        "directed": {
+          "file": "/voices-library/r3-m10-read-directed.mp3",
+          "seconds": 20.52
+        }
       }
     },
     {
@@ -881,8 +2809,50 @@
           "stress": ["never sends"],
           "direction": "Quick and bright, a tiny lift on \"anywhere\", hard stop on \"never sends a thing\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-f03-1-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 227,
+              "wpm": 192,
+              "pitchRangeSt": 2.8,
+              "seconds": 4.37,
+              "wordsOk": true,
+              "heard": "Your phone can find you anywhere on earth  and it never sends a thing.",
+              "peaks": [
+                0.86, 1, 0.76, 0.81, 0.97, 0.94, 0.88, 0.74, 0.64, 0.82, 0.48, 0.81, 0.81, 0.79,
+                0.61, 0.72, 0.53, 0.5, 0.59, 0.62, 0.57, 0.45, 0.43, 0.41, 0.41, 0.4, 0.36, 0.39,
+                0.38, 0.26, 0.21, 0.09, 0.01, 0.03, 0.22, 0.49, 0.5, 0.37, 0.59, 0.65, 0.46, 0.56,
+                0.36, 0.26, 0.43, 0.48, 0.47, 0.46, 0.36, 0.03, 0.36, 0.39, 0.39, 0.29, 0.2, 0.01
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-f03-1-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.7,
+              "cfgWeight": 0.3,
+              "speed": 0.852,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.25,
+              "rawWpm": 194,
+              "wpm": 165,
+              "pitchRangeSt": 6.8,
+              "seconds": 5.1,
+              "wordsOk": true,
+              "heard": "Your phone can find you anywhere on Earth and it never sends a thing.",
+              "peaks": [
+                0.43, 1, 0.79, 0.04, 0.97, 0.68, 0.59, 0.31, 0.35, 0.24, 0.53, 0.5, 0.38, 0.3, 0.29,
+                0.01, 1, 1, 0.58, 0.46, 0.28, 0.31, 0.27, 0.45, 0.37, 0.37, 0.28, 0.69, 0.49, 0.34,
+                0.01, 0.03, 0.02, 0.03, 1, 0.75, 0.66, 0.48, 0.69, 0.92, 0.58, 0.56, 0.18, 0.68,
+                0.66, 0.44, 0.51, 0.3, 0.01, 0.9, 0.8, 0.55, 0.32, 0.28, 0.2, 0.01
+              ]
+            }
           }
         },
         {
@@ -893,8 +2863,50 @@
           "stress": ["exact time"],
           "direction": "Steady and warm; \"over and over\" a touch lighter, like a shrug.",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-f03-2-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 1,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 156,
+              "wpm": 156,
+              "pitchRangeSt": 3.2,
+              "seconds": 5.77,
+              "wordsOk": true,
+              "heard": "About 30 satellites circle above you, each one shouting the exact time over and over.",
+              "peaks": [
+                1, 0.92, 0.85, 0.02, 0.77, 0.75, 0.77, 0.29, 0.59, 0.5, 0.47, 0.42, 0.25, 0.53, 0.5,
+                0.45, 0.62, 0.58, 0.57, 0.62, 0.6, 0.36, 0, 0, 0, 0, 0.9, 0.67, 0.65, 0.63, 0.6,
+                0.5, 0.52, 0.48, 0.52, 0.51, 0.48, 0.19, 0.65, 0.4, 0.36, 0.59, 0.5, 0.49, 0.36,
+                0.28, 0.76, 0.74, 0.54, 0.54, 0.56, 0.56, 0.47, 0.39, 0.23, 0.04
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-f03-2-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.5,
+              "cfgWeight": 0.5,
+              "speed": 0.965,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.3,
+              "rawWpm": 166,
+              "wpm": 160,
+              "pitchRangeSt": 4.6,
+              "seconds": 5.61,
+              "wordsOk": true,
+              "heard": "about thirty satellites circle above you, each one shouting the exact time over and  over",
+              "peaks": [
+                0.52, 0.79, 0.61, 0.25, 0.73, 0.63, 0.39, 0.62, 0.54, 0.37, 0.48, 0.29, 0.36, 0.54,
+                0.3, 0.47, 0.46, 0.47, 0.2, 0.34, 0.31, 0.07, 0.05, 0.99, 1, 0.77, 0.88, 0.76, 0.66,
+                0.99, 0.87, 0.6, 0.56, 0.43, 0.27, 0.75, 0.54, 0.22, 0.38, 0.4, 0.45, 0.39, 0.36,
+                0.86, 0.79, 0.51, 0.29, 0.4, 0.49, 0.46, 0.73, 0.64, 0.43, 0.25, 0.22, 0.06
+              ]
+            }
           }
         },
         {
@@ -905,8 +2917,50 @@
           "stress": ["clock"],
           "direction": "Slow down, lift on \"where you are\", leave it hanging.",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-f03-3-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 286,
+              "wpm": 241,
+              "pitchRangeSt": 6.5,
+              "seconds": 2.49,
+              "wordsOk": true,
+              "heard": "So how does a clock tell you where you are?",
+              "peaks": [
+                0.03, 0.15, 0.25, 0.91, 1, 0.75, 0.41, 0.34, 0.49, 0.56, 0.44, 0.44, 0.47, 0.42,
+                0.16, 0.62, 0.6, 0.01, 0.42, 0.31, 0.2, 0.56, 0.53, 0.49, 0.32, 0.29, 0.07, 0.32,
+                0.13, 0.43, 0.49, 0.51, 0.47, 0.48, 0.52, 0.5, 0.42, 0.67, 0.72, 0.73, 0.7, 0.63,
+                0.45, 0.6, 0.53, 0.63, 0.76, 0.64, 0.49, 0.38, 0.31, 0.24, 0.16, 0.07, 0.03, 0.01
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-f03-3-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.55,
+              "cfgWeight": 0.4,
+              "speed": 0.85,
+              "pauseBeforeS": 0.1,
+              "pauseAfterS": 0.5,
+              "rawWpm": 294,
+              "wpm": 249,
+              "pitchRangeSt": 3.5,
+              "seconds": 2.41,
+              "wordsOk": true,
+              "heard": "So how does a clock tell you where you are?",
+              "peaks": [
+                0.05, 0.17, 0.29, 0.91, 1, 0.71, 0.34, 0.55, 0.91, 0.89, 0.84, 0.69, 0.76, 0.17,
+                0.15, 0.73, 0.1, 0.44, 0.16, 0.08, 0.59, 0.55, 0.47, 0.39, 0, 0, 0.33, 0.39, 0.44,
+                0.49, 0.49, 0.48, 0.45, 0.43, 0.46, 0.43, 0.31, 0.46, 0.44, 0.4, 0.39, 0.3, 0.38,
+                0.41, 0.35, 0.32, 0.35, 0.39, 0.37, 0.35, 0.38, 0.33, 0.22, 0.11, 0.01, 0
+              ]
+            }
           }
         },
         {
@@ -917,8 +2971,50 @@
           "stress": ["delays", "location"],
           "direction": "A beat before it, slower, drop the pitch on \"your location\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-f03-4-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.873,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 186,
+              "wpm": 162,
+              "pitchRangeSt": 3.5,
+              "seconds": 3.33,
+              "wordsOk": true,
+              "heard": "The tiny delays between those clocks are your location.",
+              "peaks": [
+                0.12, 0.63, 0.22, 0.4, 0.5, 0.66, 0.68, 0.67, 0.65, 0.62, 0.93, 0.94, 0.58, 1, 0.97,
+                0.94, 0.82, 0.76, 0.24, 0.04, 0.72, 0.5, 0.22, 0.69, 0.78, 0.72, 0.7, 0.55, 0.43,
+                0.16, 0.19, 0.15, 0.56, 0.6, 0.35, 0.18, 0.21, 0.11, 0.43, 0.49, 0.48, 0.5, 0.56,
+                0.54, 0.57, 0.51, 0.29, 0.11, 0.44, 0.38, 0.31, 0.21, 0.24, 0.2, 0.1, 0
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-f03-4-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.6,
+              "cfgWeight": 0.35,
+              "speed": 0.85,
+              "pauseBeforeS": 0.45,
+              "pauseAfterS": 0.4,
+              "rawWpm": 166,
+              "wpm": 140,
+              "pitchRangeSt": 4.9,
+              "seconds": 3.85,
+              "wordsOk": true,
+              "heard": "The tiny delays between those clocks are your location.",
+              "peaks": [
+                1, 0.94, 0.34, 0.37, 0.32, 0.18, 0.44, 0.7, 0.84, 0.79, 0.37, 0.46, 0.39, 0.47,
+                0.49, 0.41, 0.1, 0.56, 0.33, 0.46, 0.51, 0.49, 0.47, 0.27, 0.48, 0.42, 0.43, 0.19,
+                0.26, 0.16, 0.6, 0.58, 0.37, 0.19, 0.48, 0.4, 0.3, 0.23, 0.37, 0.37, 0.39, 0.4,
+                0.41, 0.39, 0.33, 0.1, 0.47, 0.51, 0.35, 0.29, 0.35, 0.38, 0.34, 0.3, 0.18, 0
+              ]
+            }
           }
         },
         {
@@ -929,14 +3025,62 @@
           "stress": ["without telling you"],
           "direction": "Bright and short, a smile on \"without telling you\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-f03-5-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 221,
+              "wpm": 187,
+              "pitchRangeSt": 2.7,
+              "seconds": 3.53,
+              "wordsOk": true,
+              "heard": "Follow for one more thing your phone does without telling you?",
+              "peaks": [
+                0.05, 1, 1, 0.73, 0.59, 0.54, 0.41, 0.14, 0.06, 0.67, 0.69, 0.57, 0.68, 0.63, 0.64,
+                0.63, 0.52, 0.4, 0.11, 0.04, 0.46, 0.4, 0.39, 0.37, 0.33, 0.17, 0.05, 0.44, 0.46,
+                0.44, 0.4, 0.38, 0.53, 0.47, 0.38, 0.29, 0.24, 0.16, 0.33, 0.16, 0.41, 0.37, 0.31,
+                0.01, 0.19, 0.37, 0.38, 0.28, 0.29, 0.3, 0.29, 0.27, 0.22, 0.17, 0.08, 0
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-f03-5-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.6,
+              "cfgWeight": 0.4,
+              "speed": 0.85,
+              "pauseBeforeS": 0.2,
+              "pauseAfterS": 0,
+              "rawWpm": 202,
+              "wpm": 172,
+              "pitchRangeSt": 6.4,
+              "seconds": 3.84,
+              "wordsOk": true,
+              "heard": "Follow for one more thing your phone does  without telling you.",
+              "peaks": [
+                0.05, 1, 0.9, 0.82, 0.6, 0.43, 0.41, 0.24, 0.02, 0.45, 0.46, 0.28, 0.29, 0.69, 0.72,
+                0.59, 0.6, 0.56, 0.52, 0.4, 0.02, 0.67, 0.49, 0.43, 0.32, 0.29, 0.28, 0.24, 0.31,
+                0.29, 0.05, 0.48, 0.42, 0.45, 0.46, 0.45, 0.33, 0.27, 0.18, 0.27, 0.28, 0.29, 0.29,
+                0.27, 0.21, 0.17, 0.19, 0.27, 0.25, 0.24, 0.26, 0.24, 0.2, 0.17, 0.12, 0
+              ]
+            }
           }
         }
       ],
       "reads": {
-        "today": null,
-        "directed": null
+        "today": {
+          "file": "/voices-library/r3-f03-read-today.mp3",
+          "seconds": 21.64
+        },
+        "directed": {
+          "file": "/voices-library/r3-f03-read-directed.mp3",
+          "seconds": 23.76
+        }
       }
     },
     {
@@ -966,8 +3110,50 @@
           "stress": ["never sends"],
           "direction": "Quick and bright, a tiny lift on \"anywhere\", hard stop on \"never sends a thing\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-f05-1-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 197,
+              "wpm": 167,
+              "pitchRangeSt": 3.5,
+              "seconds": 5.03,
+              "wordsOk": true,
+              "heard": "Your phone can find you anywhere on earth  and it never sends a thing.",
+              "peaks": [
+                0.6, 0.7, 0.45, 0.14, 1, 0.87, 0.62, 0.59, 0.41, 0.58, 0.55, 0.65, 0.66, 0.63, 0.44,
+                0.33, 0.16, 0.65, 0.62, 0.55, 0.6, 0.59, 0.51, 0.43, 0.53, 0.42, 0.33, 0.3, 0.24,
+                0.07, 0.04, 0.07, 0.04, 0.02, 0.01, 0, 0.07, 0.64, 0.68, 0.8, 0.61, 0.93, 0.98,
+                0.76, 0.48, 0.59, 0.71, 0.6, 0.72, 0.43, 0.57, 0.6, 0.53, 0.3, 0.24, 0
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-f05-1-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.7,
+              "cfgWeight": 0.3,
+              "speed": 0.949,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.25,
+              "rawWpm": 174,
+              "wpm": 165,
+              "pitchRangeSt": 6.1,
+              "seconds": 5.08,
+              "wordsOk": true,
+              "heard": "Your phone can find you anywhere on Earth and it never sends a thing.",
+              "peaks": [
+                0.61, 0.71, 0.31, 0.36, 0.77, 0.85, 0.63, 0.67, 0.48, 0.52, 0.45, 0.69, 0.7, 0.39,
+                0.29, 0.12, 0.52, 0.88, 0.73, 0.73, 0.93, 1, 0.88, 0.85, 0.55, 0.59, 0.65, 0.73,
+                0.82, 0.62, 0.24, 0.13, 0.04, 0.07, 0.06, 0.03, 0.7, 0.56, 0.45, 0.52, 0.72, 0.76,
+                0.71, 0.84, 0.23, 0.55, 0.64, 0.58, 0.7, 0.7, 0.13, 0.8, 0.61, 0.42, 0.3, 0.01
+              ]
+            }
           }
         },
         {
@@ -978,8 +3164,50 @@
           "stress": ["exact time"],
           "direction": "Steady and warm; \"over and over\" a touch lighter, like a shrug.",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-f05-2-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 1,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 144,
+              "wpm": 144,
+              "pitchRangeSt": 3.9,
+              "seconds": 6.26,
+              "wordsOk": true,
+              "heard": "about 30 satellites circle above you, each one shouting the exact time over and over.",
+              "peaks": [
+                0.78, 1, 0.84, 0.06, 0.94, 0.99, 0.86, 0.73, 0.35, 0.86, 0.82, 0.55, 0.57, 0.35, 1,
+                0.61, 0.61, 0.62, 0.8, 0.2, 0.39, 0.29, 0.13, 0.01, 0, 0, 0.86, 0.9, 0.53, 0.74,
+                0.54, 0.76, 0.79, 0.77, 0.58, 0.57, 0.51, 0.76, 0.74, 0.31, 0.28, 0.59, 0.56, 0.48,
+                0.1, 0.21, 0.75, 0.46, 0.76, 0.54, 0.52, 0.48, 0.58, 0.47, 0.32, 0.07
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-f05-2-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.5,
+              "cfgWeight": 0.5,
+              "speed": 1.079,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.3,
+              "rawWpm": 148,
+              "wpm": 160,
+              "pitchRangeSt": 6.5,
+              "seconds": 5.63,
+              "wordsOk": true,
+              "heard": "about 30 satellites circle above you, each one shouting the exact time, over and over.",
+              "peaks": [
+                0.59, 0.59, 0.53, 0.02, 0.59, 0.61, 0.5, 0.74, 0.75, 0.6, 0.5, 0.37, 0.23, 0.75,
+                0.43, 0.65, 0.53, 0.55, 0.46, 0.44, 0.27, 0.03, 0.02, 0.8, 0.96, 0.51, 0.85, 0.66,
+                0.74, 1, 0.68, 0.63, 0.42, 0.2, 0.86, 0.98, 0.23, 0.51, 0.54, 0.51, 0.01, 0.01,
+                0.02, 1, 0.67, 0.46, 0.59, 0.48, 0.61, 0.63, 0.53, 0.53, 0.22, 0.37, 0.31, 0.03
+              ]
+            }
           }
         },
         {
@@ -990,8 +3218,50 @@
           "stress": ["clock"],
           "direction": "Slow down, lift on \"where you are\", leave it hanging.",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-f05-3-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 290,
+              "wpm": 246,
+              "pitchRangeSt": 4.1,
+              "seconds": 2.44,
+              "wordsOk": true,
+              "heard": "So how does a clock tell you where you are?",
+              "peaks": [
+                0.02, 0.18, 0.2, 0.74, 1, 0.86, 0.44, 0.41, 0.44, 0.86, 0.84, 0.91, 0.87, 0.98,
+                0.59, 0.37, 0.84, 0.04, 0.38, 0.13, 0.55, 0.75, 0.62, 0.54, 0.35, 0.24, 0, 0.27,
+                0.17, 0.58, 0.69, 0.69, 0.64, 0.61, 0.52, 0.6, 0.54, 0.34, 0.61, 0.62, 0.6, 0.52,
+                0.46, 0.45, 0.35, 0.53, 0.5, 0.43, 0.42, 0.41, 0.26, 0.17, 0.12, 0.07, 0.02, 0
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-f05-3-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.55,
+              "cfgWeight": 0.4,
+              "speed": 0.85,
+              "pauseBeforeS": 0.1,
+              "pauseAfterS": 0.5,
+              "rawWpm": 172,
+              "wpm": 146,
+              "pitchRangeSt": 7.7,
+              "seconds": 4.12,
+              "wordsOk": true,
+              "heard": "So, how does a clock tell you where you are?",
+              "peaks": [
+                0.2, 0.28, 0.53, 0.62, 0.54, 0.41, 0.35, 0.47, 0.55, 0.27, 0.01, 0, 0, 0, 0, 0,
+                0.11, 0.93, 1, 0.86, 0.53, 0.38, 0.68, 0.62, 0.92, 0.8, 0.86, 0.99, 0.47, 0.16,
+                0.79, 0.99, 0.59, 0.45, 0.65, 0.19, 0.41, 0.66, 0.6, 0.59, 0.62, 0.77, 0.68, 0.82,
+                0.65, 0.53, 0.76, 0.82, 0.82, 1, 0.57, 0.59, 0.56, 0.34, 0.2, 0.01
+              ]
+            }
           }
         },
         {
@@ -1002,8 +3272,50 @@
           "stress": ["delays", "location"],
           "direction": "A beat before it, slower, drop the pitch on \"your location\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-f05-4-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.939,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 173,
+              "wpm": 163,
+              "pitchRangeSt": 5,
+              "seconds": 3.32,
+              "wordsOk": true,
+              "heard": "The tiny delays between those clocks are your location.",
+              "peaks": [
+                0.27, 0.81, 0.44, 0.46, 0.38, 0.78, 0.92, 0.92, 1, 0.97, 0.34, 1, 0.83, 0.84, 0.76,
+                0.63, 0.51, 0.22, 0.51, 0.32, 0.26, 0.67, 0.71, 0.68, 0.67, 0.71, 0.5, 0.26, 0.31,
+                0.13, 0.63, 0.65, 0.51, 0.35, 0.39, 0.24, 0.33, 0.59, 0.57, 0.51, 0.6, 0.6, 0.56,
+                0.69, 0.67, 0.34, 0.2, 0.62, 0.57, 0.4, 0.45, 0.49, 0.42, 0.25, 0.17, 0
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-f05-4-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.6,
+              "cfgWeight": 0.35,
+              "speed": 0.85,
+              "pauseBeforeS": 0.45,
+              "pauseAfterS": 0.4,
+              "rawWpm": 165,
+              "wpm": 140,
+              "pitchRangeSt": 6.3,
+              "seconds": 3.87,
+              "wordsOk": true,
+              "heard": "The tiny delays between those clocks are your location.",
+              "peaks": [
+                0.32, 1, 0.54, 0.39, 0.54, 0.84, 0.83, 0.92, 0.78, 0.86, 0.75, 0.83, 0.81, 0.79,
+                0.23, 0.63, 0.38, 0.65, 0.73, 0.74, 0.63, 0.64, 0.8, 0.58, 0.23, 0.22, 0.67, 0.65,
+                0.39, 0.3, 0.21, 0.07, 0.01, 0.51, 0.45, 0.46, 0.34, 0.17, 0.53, 0.51, 0.55, 0.59,
+                0.5, 0.52, 0.61, 0.43, 0.51, 0.47, 0.44, 0.4, 0.32, 0.38, 0.43, 0.36, 0.16, 0
+              ]
+            }
           }
         },
         {
@@ -1014,14 +3326,62 @@
           "stress": ["without telling you"],
           "direction": "Bright and short, a smile on \"without telling you\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-f05-5-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 194,
+              "wpm": 165,
+              "pitchRangeSt": 4.3,
+              "seconds": 4,
+              "wordsOk": true,
+              "heard": "Follow for one more thing your phone does without telling you.",
+              "peaks": [
+                0.06, 0.16, 1, 0.95, 0.88, 0.79, 0.81, 0.69, 0.54, 0.16, 0.68, 0.68, 0.39, 0.65,
+                0.78, 0.81, 0.67, 0.65, 0.7, 0.62, 0.32, 0.34, 0.67, 0.68, 0.56, 0.56, 0.49, 0.49,
+                0.3, 0.13, 0.94, 0.89, 0.72, 0.73, 0.56, 0.66, 0.53, 0.5, 0.41, 0.28, 0.54, 0.53,
+                0.56, 0.52, 0.3, 0.27, 0.59, 0.52, 0.57, 0.55, 0.56, 0.51, 0.45, 0.36, 0.21, 0
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-f05-5-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.6,
+              "cfgWeight": 0.4,
+              "speed": 0.932,
+              "pauseBeforeS": 0.2,
+              "pauseAfterS": 0,
+              "rawWpm": 161,
+              "wpm": 150,
+              "pitchRangeSt": 5.4,
+              "seconds": 4.4,
+              "wordsOk": true,
+              "heard": "Follow for one more thing your phone does without telling you.",
+              "peaks": [
+                0.05, 0.58, 0.54, 0.54, 0.55, 0.4, 0.28, 0.4, 0.36, 0.19, 0.65, 0.74, 0.53, 0.58,
+                0.51, 0.44, 0.19, 0.46, 0.44, 0.41, 0.22, 0.21, 0, 0.01, 0.01, 0.28, 0.66, 0.8,
+                0.65, 0.1, 1, 0.94, 0.59, 0.53, 0.36, 0.34, 0.4, 0.33, 0.17, 0.4, 0.36, 0.41, 0.49,
+                0.5, 0.22, 0.22, 0.45, 0.51, 0.52, 0.54, 0.44, 0.41, 0.35, 0.31, 0.21, 0.01
+              ]
+            }
           }
         }
       ],
       "reads": {
-        "today": null,
-        "directed": null
+        "today": {
+          "file": "/voices-library/r3-f05-read-today.mp3",
+          "seconds": 23.24
+        },
+        "directed": {
+          "file": "/voices-library/r3-f05-read-directed.mp3",
+          "seconds": 26.06
+        }
       }
     },
     {
@@ -1051,8 +3411,50 @@
           "stress": ["never sends"],
           "direction": "Quick and bright, a tiny lift on \"anywhere\", hard stop on \"never sends a thing\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-f08-1-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 218,
+              "wpm": 185,
+              "pitchRangeSt": 11,
+              "seconds": 4.55,
+              "wordsOk": true,
+              "heard": "Your phone can find you anywhere on Earth and it never sends a thing.",
+              "peaks": [
+                0.4, 1, 0.94, 0.52, 0.1, 0.91, 0.59, 0.6, 0.55, 0.73, 0.74, 0.56, 1, 0.84, 0.58,
+                0.66, 0.56, 0.53, 0.48, 0.58, 0.63, 0.62, 0.65, 0.69, 0.57, 0.54, 0.43, 0.63, 0.61,
+                0.57, 0.37, 0.08, 0.02, 0.04, 0.03, 0.02, 0.67, 0.81, 0.63, 0.63, 0.84, 0.84, 0.83,
+                0.83, 0.7, 0.25, 0.75, 0.55, 0.53, 0.53, 0.77, 0.73, 0.53, 0.36, 0.22, 0.08
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-f08-1-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.7,
+              "cfgWeight": 0.3,
+              "speed": 1.1,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.25,
+              "rawWpm": 137,
+              "wpm": 151,
+              "pitchRangeSt": 13.3,
+              "seconds": 5.57,
+              "wordsOk": true,
+              "heard": "Your phone can find you anywhere on Earth, and it never sends a thing.",
+              "peaks": [
+                0.54, 0.8, 0.59, 0.05, 0.89, 0.51, 0.39, 0.45, 0.03, 0.02, 0.67, 0.54, 0.97, 0.6,
+                0.53, 0.64, 0.19, 1, 0.54, 0.68, 0.48, 0.54, 0.66, 0.47, 0.51, 0.39, 0.1, 0.08,
+                0.06, 0.67, 0.75, 1, 0.58, 0.32, 0.15, 0.01, 0.45, 0.53, 0.68, 0.49, 0.48, 0.33,
+                0.15, 0.57, 0.58, 0.53, 0.32, 0.49, 0.39, 0.02, 0.01, 0.59, 0.59, 0.5, 0.21, 0.07
+              ]
+            }
           }
         },
         {
@@ -1063,8 +3465,50 @@
           "stress": ["exact time"],
           "direction": "Steady and warm; \"over and over\" a touch lighter, like a shrug.",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-f08-2-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 1,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 155,
+              "wpm": 155,
+              "pitchRangeSt": 10.5,
+              "seconds": 5.82,
+              "wordsOk": true,
+              "heard": "About 30 satellites circle above you, each one shouting the exact time over and over.",
+              "peaks": [
+                0.81, 0.86, 0.62, 0.05, 1, 0.77, 0.72, 0.24, 0.67, 0.67, 0.78, 0.63, 0.22, 0.82,
+                0.69, 0.84, 0.73, 0.85, 0.8, 0.46, 0.61, 0.57, 0.08, 0.07, 0.03, 0.83, 0.77, 0.28,
+                0.86, 0.59, 0.36, 0.67, 0.67, 0.76, 0.67, 0.66, 0.29, 0.96, 0.76, 0.4, 0.58, 0.57,
+                0.53, 0.47, 0, 0.93, 0.86, 0.72, 0.57, 0.5, 0.56, 0.77, 0.63, 0.46, 0.4, 0.09
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-f08-2-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.5,
+              "cfgWeight": 0.5,
+              "speed": 1.1,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.3,
+              "rawWpm": 121,
+              "wpm": 133,
+              "pitchRangeSt": 9.9,
+              "seconds": 6.78,
+              "wordsOk": true,
+              "heard": "About 30 satellites circle above you, each one shouting the exact time, over and over.",
+              "peaks": [
+                0.87, 0.95, 1, 0.49, 0.98, 0.75, 0.4, 0.17, 0.64, 0.65, 0.57, 0.36, 0.23, 0.64,
+                0.61, 0.54, 0.84, 0.61, 0.39, 0.25, 0.04, 0.04, 0.66, 0.65, 0.44, 0.73, 0.55, 0.48,
+                0.66, 0.59, 0.56, 0.43, 0.34, 0.21, 0.68, 0.54, 0.25, 0.55, 0.5, 0.37, 0.27, 0.05,
+                0.05, 0.76, 0.8, 0.58, 0.44, 0.17, 0.02, 0.66, 0.72, 0.69, 0.7, 0.41, 0.28, 0.1
+              ]
+            }
           }
         },
         {
@@ -1075,8 +3519,50 @@
           "stress": ["clock"],
           "direction": "Slow down, lift on \"where you are\", leave it hanging.",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-f08-3-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 275,
+              "wpm": 233,
+              "pitchRangeSt": 11.3,
+              "seconds": 2.58,
+              "wordsOk": true,
+              "heard": "So how does a clock tell you where you are?",
+              "peaks": [
+                0.03, 0.1, 0.13, 1, 0.77, 0.63, 0.3, 0.31, 0.37, 0.39, 0.36, 0.39, 0.4, 0.14, 0.53,
+                0.48, 0.12, 0.09, 0.03, 0.59, 0.64, 0.6, 0.51, 0.24, 0.13, 0.19, 0.37, 0.53, 0.56,
+                0.56, 0.38, 0.37, 0.5, 0.5, 0.46, 0.2, 0.46, 0.59, 0.54, 0.58, 0.46, 0.36, 0.38,
+                0.3, 0.68, 0.53, 0.39, 0.34, 0.39, 0.31, 0.21, 0.18, 0.11, 0.06, 0.01, 0
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-f08-3-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.55,
+              "cfgWeight": 0.4,
+              "speed": 0.85,
+              "pauseBeforeS": 0.1,
+              "pauseAfterS": 0.5,
+              "rawWpm": 203,
+              "wpm": 173,
+              "pitchRangeSt": 9.2,
+              "seconds": 3.47,
+              "wordsOk": true,
+              "heard": "So how does a clock tell you where you are?",
+              "peaks": [
+                0.11, 0.26, 0.92, 0.94, 0.72, 0.45, 0.51, 0.74, 0.85, 0.65, 0.99, 1, 0.8, 0.64,
+                0.58, 0.14, 0.36, 0.06, 0.74, 0.67, 0.49, 0.54, 0.38, 0.2, 0.42, 0.02, 0.05, 0.05,
+                0.03, 0.29, 0.32, 0.65, 0.8, 0.74, 0.73, 0.52, 0.45, 0.45, 0.43, 0.47, 0.55, 0.49,
+                0.48, 0.53, 0.54, 0.61, 0.6, 0.37, 0.71, 0.68, 0.67, 0.43, 0.33, 0.21, 0.09, 0.01
+              ]
+            }
           }
         },
         {
@@ -1087,8 +3573,50 @@
           "stress": ["delays", "location"],
           "direction": "A beat before it, slower, drop the pitch on \"your location\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-f08-4-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.951,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 170,
+              "wpm": 162,
+              "pitchRangeSt": 9.4,
+              "seconds": 3.33,
+              "wordsOk": true,
+              "heard": "The tiny delays between those clocks are your location.",
+              "peaks": [
+                0.27, 1, 0.2, 0.43, 0.22, 0.58, 0.62, 0.61, 0.69, 0.65, 0.85, 0.7, 0.57, 0.76, 0.7,
+                0.59, 0.25, 0.58, 0.79, 0.22, 0.63, 0.62, 0.57, 0.5, 0.69, 0.72, 0.68, 0.18, 0.21,
+                0.08, 0.93, 0.95, 0.72, 0.59, 0.17, 0.14, 0.88, 0.94, 0.64, 0.59, 0.71, 0.73, 0.85,
+                0.85, 0.52, 0.23, 0.69, 0.7, 0.6, 0.28, 0.5, 0.46, 0.32, 0.18, 0.09, 0
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-f08-4-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.6,
+              "cfgWeight": 0.35,
+              "speed": 1,
+              "pauseBeforeS": 0.45,
+              "pauseAfterS": 0.4,
+              "rawWpm": 135,
+              "wpm": 135,
+              "pitchRangeSt": 9,
+              "seconds": 3.99,
+              "wordsOk": true,
+              "heard": "The tiny delays between those clocks are your location.",
+              "peaks": [
+                0.27, 0.52, 0.01, 0.35, 0.28, 0.53, 0.62, 0.62, 0.66, 0.71, 0.56, 0.76, 0.62, 0.71,
+                0.65, 0.66, 0.17, 0.59, 0.3, 0.4, 0.37, 0.43, 0.5, 0.56, 0.64, 0.5, 0.12, 0.56,
+                0.63, 0.53, 0.36, 0.21, 0.18, 0.02, 0.02, 0.02, 0.01, 1, 0.51, 0.32, 0.21, 0.44,
+                0.56, 0.54, 0.56, 0.65, 0.55, 0.21, 0.45, 0.44, 0.33, 0.37, 0.32, 0.27, 0.17, 0
+              ]
+            }
           }
         },
         {
@@ -1099,14 +3627,62 @@
           "stress": ["without telling you"],
           "direction": "Bright and short, a smile on \"without telling you\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/r3-f08-5-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 211,
+              "wpm": 178,
+              "pitchRangeSt": 11.1,
+              "seconds": 3.7,
+              "wordsOk": true,
+              "heard": "Follow for one more thing your phone does without telling you.",
+              "peaks": [
+                0.04, 0.08, 1, 0.82, 0.5, 0.53, 0.79, 0.62, 0.54, 0.31, 0.59, 0.87, 0.61, 0.27,
+                0.87, 0.8, 0.62, 0.54, 0.64, 0.64, 0.64, 0.55, 0.34, 0.06, 0.68, 0.57, 0.51, 0.49,
+                0.52, 0.3, 0.04, 0.9, 0.74, 0.58, 0.55, 0.41, 0.67, 0.64, 0.6, 0.53, 0.2, 0.6, 0.6,
+                0.7, 0.71, 0.31, 0.25, 0.48, 0.54, 0.46, 0.43, 0.41, 0.38, 0.37, 0.28, 0.12
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/r3-f08-5-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.6,
+              "cfgWeight": 0.4,
+              "speed": 1,
+              "pauseBeforeS": 0.2,
+              "pauseAfterS": 0,
+              "rawWpm": 155,
+              "wpm": 155,
+              "pitchRangeSt": 9.6,
+              "seconds": 4.27,
+              "wordsOk": true,
+              "heard": "Follow for one more thing.  Your phone does without telling you.",
+              "peaks": [
+                0.07, 0.1, 1, 0.74, 0.63, 0.61, 0.46, 0.35, 0.58, 0.45, 0.29, 0.52, 0.62, 0.62,
+                0.52, 0.43, 0.5, 0.44, 0.35, 0.02, 0.51, 0.44, 0.28, 0.22, 0.13, 0.01, 0.01, 0.02,
+                0.03, 0.54, 0.79, 0.76, 0.53, 0.1, 0.64, 0.58, 0.56, 0.51, 0.55, 0.44, 0.35, 0.18,
+                0.49, 0.47, 0.5, 0.45, 0.37, 0.44, 0.45, 0.43, 0.42, 0.34, 0.29, 0.25, 0.15, 0.01
+              ]
+            }
           }
         }
       ],
       "reads": {
-        "today": null,
-        "directed": null
+        "today": {
+          "file": "/voices-library/r3-f08-read-today.mp3",
+          "seconds": 22.14
+        },
+        "directed": {
+          "file": "/voices-library/r3-f08-read-directed.mp3",
+          "seconds": 27.03
+        }
       }
     },
     {
@@ -1136,8 +3712,50 @@
           "stress": ["never sends"],
           "direction": "Quick and bright, a tiny lift on \"anywhere\", hard stop on \"never sends a thing\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/design-f2-1-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 211,
+              "wpm": 179,
+              "pitchRangeSt": 5.1,
+              "seconds": 4.7,
+              "wordsOk": true,
+              "heard": "Your phone can find you anywhere on Earth, and it never sends a thing.",
+              "peaks": [
+                0.65, 0.82, 0.15, 1, 0.86, 0.69, 0.64, 0.49, 0.57, 0.38, 0.62, 0.76, 0.63, 0.53,
+                0.53, 0.47, 0.63, 0.63, 0.67, 0.78, 0.62, 0.56, 0.57, 0.51, 0.36, 0.35, 0.34, 0.19,
+                0.02, 0, 0, 0, 0, 0, 0, 0, 0.51, 0.49, 0.36, 0.53, 0.64, 0.41, 0.51, 0.1, 0.3, 0.42,
+                0.44, 0.4, 0.32, 0.19, 0.35, 0.4, 0.3, 0.18, 0.09, 0.01
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/design-f2-1-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.7,
+              "cfgWeight": 0.3,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.25,
+              "rawWpm": 265,
+              "wpm": 225,
+              "pitchRangeSt": 5.9,
+              "seconds": 3.73,
+              "wordsOk": true,
+              "heard": "Your phone can find you anywhere on Earth and it never sends a thing.",
+              "peaks": [
+                0.27, 0.38, 0.26, 0.62, 0.81, 0.73, 0.73, 0.43, 0.44, 0.37, 0.79, 0.81, 0.61, 0.48,
+                0.45, 0.46, 0.4, 0.85, 1, 0.89, 0.77, 0.5, 0.63, 0.74, 0.82, 0.6, 0.37, 0.47, 0.43,
+                0.36, 0.08, 0.07, 0.44, 0.48, 0.54, 0.43, 0.32, 0.46, 0.55, 0.76, 0.82, 0.35, 0.53,
+                0.19, 0.48, 0.55, 0.44, 0.32, 0.31, 0.01, 0.47, 0.41, 0.24, 0.14, 0.07, 0
+              ]
+            }
           }
         },
         {
@@ -1148,8 +3766,50 @@
           "stress": ["exact time"],
           "direction": "Steady and warm; \"over and over\" a touch lighter, like a shrug.",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/design-f2-2-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 1,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 147,
+              "wpm": 147,
+              "pitchRangeSt": 6.3,
+              "seconds": 6.12,
+              "wordsOk": true,
+              "heard": "About 30 satellites circle above you, each one shouting the exact time,  over and over.",
+              "peaks": [
+                0.91, 1, 0.81, 0.76, 0.9, 0.73, 0.27, 1, 0.93, 1, 0.69, 0.07, 0.72, 0.57, 0.69,
+                0.95, 0.98, 0.3, 0.33, 0.15, 0, 0, 0, 0, 0.86, 0.84, 0.73, 0.85, 0.52, 1, 1, 0.61,
+                0.56, 0.57, 0.16, 0.94, 0.88, 0.18, 0.46, 0.5, 0.45, 0.25, 0.02, 0, 0.48, 0.75,
+                0.54, 0.3, 0.17, 0.53, 0.51, 0.56, 0.5, 0.3, 0.15, 0.04
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/design-f2-2-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.5,
+              "cfgWeight": 0.5,
+              "speed": 0.948,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.3,
+              "rawWpm": 169,
+              "wpm": 160,
+              "pitchRangeSt": 5.2,
+              "seconds": 5.61,
+              "wordsOk": true,
+              "heard": "About 30 satellites circle above you, each one shouting the exact time, over and over.",
+              "peaks": [
+                0.74, 1, 0.76, 0.78, 0.84, 0.94, 0.23, 0.82, 0.83, 0.84, 0.79, 0.24, 0.14, 0.57,
+                0.4, 0.62, 0.56, 0.9, 0.4, 0.41, 0.34, 0.03, 0, 0.01, 0.7, 0.58, 0.55, 0.83, 0.63,
+                0.72, 1, 0.71, 0.72, 0.54, 0.57, 0.1, 0.98, 0.85, 0, 0.35, 0.6, 0.5, 0.36, 0.18,
+                0.12, 1, 0.7, 0.77, 0.63, 0.63, 0.62, 0.73, 0.68, 0.45, 0.36, 0.08
+              ]
+            }
           }
         },
         {
@@ -1160,8 +3820,50 @@
           "stress": ["clock"],
           "direction": "Slow down, lift on \"where you are\", leave it hanging.",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/design-f2-3-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 283,
+              "wpm": 241,
+              "pitchRangeSt": 6.1,
+              "seconds": 2.49,
+              "wordsOk": true,
+              "heard": "So how does a clock tell you where you are?",
+              "peaks": [
+                0.04, 0.33, 0.77, 0.69, 0.42, 0.43, 0.71, 0.72, 0.62, 0.83, 0.54, 0.65, 0.92, 0.04,
+                0.25, 0.1, 0.3, 1, 0.99, 0.63, 0.12, 0.19, 0.08, 0.2, 0.1, 0.34, 0.68, 0.71, 0.74,
+                0.56, 0.48, 0.69, 0.73, 0.7, 0.34, 0.83, 0.73, 0.69, 0.66, 0.64, 0.37, 0.55, 0.64,
+                0.49, 0.71, 0.71, 0.55, 0.56, 0.63, 0.55, 0.26, 0.18, 0.09, 0.07, 0.01, 0
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/design-f2-3-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 23,
+              "exaggeration": 0.55,
+              "cfgWeight": 0.4,
+              "speed": 0.85,
+              "pauseBeforeS": 0.1,
+              "pauseAfterS": 0.5,
+              "rawWpm": 373,
+              "wpm": 314,
+              "pitchRangeSt": 8.2,
+              "seconds": 1.91,
+              "wordsOk": true,
+              "heard": "So how does a clock tell you where you are?",
+              "peaks": [
+                0.05, 0.1, 0.7, 0.6, 0.39, 0.43, 0.74, 1, 0.96, 0.68, 0.68, 0.23, 0.53, 0.6, 0.02,
+                0.31, 0.11, 0.21, 0.55, 0.86, 0.82, 0.48, 0, 0.12, 0.22, 0.12, 0.35, 0.52, 0.52,
+                0.49, 0.39, 0.48, 0.48, 0.43, 0.46, 0.62, 0.6, 0.62, 0.6, 0.51, 0.47, 0.44, 0.37,
+                0.62, 0.75, 0.83, 0.8, 0.85, 0.5, 0.25, 0.23, 0.13, 0.11, 0.03, 0, 0
+              ]
+            }
           }
         },
         {
@@ -1172,8 +3874,50 @@
           "stress": ["delays", "location"],
           "direction": "A beat before it, slower, drop the pitch on \"your location\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/design-f2-4-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.885,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 183,
+              "wpm": 162,
+              "pitchRangeSt": 7.4,
+              "seconds": 3.33,
+              "wordsOk": true,
+              "heard": "The tiny delays between those clocks are your location.",
+              "peaks": [
+                0.06, 0.64, 0.19, 0.22, 0.44, 0.68, 0.75, 0.74, 0.72, 0.64, 0.79, 0.64, 0.59, 0.87,
+                0.86, 0.7, 0.64, 0.07, 0.58, 0.26, 0.21, 0.51, 0.67, 0.63, 0.63, 0.69, 0.59, 0.52,
+                0.1, 0.11, 0.05, 0.99, 1, 0.84, 0.19, 0.1, 0.49, 0.65, 0.53, 0.69, 0.74, 0.53, 0.65,
+                0.55, 0.06, 0.33, 0.39, 0.47, 0.3, 0.14, 0.28, 0.34, 0.17, 0.12, 0.04, 0
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/design-f2-4-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.6,
+              "cfgWeight": 0.35,
+              "speed": 0.85,
+              "pauseBeforeS": 0.45,
+              "pauseAfterS": 0.4,
+              "rawWpm": 164,
+              "wpm": 139,
+              "pitchRangeSt": 5.9,
+              "seconds": 3.88,
+              "wordsOk": true,
+              "heard": "The tiny delays between those clocks are your location.",
+              "peaks": [
+                0.57, 0.76, 0.3, 0.22, 0.47, 0.7, 0.75, 0.67, 0.65, 0.41, 0.67, 0.51, 0.76, 0.79,
+                0.72, 0.46, 0.1, 0.37, 0.16, 0.52, 0.57, 0.55, 0.74, 0.79, 0.71, 0.13, 0.12, 0.53,
+                0.86, 0.75, 0.44, 0.2, 0.05, 0.02, 0, 0.07, 0.92, 0.88, 0.42, 0.22, 0.57, 0.9, 1,
+                0.67, 0.67, 0.64, 0.31, 0.31, 0.34, 0.31, 0.16, 0.22, 0.32, 0.19, 0.07, 0
+              ]
+            }
           }
         },
         {
@@ -1184,14 +3928,62 @@
           "stress": ["without telling you"],
           "direction": "Bright and short, a smile on \"without telling you\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/design-f2-5-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 237,
+              "wpm": 202,
+              "pitchRangeSt": 6.4,
+              "seconds": 3.27,
+              "wordsOk": true,
+              "heard": "Follow for one more thing your phone does without telling you.",
+              "peaks": [
+                0.82, 1, 0.97, 0.77, 0.81, 0.64, 0.07, 0.68, 0.67, 0.59, 0.73, 0.84, 0.65, 0.56,
+                0.59, 0.59, 0.6, 0.45, 0.01, 0.65, 0.6, 0.6, 0.59, 0.58, 0.54, 0.43, 0.04, 0.68,
+                0.69, 0.51, 0.5, 0.5, 0.56, 0.76, 0.72, 0.44, 0.27, 0.42, 0.4, 0.62, 0.76, 0.66, 0,
+                0.16, 0.34, 0.43, 0.38, 0.45, 0.46, 0.43, 0.34, 0.21, 0.19, 0.12, 0.04, 0
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/design-f2-5-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.6,
+              "cfgWeight": 0.4,
+              "speed": 0.85,
+              "pauseBeforeS": 0.2,
+              "pauseAfterS": 0,
+              "rawWpm": 243,
+              "wpm": 206,
+              "pitchRangeSt": 6.5,
+              "seconds": 3.2,
+              "wordsOk": true,
+              "heard": "Follow for one more thing your phone does without telling you.",
+              "peaks": [
+                0.08, 1, 1, 0.67, 0.64, 0.49, 0.38, 0.04, 0.28, 0.49, 0.46, 0.4, 0.84, 0.75, 0.58,
+                0.56, 0.6, 0.7, 0.67, 0.32, 0.04, 0.49, 0.65, 0.59, 0.41, 0.33, 0.35, 0.3, 0.01,
+                0.55, 0.66, 0.71, 0.6, 0.51, 0.6, 0.68, 0.56, 0.1, 0.32, 0.37, 0.54, 0.87, 0.82,
+                0.43, 0.16, 0.32, 0.48, 0.52, 0.49, 0.33, 0.3, 0.29, 0.29, 0.17, 0.06, 0
+              ]
+            }
           }
         }
       ],
       "reads": {
-        "today": null,
-        "directed": null
+        "today": {
+          "file": "/voices-library/design-f2-read-today.mp3",
+          "seconds": 22.09
+        },
+        "directed": {
+          "file": "/voices-library/design-f2-read-directed.mp3",
+          "seconds": 21.28
+        }
       }
     },
     {
@@ -1221,8 +4013,50 @@
           "stress": ["never sends"],
           "direction": "Quick and bright, a tiny lift on \"anywhere\", hard stop on \"never sends a thing\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/matthew-1-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 247,
+              "wpm": 210,
+              "pitchRangeSt": 7.7,
+              "seconds": 4,
+              "wordsOk": true,
+              "heard": "Your phone can find you anywhere on Earth and it never sends a thing.",
+              "peaks": [
+                0.76, 0.92, 0.76, 0.09, 1, 0.97, 0.67, 0.3, 0.16, 0.57, 0.4, 1, 0.98, 0.9, 0.44,
+                0.35, 0.57, 0.54, 0.75, 0.56, 0.52, 0.78, 0.87, 0.61, 0.65, 0.41, 0.79, 0.92, 0.78,
+                0.2, 0.06, 0.05, 0.03, 0.04, 0.03, 0.75, 0.79, 0.82, 0.29, 0.42, 0.86, 0.67, 0.75,
+                0.45, 0.18, 0.59, 0.45, 0.39, 0.49, 0.41, 0.06, 0.56, 0.5, 0.27, 0.23, 0.04
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/matthew-1-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.7,
+              "cfgWeight": 0.3,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.25,
+              "rawWpm": 294,
+              "wpm": 249,
+              "pitchRangeSt": 10.3,
+              "seconds": 3.38,
+              "wordsOk": true,
+              "heard": "your phone can find you anywhere on earth and it never sends a thing.",
+              "peaks": [
+                0.22, 0.53, 0.36, 0.04, 0.94, 1, 0.72, 0.35, 0.74, 0.42, 0.09, 0.11, 0.95, 0.54,
+                0.5, 0.26, 0.35, 0.26, 0.33, 0.7, 0.5, 0.48, 0.47, 0.49, 0.69, 1, 1, 0.59, 0.57,
+                0.77, 0.61, 0.14, 0.06, 0.03, 0.03, 0.09, 0.31, 0.27, 0.26, 0.19, 0.8, 0.9, 0.74,
+                0.37, 0.18, 0.57, 0.44, 0.25, 0.48, 0.08, 0.45, 0.49, 0.22, 0.08, 0.07, 0.03
+              ]
+            }
           }
         },
         {
@@ -1233,8 +4067,50 @@
           "stress": ["exact time"],
           "direction": "Steady and warm; \"over and over\" a touch lighter, like a shrug.",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/matthew-2-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 1,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 148,
+              "wpm": 148,
+              "pitchRangeSt": 6.7,
+              "seconds": 6.08,
+              "wordsOk": true,
+              "heard": "About 30 satellites circle above you, each one shouting the exact time, over and over.",
+              "peaks": [
+                0.61, 1, 0.93, 0.92, 0.91, 0.35, 1, 0.88, 1, 0.87, 0.57, 0.67, 0.48, 0.52, 0.99, 1,
+                0.37, 0.39, 0.17, 0.03, 0.04, 0.03, 0.03, 0.46, 0.42, 0.88, 0.97, 0.37, 1, 1, 0.44,
+                0.51, 0.52, 0.26, 1, 0.72, 0.16, 0.92, 0.88, 0.21, 0.06, 0.03, 0.03, 0.03, 1, 0.88,
+                0.68, 0.94, 0.2, 0.05, 0.5, 0.49, 0.71, 0.41, 0.36, 0.1
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/matthew-2-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.5,
+              "cfgWeight": 0.5,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.3,
+              "rawWpm": 210,
+              "wpm": 178,
+              "pitchRangeSt": 8.4,
+              "seconds": 5.05,
+              "wordsOk": true,
+              "heard": "About 30 satellites circle above you, each one shouting the exact time, over and over.",
+              "peaks": [
+                1, 1, 0.94, 0.1, 0.62, 0.68, 0.43, 0.35, 0.96, 1, 0.4, 0.98, 0.97, 0.12, 0.78, 0.82,
+                0.49, 0.99, 0.56, 0.83, 0.61, 0.28, 0.22, 0.09, 0.03, 0.03, 0.24, 0.35, 0.18, 0.82,
+                0.67, 0.22, 0.91, 0.71, 0.65, 0.33, 0.73, 0.17, 0.98, 0.9, 0.07, 0.44, 0.62, 0.25,
+                0.14, 0.03, 0.03, 0.08, 0.58, 0.79, 0.72, 0.4, 0.51, 0.26, 0.23, 0.03
+              ]
+            }
           }
         },
         {
@@ -1245,8 +4121,50 @@
           "stress": ["clock"],
           "direction": "Slow down, lift on \"where you are\", leave it hanging.",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/matthew-3-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 355,
+              "wpm": 299,
+              "pitchRangeSt": 12.5,
+              "seconds": 2,
+              "wordsOk": true,
+              "heard": "So how does a clock tell you where you are?",
+              "peaks": [
+                0.05, 0.36, 0.61, 0.44, 0.25, 0.55, 1, 1, 0.49, 0.39, 0.5, 0.35, 0.16, 0.31, 0.33,
+                0.11, 0.22, 0.07, 0.05, 0.51, 0.79, 0.86, 0.72, 0.1, 0.06, 0.06, 0.03, 0.03, 0.08,
+                0.05, 0.69, 0.62, 0.54, 0.4, 0.29, 0.27, 0.26, 0.26, 0.31, 0.43, 0.48, 0.44, 0.36,
+                0.27, 0.22, 0.2, 0.18, 0.22, 0.27, 0.37, 0.4, 0.31, 0.29, 0.22, 0.19, 0.13
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/matthew-3-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.55,
+              "cfgWeight": 0.4,
+              "speed": 0.85,
+              "pauseBeforeS": 0.1,
+              "pauseAfterS": 0.5,
+              "rawWpm": 405,
+              "wpm": 343,
+              "pitchRangeSt": 11.1,
+              "seconds": 1.75,
+              "wordsOk": true,
+              "heard": "So how does a clock tell you where you are?",
+              "peaks": [
+                0.07, 0.11, 0.47, 0.51, 0.26, 0.12, 0.23, 1, 0.93, 0.63, 0.36, 0.36, 0.53, 0.49,
+                0.22, 0.17, 0.45, 0.39, 0.04, 0.04, 0.04, 0.06, 0.57, 0.98, 0.89, 0.55, 0.09, 0.06,
+                0.05, 0.05, 0.18, 0.53, 0.68, 0.68, 0.42, 0.36, 0.49, 0.48, 0.39, 0.22, 0.44, 0.77,
+                0.96, 1, 0.85, 0.45, 0.41, 0.33, 0.44, 0.59, 0.62, 0.46, 0.32, 0.07, 0.05, 0.05
+              ]
+            }
           }
         },
         {
@@ -1257,8 +4175,50 @@
           "stress": ["delays", "location"],
           "direction": "A beat before it, slower, drop the pitch on \"your location\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/matthew-4-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.915,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 177,
+              "wpm": 162,
+              "pitchRangeSt": 5.6,
+              "seconds": 3.33,
+              "wordsOk": true,
+              "heard": "The tiny delays between those clocks are your location.",
+              "peaks": [
+                0.59, 0.66, 0.51, 1, 1, 0.84, 0.61, 0.73, 0.21, 0.99, 1, 1, 1, 0.91, 0.77, 0.25,
+                0.14, 0.12, 0.19, 0.56, 0.54, 0.39, 0.74, 0.75, 0.4, 0.16, 0.12, 0.86, 1, 0.81,
+                0.08, 0.14, 0.13, 0.07, 0.04, 0.05, 0.3, 1, 1, 0.61, 0.53, 0.77, 0.91, 0.5, 0.74,
+                0.55, 0.13, 0.63, 0.72, 0.61, 0.17, 0.14, 0.33, 0.26, 0.12, 0.08
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/matthew-4-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 31,
+              "exaggeration": 0.6,
+              "cfgWeight": 0.35,
+              "speed": 0.85,
+              "pauseBeforeS": 0.45,
+              "pauseAfterS": 0.4,
+              "rawWpm": 213,
+              "wpm": 180,
+              "pitchRangeSt": 10.1,
+              "seconds": 3,
+              "wordsOk": false,
+              "heard": "The tiny delays between those blocks are your location.",
+              "peaks": [
+                0.26, 0.47, 0.04, 0.39, 0.96, 0.98, 0.4, 0.54, 0.56, 0.19, 0.68, 0.64, 0.8, 0.75,
+                0.95, 0.53, 0.07, 0.54, 0.18, 0.11, 0.45, 0.46, 0.28, 0.71, 0.88, 0.65, 0.12, 0.04,
+                0.62, 1, 1, 0.6, 0.06, 0.07, 0.07, 0.07, 0.03, 0.02, 0.03, 0.03, 0.08, 0.08, 1,
+                0.97, 0.73, 0.69, 0.56, 0.54, 0.29, 0.11, 0.38, 0.3, 0.12, 0.13, 0.1, 0.03
+              ]
+            }
           }
         },
         {
@@ -1269,14 +4229,62 @@
           "stress": ["without telling you"],
           "direction": "Bright and short, a smile on \"without telling you\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/matthew-5-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 250,
+              "wpm": 212,
+              "pitchRangeSt": 8.4,
+              "seconds": 3.11,
+              "wordsOk": true,
+              "heard": "Follow for one more thing your phone does without telling you.",
+              "peaks": [
+                0.68, 1, 0.92, 0.72, 0.73, 0.59, 0.13, 0.73, 0.72, 0.5, 0.95, 1, 0.88, 0.44, 0.72,
+                0.8, 0.9, 0.21, 0.07, 0.06, 0.55, 0.52, 0.38, 0.36, 0.45, 0.61, 0.22, 0.08, 0.93,
+                0.94, 0.79, 0.51, 0.37, 0.77, 0.79, 0.6, 0.3, 0.11, 0.35, 0.46, 0.83, 0.86, 0.86,
+                0.07, 0.19, 0.64, 0.61, 0.35, 0.37, 0.3, 0.27, 0.25, 0.23, 0.25, 0.16, 0.06
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/matthew-5-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.6,
+              "cfgWeight": 0.4,
+              "speed": 0.85,
+              "pauseBeforeS": 0.2,
+              "pauseAfterS": 0,
+              "rawWpm": 311,
+              "wpm": 263,
+              "pitchRangeSt": 10,
+              "seconds": 2.51,
+              "wordsOk": true,
+              "heard": "follow for one more thing your phone does without telling you.",
+              "peaks": [
+                0.04, 0.82, 0.98, 1, 0.6, 0.61, 0.08, 0.55, 0.44, 0.56, 0.68, 0.7, 0.3, 0.28, 0.52,
+                0.67, 0.73, 0.69, 0.1, 0.04, 0.36, 0.42, 0.28, 0.19, 0.16, 0.25, 0.37, 0.09, 0.04,
+                0.53, 0.56, 0.42, 0.35, 0.25, 0.16, 0.55, 0.7, 0.35, 0.19, 0.33, 0.36, 0.75, 0.79,
+                0.47, 0.08, 0.11, 0.38, 0.46, 0.29, 0.3, 0.09, 0.1, 0.07, 0.1, 0.04, 0.02
+              ]
+            }
           }
         }
       ],
       "reads": {
-        "today": null,
-        "directed": null
+        "today": {
+          "file": "/voices-library/matthew-read-today.mp3",
+          "seconds": 20.68
+        },
+        "directed": {
+          "file": "/voices-library/matthew-read-directed.mp3",
+          "seconds": 18.63
+        }
       }
     },
     {
@@ -1302,8 +4310,50 @@
           "stress": ["never sends"],
           "direction": "Quick and bright, a tiny lift on \"anywhere\", hard stop on \"never sends a thing\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/cb-default-1-today.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.5,
+              "cfgWeight": 0.5,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 275,
+              "wpm": 233,
+              "pitchRangeSt": 13,
+              "seconds": 3.6,
+              "wordsOk": true,
+              "heard": "Your phone can find you anywhere on Earth and it never sends a thing.",
+              "peaks": [
+                0.33, 0.66, 0.31, 0.63, 0.8, 0.65, 0.54, 0.58, 0.52, 0.31, 0.7, 0.72, 0.56, 0.41,
+                0.54, 0.18, 1, 0.8, 0.54, 0.57, 0.62, 0.61, 0.67, 0.55, 0.37, 0.63, 0.76, 0.63,
+                0.42, 0.11, 0.09, 0.01, 0.35, 0.99, 0.54, 0.51, 0.19, 0.42, 0.86, 0.77, 0.71, 0.62,
+                0.9, 0.69, 0.73, 0.49, 0.48, 0.57, 0.06, 0.97, 0.89, 0.24, 0.13, 0.11, 0.06, 0
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/cb-default-1-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.7,
+              "cfgWeight": 0.3,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.25,
+              "rawWpm": 300,
+              "wpm": 255,
+              "pitchRangeSt": 16.5,
+              "seconds": 3.29,
+              "wordsOk": true,
+              "heard": "Your phone can find you anywhere on Earth and it never sends a thing.",
+              "peaks": [
+                0.24, 0.65, 0.26, 0.95, 0.84, 0.48, 0.34, 0.88, 0.54, 0.23, 0.85, 0.83, 0.7, 0.39,
+                0.46, 0.75, 0.63, 0.74, 0.69, 0.97, 0.74, 0.74, 0.57, 0.38, 0.31, 0.97, 1, 0.72,
+                0.18, 0.04, 0.67, 0.64, 0.52, 0.61, 0.26, 0.48, 0.8, 0.88, 0.24, 0.81, 0.47, 0.35,
+                0.5, 0.55, 0.32, 0.35, 0.22, 0.01, 0.72, 0.72, 0.77, 0.12, 0.1, 0.09, 0.07, 0
+              ]
+            }
           }
         },
         {
@@ -1314,8 +4364,50 @@
           "stress": ["exact time"],
           "direction": "Steady and warm; \"over and over\" a touch lighter, like a shrug.",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/cb-default-2-today.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.5,
+              "cfgWeight": 0.5,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 208,
+              "wpm": 177,
+              "pitchRangeSt": 13.9,
+              "seconds": 5.1,
+              "wordsOk": true,
+              "heard": "About 30 satellites circle above you, each one shouting the exact time, over and over.",
+              "peaks": [
+                0.63, 1, 0.94, 0, 0.71, 0.81, 0.44, 0.35, 1, 0.78, 0.69, 0.8, 0.14, 0.61, 0.58,
+                0.52, 0.69, 1, 0.73, 0.18, 0.5, 0.52, 0.19, 0.01, 0.62, 0.59, 0.6, 0.69, 0.58, 1, 1,
+                0.57, 0.44, 0.91, 0.22, 0.98, 1, 0.6, 0.7, 0.55, 0.7, 0.76, 0.27, 0.1, 0.39, 0.62,
+                0.63, 0.57, 0.54, 0.46, 0.62, 0.5, 0.33, 0.25, 0.18, 0.02
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/cb-default-2-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.5,
+              "cfgWeight": 0.5,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.3,
+              "rawWpm": 208,
+              "wpm": 177,
+              "pitchRangeSt": 13.9,
+              "seconds": 5.1,
+              "wordsOk": true,
+              "heard": "About 30 satellites circle above you, each one shouting the exact time, over and over.",
+              "peaks": [
+                0.63, 1, 0.94, 0, 0.71, 0.81, 0.44, 0.35, 1, 0.78, 0.69, 0.8, 0.14, 0.61, 0.58,
+                0.52, 0.69, 1, 0.73, 0.18, 0.5, 0.52, 0.19, 0.01, 0.62, 0.59, 0.6, 0.69, 0.58, 1, 1,
+                0.57, 0.44, 0.91, 0.22, 0.98, 1, 0.6, 0.7, 0.55, 0.7, 0.76, 0.27, 0.1, 0.39, 0.62,
+                0.63, 0.57, 0.54, 0.46, 0.62, 0.5, 0.33, 0.25, 0.18, 0.02
+              ]
+            }
           }
         },
         {
@@ -1326,8 +4418,50 @@
           "stress": ["clock"],
           "direction": "Slow down, lift on \"where you are\", leave it hanging.",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/cb-default-3-today.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.5,
+              "cfgWeight": 0.5,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 308,
+              "wpm": 262,
+              "pitchRangeSt": 13.2,
+              "seconds": 2.29,
+              "wordsOk": true,
+              "heard": "So, how does a clock tell you where you are?",
+              "peaks": [
+                0.01, 0.11, 0.26, 0.55, 0.68, 0.98, 0.8, 0.68, 0.61, 0.55, 0.56, 0.29, 0.01, 0.09,
+                0.19, 0.66, 0.69, 0.62, 0.24, 0.25, 0.39, 0.53, 0.06, 0.15, 0.07, 0.82, 0.92, 1,
+                0.99, 0.08, 0.14, 0.19, 0.13, 0.28, 0.69, 0.81, 0.37, 0.29, 0.38, 0.36, 0.14, 0.51,
+                0.73, 0.39, 0.27, 0.35, 0.51, 0.64, 0.66, 0.58, 0.49, 0.21, 0.05, 0.04, 0.01, 0.01
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/cb-default-3-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.55,
+              "cfgWeight": 0.4,
+              "speed": 0.85,
+              "pauseBeforeS": 0.1,
+              "pauseAfterS": 0.5,
+              "rawWpm": 274,
+              "wpm": 233,
+              "pitchRangeSt": 12,
+              "seconds": 2.58,
+              "wordsOk": true,
+              "heard": "So, how does a clock tell you where you are?",
+              "peaks": [
+                0, 0.12, 0.44, 0.76, 0.82, 0.76, 0.61, 0.51, 0.51, 0.38, 0.26, 0.03, 0.01, 0, 0.07,
+                0.79, 1, 0.81, 0.28, 0.33, 0.35, 0.51, 0.1, 0.08, 0.62, 0.95, 0.88, 0.4, 0.15, 0.1,
+                0.3, 0.48, 0.65, 0.45, 0.21, 0.47, 0.41, 0.2, 0.59, 0.58, 0.56, 0.25, 0.29, 0.33,
+                0.28, 0.49, 0.6, 0.7, 0.72, 0.71, 0.46, 0.17, 0.1, 0.06, 0, 0
+              ]
+            }
           }
         },
         {
@@ -1338,8 +4472,50 @@
           "stress": ["delays", "location"],
           "direction": "A beat before it, slower, drop the pitch on \"your location\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/cb-default-4-today.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.5,
+              "cfgWeight": 0.5,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 215,
+              "wpm": 183,
+              "pitchRangeSt": 10.2,
+              "seconds": 2.96,
+              "wordsOk": true,
+              "heard": "The tiny delays between those clocks are your location.",
+              "peaks": [
+                0.01, 0.63, 0.73, 0.57, 0.86, 0.97, 0.53, 0.53, 0.25, 0.62, 0.67, 1, 0.99, 0.89,
+                0.57, 0.29, 0.41, 0.47, 0.37, 0.51, 0.55, 0.59, 0.65, 0.7, 0.44, 0.07, 0.43, 0.99,
+                0.99, 0.59, 0.33, 0.21, 0.27, 0.14, 0.6, 0.99, 1, 0.7, 0.68, 0.36, 0.43, 0.82, 0.76,
+                0.63, 0.48, 0.2, 0.79, 0.6, 0.92, 0.58, 0.6, 0.44, 0.14, 0.06, 0.02, 0
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/cb-default-4-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.6,
+              "cfgWeight": 0.35,
+              "speed": 0.85,
+              "pauseBeforeS": 0.45,
+              "pauseAfterS": 0.4,
+              "rawWpm": 220,
+              "wpm": 187,
+              "pitchRangeSt": 10.5,
+              "seconds": 2.89,
+              "wordsOk": true,
+              "heard": "The tiny delays between those clocks are your location.",
+              "peaks": [
+                0.08, 0.47, 0.73, 0.47, 0.94, 0.72, 0.54, 0.61, 0.4, 0.65, 0.5, 0.84, 0.52, 0.7,
+                0.6, 0.18, 0.6, 0.26, 0.09, 0.52, 0.58, 0.48, 0.73, 1, 0.74, 0.59, 0.41, 0.09, 0.78,
+                1, 0.67, 0.46, 0.16, 0.44, 0.1, 0.75, 0.68, 0.4, 0.65, 0.83, 0.61, 0.52, 0.52, 0.39,
+                0.2, 0.87, 0.67, 0.55, 0.53, 0.31, 0.18, 0.1, 0.08, 0.11, 0.03, 0
+              ]
+            }
           }
         },
         {
@@ -1350,14 +4526,62 @@
           "stress": ["without telling you"],
           "direction": "Bright and short, a smile on \"without telling you\".",
           "takes": {
-            "today": null,
-            "directed": null
+            "today": {
+              "file": "/voices-library/cb-default-5-today.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.5,
+              "cfgWeight": 0.5,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 274,
+              "wpm": 234,
+              "pitchRangeSt": 13.3,
+              "seconds": 2.82,
+              "wordsOk": true,
+              "heard": "Follow for one more thing your phone does without telling you.",
+              "peaks": [
+                0.02, 1, 1, 0.78, 0.41, 0.49, 0.44, 0.08, 0.57, 0.63, 0.27, 0.61, 0.67, 0.38, 0.35,
+                0.47, 0.5, 0.4, 0.01, 0.5, 0.47, 0.49, 0.38, 0.44, 0.43, 0.41, 0.13, 0.02, 0.58,
+                0.54, 0.44, 0.47, 0.38, 0.5, 0.62, 0.54, 0.42, 0.23, 0.57, 0.29, 1, 0.89, 0.21,
+                0.29, 0.41, 0.8, 0.4, 0.22, 0.21, 0.26, 0.41, 0.49, 0.4, 0.31, 0.1, 0
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/cb-default-5-directed.mp3",
+              "engine": "chatterbox",
+              "seed": 7,
+              "exaggeration": 0.6,
+              "cfgWeight": 0.4,
+              "speed": 0.85,
+              "pauseBeforeS": 0.2,
+              "pauseAfterS": 0,
+              "rawWpm": 270,
+              "wpm": 230,
+              "pitchRangeSt": 12.5,
+              "seconds": 2.87,
+              "wordsOk": true,
+              "heard": "Follow for one more thing your phone does without telling you.",
+              "peaks": [
+                0.03, 0.99, 1, 0.99, 0.59, 0.52, 0.27, 0.59, 0.79, 0.53, 0.68, 0.89, 0.44, 0.45,
+                0.53, 0.64, 0.55, 0.39, 0.02, 0.82, 0.86, 0.91, 0.62, 0.47, 0.48, 0.61, 0.57, 0.05,
+                0.85, 0.83, 0.5, 0.48, 0.45, 0.85, 0.72, 0.58, 0.46, 0.46, 0.6, 0.75, 0.72, 0.39,
+                0.15, 0.65, 0.71, 0.41, 0.2, 0.29, 0.53, 0.4, 0.42, 0.17, 0.1, 0.05, 0.04, 0
+              ]
+            }
           }
         }
       ],
       "reads": {
-        "today": null,
-        "directed": null
+        "today": {
+          "file": "/voices-library/cb-default-read-today.mp3",
+          "seconds": 18.95
+        },
+        "directed": {
+          "file": "/voices-library/cb-default-read-directed.mp3",
+          "seconds": 19.69
+        }
       }
     }
   ]

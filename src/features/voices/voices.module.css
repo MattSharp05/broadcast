@@ -386,7 +386,9 @@
 
 .darkSeg {
   display: inline-flex;
-  flex-wrap: wrap;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
   align-self: flex-start;
   gap: 2px;
   padding: 3px;
@@ -395,6 +397,8 @@
 }
 
 .darkSeg button {
+  flex: none;
+  white-space: nowrap;
   height: 28px;
   padding: 0 11px;
   border: 0;

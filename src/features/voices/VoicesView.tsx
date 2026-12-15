@@ -73,9 +73,9 @@ export function VoicesView({
         <PageHeader
           title="Voices"
           stats={[
-            { value: c.total, label: "voices" },
+            { value: c.total, label: c.total === 1 ? "voice" : "voices" },
             { value: c.inUse, label: "in use" },
-            { value: c.candidates, label: "candidates" },
+            { value: c.candidates, label: c.candidates === 1 ? "candidate" : "candidates" },
             { value: library.tones.length, label: "tones each" },
           ]}
         />

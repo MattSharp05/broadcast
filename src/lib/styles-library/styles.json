@@ -583,6 +583,159 @@
     "id": "handmade-2d"
   },
   {
+    "name": "3D science shorts",
+    "status": "Candidate",
+    "dim": "3D",
+    "slides": [
+      {
+        "img": "/styles-library/s13_0.jpg",
+        "from": "Harbour sample"
+      },
+      {
+        "img": "/styles-library/s13_1.jpg",
+        "from": "Turtle sample"
+      },
+      {
+        "img": "/styles-library/s13_2.jpg",
+        "from": "Harbour sample"
+      },
+      {
+        "img": "/styles-library/s13_3.jpg",
+        "from": "Turtle sample"
+      },
+      {
+        "img": "/styles-library/s13_4.jpg",
+        "from": "Harbour sample"
+      },
+      {
+        "img": "/styles-library/s13_5.jpg",
+        "from": "Harbour sample"
+      },
+      {
+        "img": "/styles-library/s13_6.jpg",
+        "from": "Turtle sample"
+      }
+    ],
+    "summary": "Toy-like 3D models built in code: a cutaway opens in place, the same view returns at the end to show what changed.",
+    "suits": [
+      "Science and history stories with one visible cause (a crack, a crust, a full pipe)",
+      "Before/after and \"test it two ways\" comparisons",
+      "Machines, animals and crews doing a physical job"
+    ],
+    "avoid": [
+      "Abstract ideas with nothing to show",
+      "Real people, brands or logos",
+      "Talking-head or UI stories"
+    ],
+    "signature": "A clean section through the subject, opened in place while the outside edge stays visible.",
+    "failure": "A near object covers the subject: in the turtle draft a white coat fills half the frame on \"off the ground\".",
+    "failure_img": "/styles-library/x-sci-turtle-05.jpg",
+    "failure_note": "Draft timing, frame 55% into shot 5 of the turtle story.",
+    "examples": [],
+    "made": {
+      "skill": "3d-science-shorts (kit, MIT): vendored in lab/kits, not wired into animated-video yet",
+      "pages": [
+        "lab/kits/3d-science-shorts-kit/3d-science-shorts/SKILL.md",
+        "lab/kits/3d-science-shorts-kit/3d-science-shorts/reference/procedural.md",
+        "lab/kits/3d-science-shorts-kit/3d-science-shorts/reference/look.md",
+        "lab/kits/3d-science-shorts-kit/3d-science-shorts/reference/story_format.md",
+        "lab/kits/3d-science-shorts-kit/3d-science-shorts/reference/moves.md",
+        "lab/kits/3d-science-shorts-kit/3d-science-shorts/reference/alive.md",
+        "lab/kits/3d-science-shorts-kit/3d-science-shorts/reference/compare.md"
+      ],
+      "kit": [
+        "lab/kits/3d-science-shorts-kit/3d-science-shorts/renderer/blocks/ (30 scene and object types, 110 named views)",
+        "lab/kits/3d-science-shorts-kit/3d-science-shorts/renderer/engine.js",
+        "lab/kits/3d-science-shorts-kit/3d-science-shorts/scripts/render.py",
+        "lab/kits/3d-science-shorts-kit/3d-science-shorts/scripts/voice.py",
+        "lab/kits/3d-science-shorts-kit/3d-science-shorts/scripts/edit.py"
+      ],
+      "tools": [
+        "three.js r160 in a headless browser (SwiftShader fallback)",
+        "story.json: shots, views, layers, camera moves",
+        "Kokoro local voice + tiny.en word timing",
+        "FFmpeg encode, -14 LUFS"
+      ],
+      "palette": [],
+      "type": "Bold white sentence-case captions with outline and shadow, 1–3 words, centred near 78% height",
+      "light": "Warm key, cool fill, narrow rim; a moving highlight on the part being named",
+      "camera": "New view every 1.3–2 s; wide → working distance → one tight detail → wide result; whip, match and push transitions",
+      "fps": "1080×1920, 30 fps",
+      "sound": "Narration only by default (Kokoro am_michael); optional whoosh you supply",
+      "cost": "Free locally. Measured here: about 4 s per still on CPU (23 stills in 96 s); a full film not timed yet"
+    },
+    "refs": [
+      {
+        "img": "/styles-library/x-sci-harbour-05.jpg",
+        "title": "Example: the harbour and the lava",
+        "note": "23 shots, 45 s. Seawater cools an advancing lava flow (Heimaey, 1973). Sources: USGS OFR 97-724 and Wikipedia."
+      },
+      {
+        "img": "/styles-library/x-sci-turtle-04.jpg",
+        "title": "Example: the turtle that needed wheels",
+        "note": "10 shots, 30 s, its own turtle rig with a shell cutaway, clasps and surgical wire."
+      },
+      {
+        "img": null,
+        "title": "Second route: living stills",
+        "note": "Same scripts and plans, but pictures from an image app with local steam, water and lava motion (OpenCV). No frames yet: the kit ships no pictures."
+      }
+    ],
+    "brief": "Start mid-action on the most extreme moment and name the danger in the first caption. Someone tries it; \"But\" shows a setback the camera can see; \"You see\" explains the cause with a section and an everyday comparison; \"So\" shows the fix; \"That's why\" ends on a verified fact. Finish by returning to an earlier view to show what changed, with the person who did the work and the result still visible. About 85–90 words for 30 s; two reliable sources per claim in sources.md.",
+    "brief_title": "Brief pattern (from the kit's SKILL.md)",
+    "shotplan_title": "Shot pattern (from the kit's look.md)",
+    "shotplan": [
+      ["View", "What changes", "Phone check"],
+      [
+        "Opening",
+        "Follow a moving subject from its own height",
+        "A hand belongs to an arm; the path gives scale"
+      ],
+      [
+        "Inside",
+        "Open a clean section in place for 2–4 s",
+        "Rim, inner layer and cavity read apart"
+      ],
+      [
+        "Work",
+        "Establish the bench, go over a shoulder, close in on contact",
+        "Fingertips meet the part without passing through"
+      ],
+      [
+        "Test",
+        "Drop to ground level and carry the motion through the change",
+        "A wheel meets its shadow; a foot stays planted"
+      ],
+      [
+        "Return",
+        "Match the earlier view, show the result, pull away while moving",
+        "The result reads above the captions"
+      ]
+    ],
+    "rules": [
+      "A visible change about every half second; a new view every 1.3–2 s",
+      "Extreme close views at most about a quarter of the film",
+      "Keep faces and the key action clear of the caption band near 69–78% height",
+      "Same actor, wardrobe, scale and contact point through a cut; one ground and water owner",
+      "Check three small details per shot at 216×384 and full size",
+      "Original designs only: no logos, gore or downloaded art; label schematic views and compressed time"
+    ],
+    "versions": [],
+    "issues": [
+      {
+        "text": "Foreground coat covers the turtle in shot 5 of the draft (see typical failure).",
+        "who": "Claude",
+        "date": "2026-12-15",
+        "img": "/styles-library/x-sci-turtle-05.jpg"
+      }
+    ],
+    "lessons": [
+      "Candidate: render our test brief with the blocks route, then decide whether to port its blocks or its rules into animated-video.",
+      "Its look is stylised, not photoreal, and it renders readable frames on CPU: the opposite of what failed in our realistic 3D."
+    ],
+    "id": "3d-science-shorts"
+  },
+  {
     "name": "Machine cutaway",
     "status": "Candidate",
     "dim": "3D",

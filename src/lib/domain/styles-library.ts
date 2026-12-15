@@ -77,8 +77,12 @@ export interface LibraryStyle {
   refs: StyleRef[];
   /** The style brief a Factory session receives; for a candidate, the demo's own brief. */
   brief: string;
+  /** Heading over the brief when it isn't the usual one (e.g. a kit's own brief pattern). */
+  brief_title?: string;
   /** Candidates only: the demo's shot plan (first row is the header) and production rules. */
   shotplan?: string[][];
+  /** Heading over the shot plan when it isn't a demo's shot plan. */
+  shotplan_title?: string;
   rules?: string[];
   versions: StyleVersion[];
   issues: StyleIssue[];

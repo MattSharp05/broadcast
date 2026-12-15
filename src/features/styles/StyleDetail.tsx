@@ -275,9 +275,10 @@ export function StyleDetail({ style: s }: { style: LibraryStyle }) {
           <div className={styles.brief}>
             <div className={styles.briefRow}>
               <h3>
-                {candidate
-                  ? "Demo brief (from STYLE.md)"
-                  : "Style brief (what a Factory session receives)"}
+                {s.brief_title ??
+                  (candidate
+                    ? "Demo brief (from STYLE.md)"
+                    : "Style brief (what a Factory session receives)")}
               </h3>
               <Button onClick={copy}>
                 <Copy aria-hidden="true" />
@@ -288,7 +289,7 @@ export function StyleDetail({ style: s }: { style: LibraryStyle }) {
           </div>
           {s.shotplan?.length ? (
             <>
-              <h3 className={styles.sub}>Shot plan of the demo</h3>
+              <h3 className={styles.sub}>{s.shotplan_title ?? "Shot plan of the demo"}</h3>
               <div className={styles.tableWrap}>
                 <table>
                   <thead>

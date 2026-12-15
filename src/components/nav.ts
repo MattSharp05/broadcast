@@ -4,6 +4,7 @@ import {
   LayoutGrid,
   Lightbulb,
   Microscope,
+  Palette,
   Repeat,
   Table2,
   Users,
@@ -25,6 +26,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/factory", label: "Content Factory", icon: Lightbulb },
   { href: "/posts", label: "Posts", icon: Table2 },
   { href: "/routines", label: "Routines", icon: Repeat },
+  { href: "/styles", label: "Styles", icon: Palette },
 ];
 
 /** A tab is active on its own route and on any route below it. */

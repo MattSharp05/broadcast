@@ -1,0 +1,1272 @@
+[
+  {
+    "name": "Realistic 3D",
+    "status": "In use",
+    "dim": "3D",
+    "slides": [
+      {
+        "img": "/styles-library/s00_0.jpg",
+        "from": "Code history 01"
+      },
+      {
+        "img": "/styles-library/s00_1.jpg",
+        "from": "Code history 01"
+      },
+      {
+        "img": "/styles-library/s00_2.jpg",
+        "from": "Code history 01"
+      },
+      {
+        "img": "/styles-library/s00_3.jpg",
+        "from": "Code history 01"
+      },
+      {
+        "img": "/styles-library/s00_4.jpg",
+        "from": "Code history 01"
+      },
+      {
+        "img": "/styles-library/s00_5.jpg",
+        "from": "Code history 01"
+      }
+    ],
+    "summary": "A physically detailed 3D world: real scale, materials, sky light and air, with motion that has weight.",
+    "suits": [
+      "Places, machines, nature",
+      "History of physical objects",
+      "Anything that must read as real"
+    ],
+    "avoid": ["Fast opinion pieces", "Abstract ideas with no physical object"],
+    "signature": "Real scale, materials, sky light, air, weighted motion",
+    "failure": "Reads as CGI: one-plane light, pillow rocks, sliding contacts, cartoon parts in a photoreal set.",
+    "failure_img": "/styles-library/s00_1.jpg",
+    "failure_note": "Code history 01: a clay cartoon hand on a photoreal switch panel reads as two films.",
+    "examples": [
+      {
+        "title": "Code history 01",
+        "date": "2026-11-16",
+        "length": "58 s",
+        "format": "Reel 9:16",
+        "img": "/styles-library/s00_0.jpg",
+        "note": "How programmers physically wrote code, cables to AI. One shot, amber thread as the single focus.",
+        "stats": null,
+        "cost": "Render 67 min for 58 s (about 2.3 s a frame, CPU only)"
+      }
+    ],
+    "made": {
+      "skill": "animated-video",
+      "pages": [
+        "SKILL.md",
+        "references/look-pass.md",
+        "references/three.md",
+        "references/motion-principles.md",
+        "references/characters.md (hands)",
+        "styles/realistic-3d/README.md"
+      ],
+      "kit": [
+        "templates/remotion-film",
+        "kit/three-canvas.tsx",
+        "kit/finish.tsx (bloom, vignette, grain)",
+        "kit/hand.tsx",
+        "kit/realism",
+        "frame.mjs (camera solve)"
+      ],
+      "tools": ["Remotion", "three.js / react-three-fiber", "FFmpeg", "Kokoro TTS (voice)"],
+      "palette": ["#100f0e", "#27211c", "#212327", "#ff8a10", "#a07020", "#c0a050"],
+      "type": "Word-lit captions",
+      "light": "Dark stage, warm rim light, glass and metal",
+      "camera": "One shot, no cuts; the amber thread is the single focus",
+      "fps": "30 fps",
+      "sound": "Kokoro am_puck voice · “Signal to Noise” (Scott Buckley, CC-BY 4.0) · -14 LUFS",
+      "cost": "≈ 2.3 s per frame at 1080×1920 without a GPU; dpr 1.5 roughly triples it"
+    },
+    "refs": [
+      {
+        "img": "/styles-library/x-ch-ref1.jpg",
+        "title": "Reference 1 (code-history-01/refs/1.png)",
+        "note": "Dark stage, warm rim, glass and metal; the palette was sampled from it."
+      },
+      {
+        "img": "/styles-library/x-ch-ref2.jpg",
+        "title": "Reference 2 (code-history-01/refs/2.webp)",
+        "note": "Photoreal macro: word-lit captions and one point of light."
+      }
+    ],
+    "brief": "Photoreal macro 3D on a dark stage. Ground #100f0e–#27211c, slate #212327; the only accent is the subject's light (amber #ff8a10). Warm rim light, glass and metal materials, real scale and weight. One subject fills most of the frame; one continuous shot where the focus object transforms between beats. Captions are word-lit, top third, inside the Reels safe area. Read look-pass.md and three.md before building; check every shot as a still before the full render.",
+    "versions": [
+      {
+        "label": "Style test v4",
+        "date": "",
+        "img": "/styles-library/x-ch-style-v4.jpg",
+        "change": "Cables and the amber thread on a dark rack."
+      },
+      {
+        "label": "Approved style frame",
+        "date": "",
+        "img": "/styles-library/x-ch-style-final.jpg",
+        "change": "The style frame approved before the build."
+      },
+      {
+        "label": "Delivered v2",
+        "date": "2026-11-16",
+        "img": "/styles-library/s00_0.jpg",
+        "change": "Arm, terminal and ending fixes after review."
+      }
+    ],
+    "issues": [
+      {
+        "text": "Six 0.22 s dissolves between sets; the house rule is one shot with grow-into transitions.",
+        "who": "Brief, outstanding",
+        "date": "2026-11-16",
+        "img": "/styles-library/s00_3.jpg"
+      },
+      {
+        "text": "Hand style (clay cartoon) doesn't match the photoreal set.",
+        "who": "Review in chat",
+        "date": "2026-12-15",
+        "img": "/styles-library/s00_1.jpg"
+      },
+      {
+        "text": "Subjects often small or cropped (switch panel runs off both edges; keyboard tiny).",
+        "who": "Review in chat",
+        "date": "2026-12-15",
+        "img": "/styles-library/s00_3.jpg"
+      },
+      {
+        "text": "Mid-tones on mid-tones: brown on brown reads muddy on a phone.",
+        "who": "Review in chat",
+        "date": "2026-12-15",
+        "img": "/styles-library/s00_3.jpg"
+      }
+    ],
+    "lessons": [
+      "Load textures once outside the canvas; scenes that load mid-film captured empty frames.",
+      "Place the hand by pinch point and finger direction, never guessed joint angles.",
+      "Time a 30-frame test render; Remotion's early estimate said 7 h for a 67 min render.",
+      "Guidance not read for this film: three.md, direct.md, review.md (from the brief)."
+    ],
+    "id": "realistic-3d"
+  },
+  {
+    "name": "Real terrain",
+    "status": "In use",
+    "dim": "3D",
+    "slides": [
+      {
+        "img": "/styles-library/s01_0.jpg",
+        "from": "Grand canyon 01"
+      },
+      {
+        "img": "/styles-library/s01_1.jpg",
+        "from": "Grand canyon 01"
+      },
+      {
+        "img": "/styles-library/s01_2.jpg",
+        "from": "Grand canyon 01"
+      },
+      {
+        "img": "/styles-library/s01_3.jpg",
+        "from": "Grand canyon 01"
+      },
+      {
+        "img": "/styles-library/s01_4.jpg",
+        "from": "Moon tides 01"
+      },
+      {
+        "img": "/styles-library/s01_5.jpg",
+        "from": "Moon tides 01"
+      }
+    ],
+    "summary": "Real places built from elevation data and satellite imagery, with the camera travelling across scales.",
+    "suits": ["Geology and geography", "How a place formed", "Natural forces at real scale"],
+    "avoid": ["Subjects with no real place", "Close-ups of people"],
+    "signature": "Real terrain tiles, a camera that zooms metres to kilometres, honesty tags on exaggerated heights",
+    "failure": "Stretched textures on steep faces, mid-tone haze over everything, labels colliding.",
+    "failure_img": "/styles-library/x-gc-after-00043.jpg",
+    "failure_note": "Grand canyon 01: “Swamps” overlaps “Sandstone”; rock faces smear where the imagery stretches.",
+    "examples": [
+      {
+        "title": "Grand canyon 01",
+        "date": "2026-11-06",
+        "length": "77 s",
+        "format": "Reel 9:16",
+        "img": "/styles-library/s01_1.jpg",
+        "note": "How the Grand Canyon formed: one continuous shot on real USGS terrain.",
+        "stats": null,
+        "cost": "95 min topic to delivery; render 36 min"
+      },
+      {
+        "title": "Moon tides 01",
+        "date": "2026-11-06",
+        "length": "70 s",
+        "format": "Reel 9:16",
+        "img": "/styles-library/s01_4.jpg",
+        "note": "How the moon makes tides: beach, space, Bay of Fundy terrain.",
+        "stats": null,
+        "cost": "49 min script to delivery; render 25 min"
+      }
+    ],
+    "made": {
+      "skill": "animated-video",
+      "pages": [
+        "SKILL.md",
+        "references/look-pass.md",
+        "references/three.md",
+        "references/water.md",
+        "styles/realistic-3d/README.md"
+      ],
+      "kit": [
+        "kit/terrain (elevation + imagery)",
+        "kit/water",
+        "kit/globe",
+        "kit/captions.tsx",
+        "beats.py (timing spine)",
+        "motion_check.py"
+      ],
+      "tools": [
+        "Remotion",
+        "three.js",
+        "AWS Terrain Tiles (USGS 3DEP)",
+        "Sentinel-2 / NASA Blue Marble imagery",
+        "FFmpeg"
+      ],
+      "palette": ["#2a2420", "#8a6a4a", "#c96a3a", "#e8d7bc", "#2f6f7a"],
+      "type": "Captions top third, key words in amber",
+      "light": "Sun plus sky; sky lighting on water only (cost)",
+      "camera": "One shot crossing scales (log depth buffer)",
+      "fps": "30 fps",
+      "sound": "Voice design-m2 (cloned) · Floating Cities ducked · CC0 effects · -14.5 LUFS",
+      "cost": "v1 ≈ 0.85 s a frame; full look pass ≈ 1.8 s a frame (≈ 70 min for 77 s)"
+    },
+    "refs": [
+      {
+        "img": null,
+        "title": "@charles.zhengg · “How does sand think?”",
+        "note": "One continuous world; the camera travels in scale; every verb gets an event on its word (lab/references.md)."
+      }
+    ],
+    "brief": "A real place from elevation tiles and satellite imagery, heights exaggerated only with an on-screen tag. One continuous shot that travels in scale, with every verb in the narration given a physical event. Captions top third with one accent word. Keep value contrast between rock, sky and water; no label may collide with another. Read look-pass.md and the terrain kit README first.",
+    "versions": [
+      {
+        "label": "Delivered v1",
+        "date": "2026-11-06",
+        "img": "/styles-library/x-gc-before-024.5.jpg",
+        "change": "Elevation-coloured layers, plain sky."
+      },
+      {
+        "label": "Look pass",
+        "date": "",
+        "img": "/styles-library/x-gc-after-024.5.jpg",
+        "change": "Ten upgrades: imagery, baked light, sky dome, haze, rock detail (≈ 2× render cost)."
+      }
+    ],
+    "issues": [
+      {
+        "text": "Texture streaks on steep canyon walls.",
+        "who": "Review in chat",
+        "date": "2026-12-15",
+        "img": "/styles-library/x-gc-after-00043.jpg"
+      },
+      {
+        "text": "Layer labels collide (“Swamps” over “Sandstone”).",
+        "who": "Review in chat",
+        "date": "2026-12-15",
+        "img": "/styles-library/x-gc-after-00043.jpg"
+      },
+      {
+        "text": "Middle section (16–29 s): nothing changes but arrows appearing; “feels more like a presentation than a movie”.",
+        "who": "Matthew",
+        "date": "2026-11-06",
+        "img": "/styles-library/x-mt-00009.jpg"
+      },
+      {
+        "text": "Earth shot is a blue blur at phone size.",
+        "who": "Review in chat",
+        "date": "2026-12-15",
+        "img": "/styles-library/s01_4.jpg"
+      }
+    ],
+    "lessons": [
+      "Preload every texture and data file before mounting the canvas.",
+      "Tilt long systems (Earth–moon) diagonally to fit 9:16.",
+      "motion_check flags still stretches: compare movers per second with the bar film."
+    ],
+    "id": "real-terrain"
+  },
+  {
+    "name": "Luminous 3D",
+    "status": "In use",
+    "dim": "3D",
+    "slides": [
+      {
+        "img": "/styles-library/s02_0.jpg",
+        "from": "Trip social 01 (style test)"
+      },
+      {
+        "img": "/styles-library/s02_2.jpg",
+        "from": "Moon tides 01"
+      }
+    ],
+    "summary": "A dark world where information and energy are the light sources: real depth, fog, a few emissive accents.",
+    "suits": ["Systems and infrastructure", "Science and scale", "How software works inside"],
+    "avoid": ["Warm personal stories", "Daylight subjects"],
+    "signature": "Emissive accents, fog, a camera travelling macro to micro",
+    "failure": "Glowing shapes on a flat dark field; the black background feels like a presentation.",
+    "failure_img": "/styles-library/s02_0.jpg",
+    "failure_note": "Trip style test A: “the black background… makes it feel more like a presentation rather than a reel” (Matthew, round 2).",
+    "examples": [
+      {
+        "title": "Trip social 01 · style test A",
+        "date": "2026-11-04",
+        "length": "4 s test",
+        "format": "Reel 9:16",
+        "img": "/styles-library/s02_0.jpg",
+        "note": "Same beat rendered in three styles; not picked.",
+        "stats": null,
+        "cost": "Style test only"
+      }
+    ],
+    "made": {
+      "skill": "animated-video",
+      "pages": [
+        "SKILL.md",
+        "references/three.md",
+        "references/look-pass.md",
+        "styles/luminous-3d/README.md"
+      ],
+      "kit": ["kit/globe", "kit/phone.tsx", "kit/motion", "finish.tsx (bloom, vignette, grain)"],
+      "tools": ["Remotion", "three.js", "FFmpeg"],
+      "palette": ["#000000", "#ff6b22"],
+      "type": "—",
+      "light": "Emissive sources light their surroundings; PMREM reflections",
+      "camera": "Macro to micro travel",
+      "fps": "—",
+      "sound": "—",
+      "cost": "Similar to realistic 3D; bloom adds a pass"
+    },
+    "refs": [],
+    "brief": "Dark low-saturation ground; one hot emissive accent the eye follows. Light is physical: emissive things light their surroundings. Fill the frame to the edges and behind captions; depth from fog and soft foreground particles. Use the background for story (a signal travelling behind the subject), never empty black.",
+    "versions": [
+      {
+        "label": "Trip style test A",
+        "date": "2026-11-04",
+        "img": "/styles-library/s02_0.jpg",
+        "change": "TikToks fly into the phone; same beat as B and C."
+      }
+    ],
+    "issues": [
+      {
+        "text": "Black background is a wasted opportunity; use subtle background storytelling.",
+        "who": "Matthew",
+        "date": "2026-11-05",
+        "img": "/styles-library/s02_0.jpg"
+      },
+      {
+        "text": "Glass parts cut into the component behind them.",
+        "who": "Matthew",
+        "date": "2026-11-05",
+        "img": null
+      }
+    ],
+    "lessons": ["Nested transparent parts need explicit renderOrder.", "Tone map exactly once."],
+    "id": "luminous-3d"
+  },
+  {
+    "name": "Motion graphics",
+    "status": "In use",
+    "dim": "2D",
+    "slides": [
+      {
+        "img": "/styles-library/s03_0.jpg",
+        "from": "Trip social 01"
+      },
+      {
+        "img": "/styles-library/s03_1.jpg",
+        "from": "Trip social 01"
+      },
+      {
+        "img": "/styles-library/s03_2.jpg",
+        "from": "Trip social 01"
+      },
+      {
+        "img": "/styles-library/s03_3.jpg",
+        "from": "Trip social 01"
+      },
+      {
+        "img": "/styles-library/s03_4.jpg",
+        "from": "Trip social 01"
+      },
+      {
+        "img": "/styles-library/s03_5.jpg",
+        "from": "Trip social 01"
+      }
+    ],
+    "summary": "Graphic films from a strict system of type, shape and colour: flat infographic, kinetic type, product UI film.",
+    "suits": [
+      "Software launches and feature demos",
+      "Data and processes",
+      "Quotes and sound-off feeds"
+    ],
+    "avoid": ["Physical places", "Stories that need a character"],
+    "signature": "A strict system; type that moves with meaning; the real interface",
+    "failure": "Icons in coloured circles; invented UI; motion that makes words harder to read.",
+    "failure_img": null,
+    "failure_note": "",
+    "examples": [
+      {
+        "title": "Trip social 01 v2",
+        "date": "2026-11-05",
+        "length": "34 s",
+        "format": "Reel 9:16",
+        "img": "/styles-library/s03_0.jpg",
+        "note": "Copy a TikTok link and Trip finds the places: one continuous product UI shot timed to Matthew's voice.",
+        "stats": null,
+        "cost": "28.7 h calendar, about 6 h for v2 (first run of the workflow)"
+      }
+    ],
+    "made": {
+      "skill": "animated-video",
+      "pages": [
+        "SKILL.md",
+        "references/motion-principles.md",
+        "references/direct.md",
+        "styles/motion-graphics/README.md"
+      ],
+      "kit": ["kit/phone.tsx", "kit/captions.tsx", "beats.py", "templates/remotion-film"],
+      "tools": ["Remotion (SVG)", "FFmpeg"],
+      "palette": ["#000000", "#1c1c1e", "#ff6b22", "#ffffff"],
+      "type": "SF Pro (Hanken Grotesk stand-in for renders)",
+      "light": "Flat; real app UI on black",
+      "camera": "Push-ins and pans through one continuous UI",
+      "fps": "60 fps",
+      "sound": "Matthew's own voice · Floating Cities ducked 17 dB · 26 Sound Picker effects · -14.8 LUFS",
+      "cost": "Fast: 2D renders in minutes"
+    },
+    "refs": [
+      {
+        "img": null,
+        "title": "Trip design rules (MattSharp05/Trip docs/design.md)",
+        "note": "Black, #FF6B22 as the only accent, SF Pro; no emoji, gradients or glows."
+      }
+    ],
+    "brief": "Product UI film: the real interface drawn at true layout on a dark stage, one accent colour with one meaning, headline lines in sequence, smooth ease-in-out with no bounce; outgoing text leaves before incoming arrives. Picture first: cover the words and the beat must still read.",
+    "versions": [
+      {
+        "label": "Trip style test B",
+        "date": "2026-11-04",
+        "img": "/styles-library/s03_0.jpg",
+        "change": "Picked over luminous 3D and collage."
+      },
+      {
+        "label": "Animatic v2",
+        "date": "2026-11-04",
+        "img": "/styles-library/s03_1.jpg",
+        "change": "Beat 2 tightened; music added."
+      },
+      {
+        "label": "Clip 01 v2",
+        "date": "2026-11-05",
+        "img": "/styles-library/s03_3.jpg",
+        "change": "One continuous shot timed to the VO; mute-test fixes."
+      }
+    ],
+    "issues": [
+      {
+        "text": "Highlighted words need a different emphasis, not boxes.",
+        "who": "Matthew, lab round 1",
+        "date": "2026-11-04",
+        "img": null
+      },
+      {
+        "text": "Keep emphasis consistent: one highlighted place didn't turn orange.",
+        "who": "Matthew",
+        "date": "2026-11-05",
+        "img": null
+      }
+    ],
+    "lessons": [
+      "Vary the visual vocabulary beat to beat; one repeated motif read as the flattest part.",
+      "Raster art scaled above native size goes soft."
+    ],
+    "id": "motion-graphics"
+  },
+  {
+    "name": "Editorial collage",
+    "status": "In use",
+    "dim": "2D",
+    "slides": [
+      {
+        "img": "/styles-library/s04_0.jpg",
+        "from": "Trip social 01 (style test)"
+      },
+      {
+        "img": "/styles-library/s04_1.jpg",
+        "from": "Trip social 01 (style test)"
+      }
+    ],
+    "summary": "Clippings, cut paper, halftone photos and typed labels assembled on a paper board, laid out like evidence.",
+    "suits": ["Investigations", "History, money, politics"],
+    "avoid": ["Product demos", "Science at microscopic scale"],
+    "signature": "Cutouts on a paper board, marker circles and arrows, typed labels, 12 fps",
+    "failure": "A slideshow of clip-art on beige: one static collage per line with a crossfade.",
+    "failure_img": null,
+    "failure_note": "",
+    "examples": [
+      {
+        "title": "Trip social 01 · style test C",
+        "date": "2026-11-04",
+        "length": "4 s test",
+        "format": "Reel 9:16",
+        "img": "/styles-library/s04_0.jpg",
+        "note": "Same beat as A and B; not picked.",
+        "stats": null,
+        "cost": "Style test only"
+      }
+    ],
+    "made": {
+      "skill": "animated-video",
+      "pages": ["SKILL.md", "references/sourcing.md", "styles/editorial-collage/README.md"],
+      "kit": ["templates/sourcing"],
+      "tools": ["Remotion", "FFmpeg"],
+      "palette": [],
+      "type": "Typed labels, headline clippings",
+      "light": "Paper shadows that grow as a piece lifts",
+      "camera": "Slow drift, small push-ins, on twos",
+      "fps": "12 fps look",
+      "sound": "—",
+      "cost": "Fast: 2D"
+    },
+    "refs": [],
+    "brief": "Real artifacts of the subject laid on a paper board; every piece has a cut edge and a soft shadow. One hot accent (red) means “look here”. Pieces arrive on the narration as if placed by hand; animate on twos.",
+    "versions": [
+      {
+        "label": "Trip style test C",
+        "date": "2026-11-04",
+        "img": "/styles-library/s04_0.jpg",
+        "change": "First render in this style."
+      }
+    ],
+    "issues": [],
+    "lessons": ["Written from references; no full film made in it yet."],
+    "id": "editorial-collage"
+  },
+  {
+    "name": "Handmade 2D",
+    "status": "In use",
+    "dim": "2D",
+    "slides": [],
+    "summary": "Drawn, cut or painted material with visible process: paper grain, ink, uneven tone, held drawings.",
+    "suits": ["Personal stories", "Warmth and charm"],
+    "avoid": ["Precise technical subjects"],
+    "signature": "Grain, irregular edges, line boil on twos",
+    "failure": "Texture added as a filter over clean vector art reads as a preset.",
+    "failure_img": null,
+    "failure_note": "",
+    "examples": [],
+    "made": {
+      "skill": "animated-video",
+      "pages": ["SKILL.md", "references/characters.md", "styles/handmade-2d/README.md"],
+      "kit": ["Canvas in Remotion with seeded randomness"],
+      "tools": ["Remotion (canvas)"],
+      "palette": [],
+      "type": "Hand-lettered or a rough serif",
+      "light": "One light direction across paper layers",
+      "camera": "Parallax between layers",
+      "fps": "Held drawings on twos or threes",
+      "sound": "—",
+      "cost": "Fast: 2D"
+    },
+    "refs": [],
+    "brief": "Irregularity lives in the shapes and edges themselves; depth from overlapping layers with soft shadows; line boil held 2–3 frames.",
+    "versions": [],
+    "issues": [],
+    "lessons": ["No film made in this style yet."],
+    "id": "handmade-2d"
+  },
+  {
+    "name": "Machine cutaway",
+    "status": "Candidate",
+    "dim": "3D",
+    "slides": [
+      {
+        "img": "/styles-library/s06_0.jpg",
+        "from": "explainer-video demo"
+      },
+      {
+        "img": "/styles-library/s06_1.jpg",
+        "from": "explainer-video demo"
+      },
+      {
+        "img": "/styles-library/s06_2.jpg",
+        "from": "explainer-video demo"
+      }
+    ],
+    "summary": "Follow a moving part from the whole machine into a working cross section and back.",
+    "suits": ["Construction equipment", "Hydraulic systems", "Exploded assembly walkthroughs"],
+    "avoid": [],
+    "signature": "",
+    "failure": "",
+    "failure_img": null,
+    "failure_note": "",
+    "examples": [],
+    "made": {
+      "skill": "explainer-video (doorlessai, MIT): not ported to our pipeline yet",
+      "pages": [
+        "styles/machine-cutaway-3d/STYLE.md",
+        "styles/machine-cutaway-3d/style.json",
+        "skills/explainer-video/references/director-playbook.md"
+      ],
+      "kit": [
+        "core/runtime/stage.js",
+        "core/runtime/physical-world.js",
+        "core/runtime/three-helpers.js"
+      ],
+      "tools": ["three.js + Canvas in one HTML page", "Headless Chrome frame capture", "FFmpeg"],
+      "palette": ["#090A0C", "#F4B633", "#C6CDD2", "#40C363", "#169BFF", "#FF5627"],
+      "type": "",
+      "light": "",
+      "camera": "",
+      "fps": "30 fps, 24 s demo",
+      "sound": "Demo music bed: editorial_pulse",
+      "cost": "Not measured in our pipeline"
+    },
+    "refs": [
+      {
+        "img": null,
+        "title": "explainer-video · machine-cutaway-3d",
+        "note": "Upstream demo and STYLE.md; the frames on this card were captured from it at 9:16.",
+        "url": "https://github.com/doorlessai/explainer-video/tree/main/styles/machine-cutaway-3d"
+      }
+    ],
+    "brief": "Reference — Jared Owen’s three-quarter machine views, neutral metal, black horizon, green ground markings and plain part names. The original model here is a crawler bulldozer. Its blade gives the viewer a visible reason to look inside a hydraulic cylinder.",
+    "shotplan": [
+      ["Time", "Picture", "Teaching beat"],
+      [
+        "0–3.9 s",
+        "Orbit from the curved cutting edge toward the tracks. Replace the condensed white title and green lead-in with two pinned names.",
+        "Find the cylinders behind the blade."
+      ],
+      [
+        "3.9–6.55 s",
+        "Follow the near cylinder as the chassis drops away. Turn its front half transparent.",
+        "Keep the blade end of the rod in view."
+      ],
+      [
+        "6.55–10.85 s",
+        "Separate the rod and piston, guide, barrel and end cap along the bore. Lift the translucent shell clear, then reassemble.",
+        "The piston and rod move together."
+      ],
+      [
+        "10.85–18.75 s",
+        "Shift pressure from one chamber to the other. Swap the inlet and outlet labels as the arrow reverses.",
+        "Red shows incoming oil, blue shows the return side. Compare retraction and extension."
+      ],
+      [
+        "18.75–24 s",
+        "Return to the same pin, close the housing and pull both rods together. Hold the ground reference.",
+        "The push arms swing the blade upward."
+      ]
+    ],
+    "rules": [
+      "Give the enamel broad highlights, the steel a cooler reflection and the track shoes a dark edge. Use green for motion and orientation. Keep the cut face opaque beside the ghosted shell.",
+      "Project each leader from the part’s local coordinates. Reserve the safe edges for names. In portrait, stack the title, raise the camera and turn the isolated assembly diagonally.",
+      "Recompute rod length from the two pivots at every seek. Fit the camera to the full stroke so the fixed end stays readable. Keep the exploded offsets separate from the working stroke.",
+      "At 30 fps, use short whooshes for travel and clicks for seating. Narration and sound cues live in the stage metadata. On screen, use part names and short action phrases."
+    ],
+    "versions": [],
+    "issues": [],
+    "lessons": ["Candidate: port it by rendering our test brief in this style."],
+    "id": "machine-cutaway"
+  },
+  {
+    "name": "Model diorama",
+    "status": "Candidate",
+    "dim": "3D",
+    "slides": [
+      {
+        "img": "/styles-library/s07_0.jpg",
+        "from": "explainer-video demo"
+      },
+      {
+        "img": "/styles-library/s07_1.jpg",
+        "from": "explainer-video demo"
+      },
+      {
+        "img": "/styles-library/s07_2.jpg",
+        "from": "explainer-video demo"
+      }
+    ],
+    "summary": "A cargo ship approaches a low bridge. Four counterweights sink as the road rises above the mast.",
+    "suits": ["Civil engineering", "Moving architecture", "Port infrastructure"],
+    "avoid": [],
+    "signature": "",
+    "failure": "",
+    "failure_img": null,
+    "failure_note": "",
+    "examples": [],
+    "made": {
+      "skill": "explainer-video (doorlessai, MIT): not ported to our pipeline yet",
+      "pages": [
+        "styles/hoog-3d-monolith/STYLE.md",
+        "styles/hoog-3d-monolith/style.json",
+        "skills/explainer-video/references/director-playbook.md"
+      ],
+      "kit": [
+        "core/runtime/stage.js",
+        "core/runtime/physical-world.js",
+        "core/runtime/three-helpers.js"
+      ],
+      "tools": ["three.js + Canvas in one HTML page", "Headless Chrome frame capture", "FFmpeg"],
+      "palette": ["#DEDBCD", "#944347", "#C98A37", "#12181E", "#1F2520", "#F3F6F5"],
+      "type": "",
+      "light": "",
+      "camera": "",
+      "fps": "30 fps, 24 s demo",
+      "sound": "Demo music bed: docu_drone",
+      "cost": "Not measured in our pipeline"
+    },
+    "refs": [
+      {
+        "img": null,
+        "title": "explainer-video · hoog-3d-monolith",
+        "note": "Upstream demo and STYLE.md; the frames on this card were captured from it at 9:16.",
+        "url": "https://github.com/doorlessai/explainer-video/tree/main/styles/hoog-3d-monolith"
+      }
+    ],
+    "brief": "A ship approaches a bridge that sits below its mast. The camera follows a cable over a wheel and down to a stack of iron plates. As the plates descend, the road climbs. The ship passes underneath and traffic resumes. This is a fictional port and a simplified vertical-lift bridge. The supplied contact sheet shows live action, red relief and monochrome effects. Its colors inform the model materials. The architectural CGI, camera moves and lettering follow the written brief.",
+    "shotplan": [
+      ["Seconds", "Camera", "Physical cue"],
+      [
+        "0–4.5",
+        "Sweep in from behind the ship toward the channel axis",
+        "The striped gates fall. The mast stands above the low truss."
+      ],
+      [
+        "4.5–9",
+        "Cut to a close orbit around the sunlit sheave",
+        "The bearing stays still as the ochre spokes turn behind it."
+      ],
+      [
+        "9–14",
+        "Follow one red counterweight down its guides",
+        "The truss rises on the other side of the same pier."
+      ],
+      [
+        "14–19",
+        "Cut to water level and retreat ahead of the bow",
+        "The strip of sky above the mast shows the available clearance."
+      ],
+      [
+        "19–24",
+        "Crane back to a high three-quarter view",
+        "The stern clears, the road settles, the gates rise and cars cross."
+      ]
+    ],
+    "rules": [
+      "Use the warm directional key to separate the narrow faces of the towers. Keep the rim cooler and let the sun cast a continuous shadow across the truss and water.",
+      "Start with chalk concrete #DEDBCD, red oxide #944347, ochre #C98A37, charcoal #12181E and nearly black green #1F2520. Reserve #F3F6F5 for rails, paint and lettering. These are input colors. Atmosphere, ACES and shadow change the displayed pixels.",
+      "Signal scale with small repeating details such as formwork seams, mooring posts, ladder rungs and lane markings. Keep the distant roofs simple. The mast should be legible against the gap below the road.",
+      "Water uses a reflected camera at half resolution, with surface distortion in world coordinates. Screen grain stays fixed on a paused frame."
+    ],
+    "versions": [],
+    "issues": [],
+    "lessons": ["Candidate: port it by rendering our test brief in this style."],
+    "id": "model-diorama"
+  },
+  {
+    "name": "Product close-up 3D",
+    "status": "Candidate",
+    "dim": "3D",
+    "slides": [
+      {
+        "img": "/styles-library/s08_0.jpg",
+        "from": "explainer-video demo"
+      },
+      {
+        "img": "/styles-library/s08_1.jpg",
+        "from": "explainer-video demo"
+      },
+      {
+        "img": "/styles-library/s08_2.jpg",
+        "from": "explainer-video demo"
+      }
+    ],
+    "summary": "Follow a fine mist through a translucent nasal passage to the surface of the lining.",
+    "suits": ["Airway anatomy", "Pharmaceutical device animation", "Microscopic tissue sections"],
+    "avoid": [],
+    "signature": "",
+    "failure": "",
+    "failure_img": null,
+    "failure_note": "",
+    "examples": [],
+    "made": {
+      "skill": "explainer-video (doorlessai, MIT): not ported to our pipeline yet",
+      "pages": [
+        "styles/amerra-medical-3d/STYLE.md",
+        "styles/amerra-medical-3d/style.json",
+        "skills/explainer-video/references/director-playbook.md"
+      ],
+      "kit": [
+        "core/runtime/stage.js",
+        "core/runtime/physical-world.js",
+        "core/runtime/three-helpers.js"
+      ],
+      "tools": ["three.js + Canvas in one HTML page", "Headless Chrome frame capture", "FFmpeg"],
+      "palette": [
+        "#E4FFF6",
+        "#81C8B8",
+        "#204C3D",
+        "#FDD0C5",
+        "#FBD4DA",
+        "#FBEF56",
+        "#A7364F",
+        "#502628"
+      ],
+      "type": "",
+      "light": "",
+      "camera": "",
+      "fps": "30 fps, 24 s demo",
+      "sound": "Demo music bed: minimal_pad",
+      "cost": "Not measured in our pipeline"
+    },
+    "refs": [
+      {
+        "img": null,
+        "title": "explainer-video · amerra-medical-3d",
+        "note": "Upstream demo and STYLE.md; the frames on this card were captured from it at 9:16.",
+        "url": "https://github.com/doorlessai/explainer-video/tree/main/styles/amerra-medical-3d"
+      }
+    ],
+    "brief": "Inside the Nose • A Droplet’s Journey follows a spray from a glass vial into a curved passage, then drops to the scale of the lining. The camera changes scale four times. A single droplet landing on the surface connects the dark interior to the bright section. The six supplied in-video frames from Amerra Medical establish the visual treatment. The benchmark film supplies the high-key cut face, warm surface and cool reflections on metal. The lower row supplies the profile, facial close-up and endoscopic lighting. This original sequence uses the nasal subject throughout. Shot lengths are editorial choices inferred from stills.",
+    "shotplan": [
+      ["Frames inclusive", "Seconds", "Camera and action"],
+      [
+        "0–161",
+        "0–5.4",
+        "Start at three-quarter profile. Turn toward the sagittal plane as the eye follows the illuminated flow behind the palate. Retain the outer nose and lip contour."
+      ],
+      [
+        "162–287",
+        "5.4–9.6",
+        "Cut to an upright vial. Orbit the crimp and tilt up the actuator. The stem travels down and a short cone of fine spray clears the nozzle."
+      ],
+      [
+        "288–419",
+        "9.6–14",
+        "Match the nozzle to the facial close-up. Begin near frontal, bring the bottle up, then hold the contact point for the cut."
+      ],
+      [
+        "420–557",
+        "14–18.6",
+        "Move the camera and lamp down the curved passage together. The near wall catches light on the left. The folds on the right recede into burgundy."
+      ],
+      [
+        "558–719",
+        "18.6–24",
+        "Cut across the wet surface. Follow the landing droplet down to a row of cilia, pale connective tissue and tumbling cells in a red vessel."
+      ]
+    ],
+    "rules": [
+      "In landscape, place the anterior profile toward the left third and leave enough room for the ear. In portrait, pull back to retain the crown and neck. Tighten the later frontal view around the nozzle. Open the vertical field of view for the endoscope.",
+      "Use one small white Arial or Helvetica label in the lower-left safe area. Maintain contrast with a soft shadow. Set ?nocap=1 for a clean plate.",
+      "The local Three.js import map and ExplainerStage live in demo/index.html. The stage supplies the frame time, dimensions and safe area. Each shot sets its camera and object poses directly from time. Seeded texture and mesh generation runs once.",
+      "Adjust headRows and facePoint together when changing the profile. Recheck the roof, floor, flow spline and nozzle contact. In the final section, use ridge to keep the cilia, surface film and droplet landing positions aligned.",
+      "The sound bed is minimal_pad. A subdued pump transient and a soft transition into the lumen mark the two scale changes."
+    ],
+    "versions": [],
+    "issues": [],
+    "lessons": ["Candidate: port it by rendering our test brief in this style."],
+    "id": "product-close-up-3d"
+  },
+  {
+    "name": "Architecture walk",
+    "status": "Candidate",
+    "dim": "3D",
+    "slides": [
+      {
+        "img": "/styles-library/s09_0.jpg",
+        "from": "explainer-video demo"
+      },
+      {
+        "img": "/styles-library/s09_1.jpg",
+        "from": "explainer-video demo"
+      },
+      {
+        "img": "/styles-library/s09_2.jpg",
+        "from": "explainer-video demo"
+      }
+    ],
+    "summary": "Fly over a marble roof, look up into a painted pediment and cross the shaded hall toward daylight.",
+    "suits": [
+      "Classical architecture",
+      "Archaeological site tours",
+      "Ancient city reconstructions"
+    ],
+    "avoid": [],
+    "signature": "",
+    "failure": "",
+    "failure_img": null,
+    "failure_note": "",
+    "examples": [],
+    "made": {
+      "skill": "explainer-video (doorlessai, MIT): not ported to our pipeline yet",
+      "pages": [
+        "styles/ancient-athens-3d/STYLE.md",
+        "styles/ancient-athens-3d/style.json",
+        "skills/explainer-video/references/director-playbook.md"
+      ],
+      "kit": [
+        "core/runtime/stage.js",
+        "core/runtime/physical-world.js",
+        "core/runtime/three-helpers.js"
+      ],
+      "tools": ["three.js + Canvas in one HTML page", "Headless Chrome frame capture", "FFmpeg"],
+      "palette": ["#EEF2F5", "#C4DBF2", "#9094C0", "#9D8F75", "#312429", "#3E2512", "#483B46"],
+      "type": "",
+      "light": "",
+      "camera": "",
+      "fps": "30 fps, 24 s demo",
+      "sound": "Demo music bed: minimal_pad",
+      "cost": "Not measured in our pipeline"
+    },
+    "refs": [
+      {
+        "img": null,
+        "title": "explainer-video · ancient-athens-3d",
+        "note": "Upstream demo and STYLE.md; the frames on this card were captured from it at 9:16.",
+        "url": "https://github.com/doorlessai/explainer-video/tree/main/styles/ancient-athens-3d"
+      }
+    ],
+    "brief": "Follow the architecture from the scale of a roof tile to the scale of the city. The aerial establishes the length of the colonnade. A cut to eye level turns its far end into a full façade. In the hall, the near shafts slide out of view much faster than the bronze figure beyond the doors. Keep that figure on the optical axis. The six supplied in-video views from Ancient Athens 3D guide the light, color and framing. The primary reference is The Parthenon - 3D reconstruction. The buildings, sculptures, landscape and camera paths are original procedural interpretations. The layout and polychromy are illustrative, with no claim to archaeological precision.",
+    "shotplan": [
+      ["Seconds", "Frames, inclusive", "View", "Camera cue"],
+      [
+        "0–5",
+        "0–149",
+        "Parthenon",
+        "Descend past the long flank. Keep the roof ridge, steps and eight-column end visible together."
+      ],
+      [
+        "5–9.5",
+        "150–284",
+        "East pediment",
+        "Push in from just off axis and lower the eye. Let the painted relief and closed doors settle into symmetry."
+      ],
+      [
+        "9.5–14.5",
+        "285–434",
+        "Hall",
+        "Cut into cool shade. Travel toward the opposite doorway. Use the two bronze-studded leaves to frame daylight and the distant statue."
+      ],
+      [
+        "14.5–19",
+        "435–569",
+        "Erechtheion",
+        "Slide past the olive tree toward the six figures supporting the porch. Keep the main roof and porch at different heights."
+      ],
+      [
+        "19–24",
+        "570–719",
+        "Kerameikos",
+        "Descend obliquely toward the gate court. Follow the pale road between four square towers."
+      ]
+    ],
+    "rules": [
+      "1920 × 1080 uses the long side of the temple and a low, nearly centered frontal camera.",
+      "1080 × 1920 looks along the long axis from higher up, backs away for the complete façade and follows the road vertically at the gate. Tune the tall rail independently of wide.",
+      "Each camera endpoint in shots stores eye XYZ, target XYZ and vertical field of view in degrees. The cut times are in seconds. Update the stage chapters alongside timing changes.",
+      "On site introductions, set Greek above English in white, bold Arial with a small dark shadow. Anchor both baselines to the lower left of st.safe. Leave the façade and hall free of text.",
+      "Fill the frame with the world. Keep channel branding, black bars, title cards and interface elements out of the capture."
+    ],
+    "versions": [],
+    "issues": [],
+    "lessons": ["Candidate: port it by rendering our test brief in this style."],
+    "id": "architecture-walk"
+  },
+  {
+    "name": "Stick-figure logic",
+    "status": "Candidate",
+    "dim": "2D",
+    "slides": [
+      {
+        "img": "/styles-library/s10_0.jpg",
+        "from": "explainer-video demo"
+      },
+      {
+        "img": "/styles-library/s10_1.jpg",
+        "from": "explainer-video demo"
+      },
+      {
+        "img": "/styles-library/s10_2.jpg",
+        "from": "explainer-video demo"
+      }
+    ],
+    "summary": "Nine pirates, three candidates and a single very important hat.",
+    "suits": ["Voting systems", "Game theory", "Rules and incentives"],
+    "avoid": [],
+    "signature": "",
+    "failure": "",
+    "failure_img": null,
+    "failure_note": "",
+    "examples": [],
+    "made": {
+      "skill": "explainer-video (doorlessai, MIT): not ported to our pipeline yet",
+      "pages": [
+        "styles/cgpgrey-stick-logic/STYLE.md",
+        "styles/cgpgrey-stick-logic/style.json",
+        "skills/explainer-video/references/director-playbook.md"
+      ],
+      "kit": [
+        "core/runtime/stage.js",
+        "core/runtime/physical-world.js",
+        "core/runtime/three-helpers.js"
+      ],
+      "tools": ["three.js + Canvas in one HTML page", "Headless Chrome frame capture", "FFmpeg"],
+      "palette": [
+        "#050505",
+        "#D4D4D4",
+        "#B4B4B4",
+        "#393F49",
+        "#487EA4",
+        "#6C8F59",
+        "#183998",
+        "#C21223"
+      ],
+      "type": "",
+      "light": "",
+      "camera": "",
+      "fps": "30 fps, 24 s demo",
+      "sound": "Demo music bed: editorial_pulse",
+      "cost": "Not measured in our pipeline"
+    },
+    "refs": [
+      {
+        "img": null,
+        "title": "explainer-video · cgpgrey-stick-logic",
+        "note": "Upstream demo and STYLE.md; the frames on this card were captured from it at 9:16.",
+        "url": "https://github.com/doorlessai/explainer-video/tree/main/styles/cgpgrey-stick-logic"
+      }
+    ],
+    "brief": "Who Gets the Hat? is a 24-second, 30 fps explanation of plurality voting. Nine pirates choose between three candidates. Four votes win the hat even though five pirates preferred somebody else. The new captain's first order gives the losing candidates a job. The visual reference is the supplied six-frame in-video sheet from CGP Grey. The story and vector drawings are original. The full frame is the stage in each format. The black strips separating the reference thumbnails stay out of the picture.",
+    "shotplan": [
+      ["Element", "Treatment"],
+      [
+        "Deck",
+        "Cloud silhouettes on a blue sky fading to pale cyan at a straight #487EA4 sea horizon. Dark brown planks and a continuous rail establish the floor."
+      ],
+      ["Voting field", "Sampled moss green #6C8F59 with sparse seeded grass strokes."],
+      [
+        "Count",
+        "Sampled neutral grey #B4B4B4. White edges separate overlapping ballots. Match each numeral to the paper beneath it."
+      ],
+      [
+        "Objection",
+        "Slate #393F49 with a narrow pale keyline behind the black limbs. Keep the arrow clear of the faces."
+      ],
+      ["Identifiers", "Blue #183998, red #C21223, green #087458. Reserve #F9CE49 for trim."]
+    ],
+    "rules": [
+      "Start at the centre of the head. Draw a flat #D4D4D4 oval with radii 61 and 48, an 11-unit #050505 outline, two oval eyes and one mouth stroke. Place the shoulders at 64, belt at 146 and feet at 231. Use the same line weight and round caps on limbs. Bend arms at one elbow.",
+      "Change an expression with a single move. Shift both eyes toward the prize, tip one eyebrow, open the mouth or hold a straight line while the other characters react. Leave the eyes visible under the brim.",
+      "Keep one identifier when a costume changes. Blue wears a circle on a sash, red a triangle, green a diamond on a skirt. Repeat these marks in white on the ballot papers. The feathered tricorn can then replace the blue cap without changing the winner's identity.",
+      "Save the fine lines for the objects that explain the story. The prize gets gold braid, a skull and a red feather. The boat gets rope ladders, iron hoops, oar pins and brass portholes. The figures need no modelling or cast shadows."
+    ],
+    "versions": [],
+    "issues": [],
+    "lessons": ["Candidate: port it by rendering our test brief in this style."],
+    "id": "stick-figure-logic"
+  },
+  {
+    "name": "Data poster",
+    "status": "Candidate",
+    "dim": "2D",
+    "slides": [
+      {
+        "img": "/styles-library/s11_0.jpg",
+        "from": "explainer-video demo"
+      },
+      {
+        "img": "/styles-library/s11_1.jpg",
+        "from": "explainer-video demo"
+      },
+      {
+        "img": "/styles-library/s11_2.jpg",
+        "from": "explainer-video demo"
+      }
+    ],
+    "summary": "A red electric sedan races from a factory floor to a global delivery tally, one illustrated chart at a time.",
+    "suits": [
+      "EV and hardware launches",
+      "Quarterly company results",
+      "Product mix and growth comparisons"
+    ],
+    "avoid": [],
+    "signature": "",
+    "failure": "",
+    "failure_img": null,
+    "failure_note": "",
+    "examples": [],
+    "made": {
+      "skill": "explainer-video (doorlessai, MIT): not ported to our pipeline yet",
+      "pages": [
+        "styles/kinetic-data-poster/STYLE.md",
+        "styles/kinetic-data-poster/style.json",
+        "skills/explainer-video/references/director-playbook.md"
+      ],
+      "kit": [
+        "core/runtime/stage.js",
+        "core/runtime/physical-world.js",
+        "core/runtime/three-helpers.js"
+      ],
+      "tools": ["three.js + Canvas in one HTML page", "Headless Chrome frame capture", "FFmpeg"],
+      "palette": ["#211E36", "#FFCF49", "#F9F7EF", "#EA2643", "#829BCD", "#100F19"],
+      "type": "",
+      "light": "",
+      "camera": "",
+      "fps": "30 fps, 24 s demo",
+      "sound": "Demo music bed: cyber_grid",
+      "cost": "Not measured in our pipeline"
+    },
+    "refs": [
+      {
+        "img": null,
+        "title": "explainer-video · kinetic-data-poster",
+        "note": "Upstream demo and STYLE.md; the frames on this card were captured from it at 9:16.",
+        "url": "https://github.com/doorlessai/explainer-video/tree/main/styles/kinetic-data-poster"
+      }
+    ],
+    "brief": "Borrow the hierarchy of a Visual Capitalist cover. Set one white condensed headline above a gold subject, then lock the takeaway into a black strip. A hand-drawn red sedan, cool silver factory and rust-colored mountains share a speckled violet sky. Use hard ink shadows, narrow highlights and large planes of color. Project the factory and globe with Three.js and paint their faces on the stage canvas. Dolly the artwork independently of the type. In portrait, stack the headline, illustration and comparison on separate levels. Keep every label in the stage safe area. Cut on a rush of road markings. Pair the cyber_grid bed with data_tick cues and a final chime at 30 fps.",
+    "shotplan": [
+      ["Seconds", "Poster", "Motion and reading order"],
+      [
+        "0–4",
+        "The rise of Tesla",
+        "Push past a rotating globe and solar roof as the sedan enters on the near lane."
+      ],
+      [
+        "4–9",
+        "Quarterly ranking",
+        "Grow four bars from a common zero. The highest quarter gets the gold ink."
+      ],
+      [
+        "9–14",
+        "Model mix",
+        "Scale disc area to deliveries. Keep the small group’s label outside its disc."
+      ],
+      [
+        "14–19",
+        "Fourth-quarter pace",
+        "Compare the annual total with four repeats of Q4. Hatch the hypothetical bar and mark the two-million line."
+      ],
+      [
+        "19–24",
+        "Delivery cadence",
+        "Resolve the annual count to seconds per vehicle. A clock hand sweeps behind the car."
+      ]
+    ],
+    "rules": [],
+    "versions": [],
+    "issues": [],
+    "lessons": ["Candidate: port it by rendering our test brief in this style."],
+    "id": "data-poster"
+  },
+  {
+    "name": "Corkboard investigation",
+    "status": "Candidate",
+    "dim": "2D",
+    "slides": [
+      {
+        "img": "/styles-library/s12_0.jpg",
+        "from": "explainer-video demo"
+      },
+      {
+        "img": "/styles-library/s12_1.jpg",
+        "from": "explainer-video demo"
+      },
+      {
+        "img": "/styles-library/s12_2.jpg",
+        "from": "explainer-video demo"
+      }
+    ],
+    "summary": "Follow a crimson thread from a shared mailbox to a midnight wire under a moving tungsten lamp.",
+    "suits": [
+      "Offshore ownership investigations",
+      "Forensic accounting and wire transfers",
+      "Corporate bankruptcies and leaked records"
+    ],
+    "avoid": [],
+    "signature": "",
+    "failure": "",
+    "failure_img": null,
+    "failure_note": "",
+    "examples": [],
+    "made": {
+      "skill": "explainer-video (doorlessai, MIT): not ported to our pipeline yet",
+      "pages": [
+        "styles/magnates-corkboard/STYLE.md",
+        "styles/magnates-corkboard/style.json",
+        "skills/explainer-video/references/director-playbook.md"
+      ],
+      "kit": [
+        "core/runtime/stage.js",
+        "core/runtime/physical-world.js",
+        "core/runtime/three-helpers.js"
+      ],
+      "tools": ["three.js + Canvas in one HTML page", "Headless Chrome frame capture", "FFmpeg"],
+      "palette": ["#171213", "#855736", "#E7AC51", "#F32238", "#FFF4DC"],
+      "type": "",
+      "light": "",
+      "camera": "",
+      "fps": "30 fps, 24 s demo",
+      "sound": "Demo music bed: docu_drone",
+      "cost": "Not measured in our pipeline"
+    },
+    "refs": [
+      {
+        "img": null,
+        "title": "explainer-video · magnates-corkboard",
+        "note": "Upstream demo and STYLE.md; the frames on this card were captured from it at 9:16.",
+        "url": "https://github.com/doorlessai/explainer-video/tree/main/styles/magnates-corkboard"
+      }
+    ],
+    "brief": "Inside the $3.42 Billion Midnight Ledger Trail follows a single transfer across a cork wall. A numbered mailbox leads to a photograph of Atlas headquarters. The same building appears in the newspaper at the end. The companies, records and story in this demo are fictional. The demo runs for 24 seconds at 30 fps. Its 720 frames share one Three.js set, with an additional seekable end pose at 24.0 seconds. The catalog entry belongs to station 04, Investigations, Scams & True Crime.",
+    "shotplan": [
+      ["Time", "Chapter", "What to watch", "Financial readout"],
+      [
+        "0–6 s",
+        "Offshore Shell",
+        "The yarn reaches the headquarters pin at 1.45 s. On the register, three red branches converge on Box 409. A pencil circles the address from 4.88 to 5.53 s.",
+        "Atlas reports $3,420,000,000 in cash."
+      ],
+      [
+        "6–12 s",
+        "Phantom Audit",
+        "The camera leaves the register for the balance sheet. From 8.05 to 8.96 s a pencil circles the blank signature line. The lamp leads the camera toward the bank.",
+        "The full balance remains unverified."
+      ],
+      [
+        "12–18 s",
+        "Midnight Wire",
+        "After the bank façade, the camera moves in on the wire slip. Both paper copies and the counter rise together from 12.55 to 14.70 s. The POSTED stamp lands at 15.20 s.",
+        "The wire reaches $3,420,000,000."
+      ],
+      [
+        "18–24 s",
+        "Collapse",
+        "The bank copy leads to the morning edition. A red chart falls across the photograph from 19.08 to 21.20 s. The camera pulls back as the arrow lands.",
+        "The cash left in the account is $0."
+      ]
+    ],
+    "rules": [
+      "city() draws converging façades, recessed panes and reflected sky. instant() mounts each exposure in an ivory border. frontPage() crops the tower photograph to the newspaper column before adding the halftone and fold.",
+      "mount() separates each paper face from its cut edge and contact shadow. tack() converts a point on the rotated mount to a world-space anchor. installPins() instances the lathed brass heads and shafts after all anchors are in place.",
+      "thread() bends each strand slightly between collars. trace(t) sets the indexed draw ranges of the yarn and its glow together. Keep the side anchors on the print margins so the line clears the evidence.",
+      "annotated() starts from a clean master on every change in reveal progress. Both circles, the stamp and the chart unwind during a backward seek. transferAt(t) supplies the amount to the slip, bank copy and counter.",
+      "dolly() sets the time, aim, framing and orientation at each camera position. shot() shares the velocity between adjacent moves to ease through each discovery. The wide camera frames by height and the portrait camera frames by width.",
+      "direct() moves the light ahead of the lens. expose() renders color and depth into a local target, resolves focus in linear light, then applies ACES and the display transform before drawing the result on the stage. The dust uses seeded positions in the light cone."
+    ],
+    "versions": [],
+    "issues": [],
+    "lessons": ["Candidate: port it by rendering our test brief in this style."],
+    "id": "corkboard-investigation"
+  }
+]

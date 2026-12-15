@@ -200,8 +200,9 @@
     flex-direction: column;
     justify-content: center;
     gap: 3px;
-    padding: 7px 4px;
-    font-size: 12px;
+    /* Eight tabs share a phone's width (Styles, BC-62). */
+    padding: 7px 1px;
+    font-size: 11px;
   }
 
   .label {

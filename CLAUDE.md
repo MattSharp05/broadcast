@@ -5,7 +5,7 @@ Broadcast is Matthew's own system for posting short videos to social media autom
 backlog of videos. A scheduler publishes due posts through the platforms' official APIs
 (Instagram Reels in the MVP, TikTok in v1) and collects stats afterwards. Videos arrive through
 the dashboard's **Add content** or `POST /api/content` (used by video-editor sessions). The
-dashboard has seven tabs: Workflow (a pan/zoom canvas of every account's timeline around "now"),
+dashboard has eight tabs: Workflow (a pan/zoom canvas of every account's timeline around "now"),
 Tracking (daily and total views and posts for every video on the accounts, synced hourly and on
 page load, filterable by period, platform, account and routine (with a note on what the routine is about), plus the Claude tokens each Factory video
 used, reported by a hook in video-editor, and each published video's cost, time on fixes and render attempts per routine; ADR 0010, 0013),
@@ -16,8 +16,11 @@ Accounts (a table with tags, descriptions and the Add account wizard), Content F
 per video: idea → style → avatar → voice → music → render → rework → caption → schedule, run by
 Claude sessions; ADR 0007; each version's check results, and a reports page per video with its
 checks, review stills, revision log and cost; ADR 0013), Posts (every post with its video's genre, style, voice, song, routine,
-tags and stats; filter, sort and compare at the same age; bulk tags such as "Trip") and Routines
-(videos made and scheduled automatically over a time frame; ADR 0009).
+tags and stats; filter, sort and compare at the same age; bulk tags such as "Trip"), Routines
+(videos made and scheduled automatically over a time frame; ADR 0009) and Styles (the library of
+video styles: a card per style with a carousel of example frames, and a page per style with its
+examples, how it's made, references and brief, versions, open issues and lessons; BC-62; mirrored
+from video-editor, no database yet).
 
 ## Workflow
 Follows the `dev-workflow` skill (ticket-driven: Notion → branch → PR → QA → merge).
@@ -72,12 +75,12 @@ Playwright · MSW. Details and reasons: `docs/TDD.md`, ADRs in `docs/decisions/`
 - Content Factory sessions: `docs/factory-api.md` (factory API + `/api/gen/*` proxy, factory tokens;
   routines: the planner session `STEP=plan` and one session per video `STEP=all`, ADR 0009;
   the daily Insights readings session `STEP=insights`, ADR 0012);
-  the face and 3D model registries are mirrored from video-editor with `node scripts/sync-face-models.mjs` and `node scripts/sync-mesh-models.mjs`, the style list with `node scripts/sync-style-packs.mjs [../video-editor]`, the hook techniques with `node scripts/sync-hook-types.mjs [../video-editor]` and the script structures with `node scripts/sync-structures.mjs [../video-editor]` (video-editor is the source of truth; sync after any price, status or style change there).
+  the face and 3D model registries are mirrored from video-editor with `node scripts/sync-face-models.mjs` and `node scripts/sync-mesh-models.mjs`, the style list with `node scripts/sync-style-packs.mjs [../video-editor]`, the hook techniques with `node scripts/sync-hook-types.mjs [../video-editor]` and the script structures with `node scripts/sync-structures.mjs [../video-editor]`, the Styles tab's library with `node scripts/sync-styles-library.mjs [../video-editor]` (after `python3 build.py` in video-editor `lab/styles-page-mockups/build`) (video-editor is the source of truth; sync after any price, status or style change there).
 - Scenarios: `/workflow?scenario=<name>[&now=ISO]` (signed in) resets the Sandbox and loads one;
   `/dev` lists them. Register new ones in `src/lib/scenarios/index.ts`.
 
 ## Structure
-`src/app` routes · `src/features/{canvas,accounts,content,drawers,factory,insights,posts,routines,tracking}` · `src/components` shared UI ·
+`src/app` routes · `src/features/{canvas,accounts,content,drawers,factory,insights,posts,routines,styles,tracking}` · `src/components` shared UI ·
 `src/lib/{domain,providers,db,crypto,scenarios}` · `src/styles/tokens.css` · `supabase/migrations` ·
 `tests/e2e` · `scripts/`. Full tree in `docs/TDD.md`.
 

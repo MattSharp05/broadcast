@@ -22,6 +22,7 @@ describe("nav", () => {
       "/posts",
       "/routines",
       "/styles",
+      "/voices",
     ]);
   });
 

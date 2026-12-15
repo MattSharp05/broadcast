@@ -1,0 +1,1364 @@
+{
+  "script": {
+    "title": "How your phone finds you"
+  },
+  "tones": [
+    {
+      "id": "hook",
+      "name": "Hook",
+      "roles": ["hook"],
+      "when": "The first line or two. Earns the next three seconds.",
+      "direction": "Lean in, a little quicker and brighter than the rest, and land hard on the stressed words, like telling a friend something surprising.",
+      "exaggeration": 0.7,
+      "cfgWeight": 0.3,
+      "targetWpm": 165,
+      "pauseBeforeS": 0,
+      "pauseAfterS": 0.25
+    },
+    {
+      "id": "explain",
+      "name": "Explain",
+      "roles": ["misconception", "parts", "mechanism", "evidence", "limit"],
+      "when": "The middle: how it works, the evidence.",
+      "direction": "Warm and clear, like explaining to a curious friend. Steady pace, stress the one new idea in the line.",
+      "exaggeration": 0.5,
+      "cfgWeight": 0.5,
+      "targetWpm": 160,
+      "pauseBeforeS": 0,
+      "pauseAfterS": 0.3
+    },
+    {
+      "id": "question",
+      "name": "Question",
+      "roles": ["rest"],
+      "when": "A turn or a question that opens the next part. A rest for the viewer.",
+      "direction": "A real question: slower, lift at the end, then let it hang for half a second.",
+      "exaggeration": 0.55,
+      "cfgWeight": 0.4,
+      "targetWpm": 140,
+      "pauseBeforeS": 0.1,
+      "pauseAfterS": 0.5
+    },
+    {
+      "id": "payoff",
+      "name": "Payoff",
+      "roles": ["payoff"],
+      "when": "The answer the hook promised. One idea.",
+      "direction": "Slower and certain, a beat before it, and drop the pitch at the end like a reveal.",
+      "exaggeration": 0.6,
+      "cfgWeight": 0.35,
+      "targetWpm": 135,
+      "pauseBeforeS": 0.45,
+      "pauseAfterS": 0.4
+    },
+    {
+      "id": "signoff",
+      "name": "Sign-off",
+      "roles": ["signoff"],
+      "when": "The last line: a follow or a call to action.",
+      "direction": "Bright and direct, smiling, short. Rising energy, no hard sell.",
+      "exaggeration": 0.6,
+      "cfgWeight": 0.4,
+      "targetWpm": 150,
+      "pauseBeforeS": 0.2,
+      "pauseAfterS": 0
+    }
+  ],
+  "voices": [
+    {
+      "id": "m5",
+      "name": "Warm friendly narrator",
+      "who": "American male, early 30s, warm",
+      "status": "In use",
+      "kind": "Designed",
+      "engine": "Qwen3-TTS",
+      "design": "A warm, friendly American male narrator in his early thirties, mid pitch, smooth and polished like a YouTube explainer voiceover. Engaging and expressive with clear articulation, medium pace.",
+      "picked": "2026-11-17 (Voice Match round 1); the 3D explainer series voice",
+      "suits": "The 3D explainer series: science, how things work",
+      "avoid": "Mystery or very calm topics",
+      "usedIn": [
+        "turbulence-seat-01",
+        "s1-heart-middle",
+        "s1-knuckle-crack",
+        "s2-buffon-matches",
+        "s2-coin-rotation",
+        "s2-monty-hall",
+        "s3-jet-engine",
+        "s3-taipei-damper",
+        "s4-iss-gravity",
+        "s4-seasons-tilt",
+        "s4-sinkhole"
+      ],
+      "rights": null,
+      "reference": {
+        "file": "/voices-library/m5-reference.mp3",
+        "seconds": 6,
+        "text": "Well, first you would need nearly five million people, standing three feet apart the whole way."
+      },
+      "lines": [
+        {
+          "id": "1",
+          "tone": "hook",
+          "role": "hook",
+          "text": "Your phone can find you anywhere on Earth, and it never sends a thing.",
+          "stress": ["never sends"],
+          "direction": "Quick and bright, a tiny lift on \"anywhere\", hard stop on \"never sends a thing\".",
+          "takes": {
+            "today": {
+              "file": "/voices-library/m5-1-today.mp3",
+              "engine": "qwen",
+              "seed": 7,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 274,
+              "wpm": 232,
+              "pitchRangeSt": 8.9,
+              "seconds": 3.62,
+              "wordsOk": true,
+              "heard": "Your phone can find you anywhere on Earth and it never sends a thing.",
+              "peaks": []
+            },
+            "directed": null
+          }
+        },
+        {
+          "id": "2",
+          "tone": "explain",
+          "role": "mechanism",
+          "text": "About thirty satellites circle above you, each one shouting the exact time, over and over.",
+          "stress": ["exact time"],
+          "direction": "Steady and warm; \"over and over\" a touch lighter, like a shrug.",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "3",
+          "tone": "question",
+          "role": "rest",
+          "text": "So how does a clock tell you where you are?",
+          "stress": ["clock"],
+          "direction": "Slow down, lift on \"where you are\", leave it hanging.",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "4",
+          "tone": "payoff",
+          "role": "payoff",
+          "text": "The tiny delays between those clocks are your location.",
+          "stress": ["delays", "location"],
+          "direction": "A beat before it, slower, drop the pitch on \"your location\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "5",
+          "tone": "signoff",
+          "role": "signoff",
+          "text": "Follow for one more thing your phone does without telling you.",
+          "stress": ["without telling you"],
+          "direction": "Bright and short, a smile on \"without telling you\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        }
+      ],
+      "reads": {
+        "today": null,
+        "directed": null
+      }
+    },
+    {
+      "id": "design-m2",
+      "name": "Low, understated man",
+      "who": "American male, 30s, low",
+      "status": "In use",
+      "kind": "Designed",
+      "engine": "Qwen3-TTS",
+      "design": null,
+      "picked": "2026-11-06 (round 2); the hook clip Grand Canyon 01 cloned from",
+      "suits": "Calm explainers, science, travel",
+      "avoid": "Hype edits, comedy",
+      "usedIn": ["grand-canyon-01", "moon-tides-01", "dream-brain-01"],
+      "rights": null,
+      "reference": {
+        "file": "/voices-library/design-m2-reference.mp3",
+        "seconds": 5.5,
+        "text": "You've saved forty TikToks for this trip. And on the trip, you'll open none of them."
+      },
+      "lines": [
+        {
+          "id": "1",
+          "tone": "hook",
+          "role": "hook",
+          "text": "Your phone can find you anywhere on Earth, and it never sends a thing.",
+          "stress": ["never sends"],
+          "direction": "Quick and bright, a tiny lift on \"anywhere\", hard stop on \"never sends a thing\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "2",
+          "tone": "explain",
+          "role": "mechanism",
+          "text": "About thirty satellites circle above you, each one shouting the exact time, over and over.",
+          "stress": ["exact time"],
+          "direction": "Steady and warm; \"over and over\" a touch lighter, like a shrug.",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "3",
+          "tone": "question",
+          "role": "rest",
+          "text": "So how does a clock tell you where you are?",
+          "stress": ["clock"],
+          "direction": "Slow down, lift on \"where you are\", leave it hanging.",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "4",
+          "tone": "payoff",
+          "role": "payoff",
+          "text": "The tiny delays between those clocks are your location.",
+          "stress": ["delays", "location"],
+          "direction": "A beat before it, slower, drop the pitch on \"your location\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "5",
+          "tone": "signoff",
+          "role": "signoff",
+          "text": "Follow for one more thing your phone does without telling you.",
+          "stress": ["without telling you"],
+          "direction": "Bright and short, a smile on \"without telling you\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        }
+      ],
+      "reads": {
+        "today": null,
+        "directed": null
+      }
+    },
+    {
+      "id": "am_puck",
+      "name": "Kokoro Puck",
+      "who": "American male, 20s, bright",
+      "status": "In use",
+      "kind": "Stock",
+      "engine": "Kokoro",
+      "design": null,
+      "picked": "Used on code-history-01 (2026-11)",
+      "suits": "Quick explainers; seconds per line",
+      "avoid": "Tone control: Kokoro only changes speed",
+      "usedIn": ["code-history-01"],
+      "rights": null,
+      "reference": null,
+      "lines": [
+        {
+          "id": "1",
+          "tone": "hook",
+          "role": "hook",
+          "text": "Your phone can find you anywhere on Earth, and it never sends a thing.",
+          "stress": ["never sends"],
+          "direction": "Quick and bright, a tiny lift on \"anywhere\", hard stop on \"never sends a thing\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "2",
+          "tone": "explain",
+          "role": "mechanism",
+          "text": "About thirty satellites circle above you, each one shouting the exact time, over and over.",
+          "stress": ["exact time"],
+          "direction": "Steady and warm; \"over and over\" a touch lighter, like a shrug.",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "3",
+          "tone": "question",
+          "role": "rest",
+          "text": "So how does a clock tell you where you are?",
+          "stress": ["clock"],
+          "direction": "Slow down, lift on \"where you are\", leave it hanging.",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "4",
+          "tone": "payoff",
+          "role": "payoff",
+          "text": "The tiny delays between those clocks are your location.",
+          "stress": ["delays", "location"],
+          "direction": "A beat before it, slower, drop the pitch on \"your location\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "5",
+          "tone": "signoff",
+          "role": "signoff",
+          "text": "Follow for one more thing your phone does without telling you.",
+          "stress": ["without telling you"],
+          "direction": "Bright and short, a smile on \"without telling you\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        }
+      ],
+      "reads": {
+        "today": null,
+        "directed": null
+      }
+    },
+    {
+      "id": "r3-m02",
+      "name": "Curious explainer",
+      "who": "American male, late 20s, bright",
+      "status": "Ready",
+      "kind": "Designed",
+      "engine": "Qwen3-TTS",
+      "design": "A bright, engaged American male voice in his late twenties, like a popular science YouTuber explaining something fascinating. Curious and lively, clear, conversational, medium pace.",
+      "picked": "2026-11-13 (round 3)",
+      "suits": "Science and curiosity explainers",
+      "avoid": "Calm or serious topics",
+      "usedIn": [],
+      "rights": null,
+      "reference": {
+        "file": "/voices-library/r3-m02-reference.mp3",
+        "seconds": 6.9,
+        "text": "Here's something most people never notice. It happens every day, right above our heads, and almost nobody stops to ask why."
+      },
+      "lines": [
+        {
+          "id": "1",
+          "tone": "hook",
+          "role": "hook",
+          "text": "Your phone can find you anywhere on Earth, and it never sends a thing.",
+          "stress": ["never sends"],
+          "direction": "Quick and bright, a tiny lift on \"anywhere\", hard stop on \"never sends a thing\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "2",
+          "tone": "explain",
+          "role": "mechanism",
+          "text": "About thirty satellites circle above you, each one shouting the exact time, over and over.",
+          "stress": ["exact time"],
+          "direction": "Steady and warm; \"over and over\" a touch lighter, like a shrug.",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "3",
+          "tone": "question",
+          "role": "rest",
+          "text": "So how does a clock tell you where you are?",
+          "stress": ["clock"],
+          "direction": "Slow down, lift on \"where you are\", leave it hanging.",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "4",
+          "tone": "payoff",
+          "role": "payoff",
+          "text": "The tiny delays between those clocks are your location.",
+          "stress": ["delays", "location"],
+          "direction": "A beat before it, slower, drop the pitch on \"your location\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "5",
+          "tone": "signoff",
+          "role": "signoff",
+          "text": "Follow for one more thing your phone does without telling you.",
+          "stress": ["without telling you"],
+          "direction": "Bright and short, a smile on \"without telling you\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        }
+      ],
+      "reads": {
+        "today": null,
+        "directed": null
+      }
+    },
+    {
+      "id": "r3-m04",
+      "name": "High-energy creator",
+      "who": "American male, early 20s, punchy",
+      "status": "Ready",
+      "kind": "Designed",
+      "engine": "Qwen3-TTS",
+      "design": "An energetic young American male voice in his early twenties, a social media creator hooking viewers. Punchy, fast and excited, but clear and natural, not shouting.",
+      "picked": "2026-11-13 (round 3)",
+      "suits": "Fast hooks, trends, creator-style videos",
+      "avoid": "Long, calm explanations",
+      "usedIn": [],
+      "rights": null,
+      "reference": {
+        "file": "/voices-library/r3-m04-reference.mp3",
+        "seconds": 7.3,
+        "text": "Here's something most people never notice. It happens every day, right above our heads, and almost nobody stops to ask why."
+      },
+      "lines": [
+        {
+          "id": "1",
+          "tone": "hook",
+          "role": "hook",
+          "text": "Your phone can find you anywhere on Earth, and it never sends a thing.",
+          "stress": ["never sends"],
+          "direction": "Quick and bright, a tiny lift on \"anywhere\", hard stop on \"never sends a thing\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "2",
+          "tone": "explain",
+          "role": "mechanism",
+          "text": "About thirty satellites circle above you, each one shouting the exact time, over and over.",
+          "stress": ["exact time"],
+          "direction": "Steady and warm; \"over and over\" a touch lighter, like a shrug.",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "3",
+          "tone": "question",
+          "role": "rest",
+          "text": "So how does a clock tell you where you are?",
+          "stress": ["clock"],
+          "direction": "Slow down, lift on \"where you are\", leave it hanging.",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "4",
+          "tone": "payoff",
+          "role": "payoff",
+          "text": "The tiny delays between those clocks are your location.",
+          "stress": ["delays", "location"],
+          "direction": "A beat before it, slower, drop the pitch on \"your location\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "5",
+          "tone": "signoff",
+          "role": "signoff",
+          "text": "Follow for one more thing your phone does without telling you.",
+          "stress": ["without telling you"],
+          "direction": "Bright and short, a smile on \"without telling you\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        }
+      ],
+      "reads": {
+        "today": null,
+        "directed": null
+      }
+    },
+    {
+      "id": "r3-m06",
+      "name": "Friendly founder",
+      "who": "American male, 30s, casual",
+      "status": "Ready",
+      "kind": "Designed",
+      "engine": "Qwen3-TTS",
+      "design": "A casual, upbeat American male voice in his thirties, a friendly tech founder showing off something he built. Warm, relaxed, smiling, conversational.",
+      "picked": "2026-11-13 (round 3)",
+      "suits": "Product demos, founder stories",
+      "avoid": "Mystery, drama",
+      "usedIn": [],
+      "rights": null,
+      "reference": {
+        "file": "/voices-library/r3-m06-reference.mp3",
+        "seconds": 7.6,
+        "text": "Here's something most people never notice. It happens every day, right above our heads, and almost nobody stops to ask why."
+      },
+      "lines": [
+        {
+          "id": "1",
+          "tone": "hook",
+          "role": "hook",
+          "text": "Your phone can find you anywhere on Earth, and it never sends a thing.",
+          "stress": ["never sends"],
+          "direction": "Quick and bright, a tiny lift on \"anywhere\", hard stop on \"never sends a thing\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "2",
+          "tone": "explain",
+          "role": "mechanism",
+          "text": "About thirty satellites circle above you, each one shouting the exact time, over and over.",
+          "stress": ["exact time"],
+          "direction": "Steady and warm; \"over and over\" a touch lighter, like a shrug.",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "3",
+          "tone": "question",
+          "role": "rest",
+          "text": "So how does a clock tell you where you are?",
+          "stress": ["clock"],
+          "direction": "Slow down, lift on \"where you are\", leave it hanging.",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "4",
+          "tone": "payoff",
+          "role": "payoff",
+          "text": "The tiny delays between those clocks are your location.",
+          "stress": ["delays", "location"],
+          "direction": "A beat before it, slower, drop the pitch on \"your location\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "5",
+          "tone": "signoff",
+          "role": "signoff",
+          "text": "Follow for one more thing your phone does without telling you.",
+          "stress": ["without telling you"],
+          "direction": "Bright and short, a smile on \"without telling you\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        }
+      ],
+      "reads": {
+        "today": null,
+        "directed": null
+      }
+    },
+    {
+      "id": "r3-m07",
+      "name": "British documentary",
+      "who": "British male, 40s, articulate",
+      "status": "Ready",
+      "kind": "Designed",
+      "engine": "Qwen3-TTS",
+      "design": "A calm, articulate British male voice in his forties with a standard southern English accent, like a BBC documentary presenter. Thoughtful, precise and warm.",
+      "picked": "2026-11-13 (round 3)",
+      "suits": "Documentary, history, nature",
+      "avoid": "Hype and trend formats",
+      "usedIn": [],
+      "rights": null,
+      "reference": {
+        "file": "/voices-library/r3-m07-reference.mp3",
+        "seconds": 8.2,
+        "text": "Here's something most people never notice. It happens every day, right above our heads, and almost nobody stops to ask why."
+      },
+      "lines": [
+        {
+          "id": "1",
+          "tone": "hook",
+          "role": "hook",
+          "text": "Your phone can find you anywhere on Earth, and it never sends a thing.",
+          "stress": ["never sends"],
+          "direction": "Quick and bright, a tiny lift on \"anywhere\", hard stop on \"never sends a thing\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "2",
+          "tone": "explain",
+          "role": "mechanism",
+          "text": "About thirty satellites circle above you, each one shouting the exact time, over and over.",
+          "stress": ["exact time"],
+          "direction": "Steady and warm; \"over and over\" a touch lighter, like a shrug.",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "3",
+          "tone": "question",
+          "role": "rest",
+          "text": "So how does a clock tell you where you are?",
+          "stress": ["clock"],
+          "direction": "Slow down, lift on \"where you are\", leave it hanging.",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "4",
+          "tone": "payoff",
+          "role": "payoff",
+          "text": "The tiny delays between those clocks are your location.",
+          "stress": ["delays", "location"],
+          "direction": "A beat before it, slower, drop the pitch on \"your location\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "5",
+          "tone": "signoff",
+          "role": "signoff",
+          "text": "Follow for one more thing your phone does without telling you.",
+          "stress": ["without telling you"],
+          "direction": "Bright and short, a smile on \"without telling you\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        }
+      ],
+      "reads": {
+        "today": null,
+        "directed": null
+      }
+    },
+    {
+      "id": "r3-m09",
+      "name": "Crisp analyst",
+      "who": "American male, 30s, neutral",
+      "status": "Ready",
+      "kind": "Designed",
+      "engine": "Qwen3-TTS",
+      "design": "A crisp, neutral American male voice in his thirties, precise and confident like a news anchor explaining data. Clear diction, steady pace, no drama.",
+      "picked": "2026-11-13 (round 3)",
+      "suits": "Data, news-style explainers",
+      "avoid": "Playful or emotional topics",
+      "usedIn": [],
+      "rights": null,
+      "reference": {
+        "file": "/voices-library/r3-m09-reference.mp3",
+        "seconds": 7.6,
+        "text": "Here's something most people never notice. It happens every day, right above our heads, and almost nobody stops to ask why."
+      },
+      "lines": [
+        {
+          "id": "1",
+          "tone": "hook",
+          "role": "hook",
+          "text": "Your phone can find you anywhere on Earth, and it never sends a thing.",
+          "stress": ["never sends"],
+          "direction": "Quick and bright, a tiny lift on \"anywhere\", hard stop on \"never sends a thing\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "2",
+          "tone": "explain",
+          "role": "mechanism",
+          "text": "About thirty satellites circle above you, each one shouting the exact time, over and over.",
+          "stress": ["exact time"],
+          "direction": "Steady and warm; \"over and over\" a touch lighter, like a shrug.",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "3",
+          "tone": "question",
+          "role": "rest",
+          "text": "So how does a clock tell you where you are?",
+          "stress": ["clock"],
+          "direction": "Slow down, lift on \"where you are\", leave it hanging.",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "4",
+          "tone": "payoff",
+          "role": "payoff",
+          "text": "The tiny delays between those clocks are your location.",
+          "stress": ["delays", "location"],
+          "direction": "A beat before it, slower, drop the pitch on \"your location\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "5",
+          "tone": "signoff",
+          "role": "signoff",
+          "text": "Follow for one more thing your phone does without telling you.",
+          "stress": ["without telling you"],
+          "direction": "Bright and short, a smile on \"without telling you\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        }
+      ],
+      "reads": {
+        "today": null,
+        "directed": null
+      }
+    },
+    {
+      "id": "r3-m10",
+      "name": "Relaxed Australian",
+      "who": "Australian male, late 20s, easygoing",
+      "status": "Ready",
+      "kind": "Designed",
+      "engine": "Qwen3-TTS",
+      "design": "A relaxed, warm Australian male voice in his late twenties with a natural Australian accent. Easygoing, friendly and conversational, medium pace.",
+      "picked": "2026-11-13 (round 3)",
+      "suits": "Travel, lifestyle, relaxed explainers",
+      "avoid": "Serious or technical topics",
+      "usedIn": [],
+      "rights": null,
+      "reference": {
+        "file": "/voices-library/r3-m10-reference.mp3",
+        "seconds": 6.9,
+        "text": "Here's something most people never notice. It happens every day, right above our heads, and almost nobody stops to ask why."
+      },
+      "lines": [
+        {
+          "id": "1",
+          "tone": "hook",
+          "role": "hook",
+          "text": "Your phone can find you anywhere on Earth, and it never sends a thing.",
+          "stress": ["never sends"],
+          "direction": "Quick and bright, a tiny lift on \"anywhere\", hard stop on \"never sends a thing\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "2",
+          "tone": "explain",
+          "role": "mechanism",
+          "text": "About thirty satellites circle above you, each one shouting the exact time, over and over.",
+          "stress": ["exact time"],
+          "direction": "Steady and warm; \"over and over\" a touch lighter, like a shrug.",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "3",
+          "tone": "question",
+          "role": "rest",
+          "text": "So how does a clock tell you where you are?",
+          "stress": ["clock"],
+          "direction": "Slow down, lift on \"where you are\", leave it hanging.",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "4",
+          "tone": "payoff",
+          "role": "payoff",
+          "text": "The tiny delays between those clocks are your location.",
+          "stress": ["delays", "location"],
+          "direction": "A beat before it, slower, drop the pitch on \"your location\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "5",
+          "tone": "signoff",
+          "role": "signoff",
+          "text": "Follow for one more thing your phone does without telling you.",
+          "stress": ["without telling you"],
+          "direction": "Bright and short, a smile on \"without telling you\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        }
+      ],
+      "reads": {
+        "today": null,
+        "directed": null
+      }
+    },
+    {
+      "id": "r3-f03",
+      "name": "Close and quiet",
+      "who": "American female, 30s, soft",
+      "status": "Ready",
+      "kind": "Designed",
+      "engine": "Qwen3-TTS",
+      "design": "A soft, intimate American female voice in her thirties, very close to the microphone, almost a whisper. Gentle, slow and soothing, like telling a secret late at night.",
+      "picked": "2026-11-13 (round 3)",
+      "suits": "Sleep, calm, intimate stories",
+      "avoid": "Hooks that need energy",
+      "usedIn": [],
+      "rights": null,
+      "reference": {
+        "file": "/voices-library/r3-f03-reference.mp3",
+        "seconds": 10.3,
+        "text": "Here's something most people never notice. It happens every day, right above our heads, and almost nobody stops to ask why."
+      },
+      "lines": [
+        {
+          "id": "1",
+          "tone": "hook",
+          "role": "hook",
+          "text": "Your phone can find you anywhere on Earth, and it never sends a thing.",
+          "stress": ["never sends"],
+          "direction": "Quick and bright, a tiny lift on \"anywhere\", hard stop on \"never sends a thing\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "2",
+          "tone": "explain",
+          "role": "mechanism",
+          "text": "About thirty satellites circle above you, each one shouting the exact time, over and over.",
+          "stress": ["exact time"],
+          "direction": "Steady and warm; \"over and over\" a touch lighter, like a shrug.",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "3",
+          "tone": "question",
+          "role": "rest",
+          "text": "So how does a clock tell you where you are?",
+          "stress": ["clock"],
+          "direction": "Slow down, lift on \"where you are\", leave it hanging.",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "4",
+          "tone": "payoff",
+          "role": "payoff",
+          "text": "The tiny delays between those clocks are your location.",
+          "stress": ["delays", "location"],
+          "direction": "A beat before it, slower, drop the pitch on \"your location\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "5",
+          "tone": "signoff",
+          "role": "signoff",
+          "text": "Follow for one more thing your phone does without telling you.",
+          "stress": ["without telling you"],
+          "direction": "Bright and short, a smile on \"without telling you\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        }
+      ],
+      "reads": {
+        "today": null,
+        "directed": null
+      }
+    },
+    {
+      "id": "r3-f05",
+      "name": "Low and mysterious",
+      "who": "American female, 30s, low",
+      "status": "Ready",
+      "kind": "Designed",
+      "engine": "Qwen3-TTS",
+      "design": "A low, smoky American female voice in her thirties, slow and suspenseful, like narrating a mystery. Calm, controlled, a little dark.",
+      "picked": "2026-11-13 (round 3)",
+      "suits": "Mysteries, true story, suspense",
+      "avoid": "Upbeat or product videos",
+      "usedIn": [],
+      "rights": null,
+      "reference": {
+        "file": "/voices-library/r3-f05-reference.mp3",
+        "seconds": 9.6,
+        "text": "Here's something most people never notice. It happens every day, right above our heads, and almost nobody stops to ask why."
+      },
+      "lines": [
+        {
+          "id": "1",
+          "tone": "hook",
+          "role": "hook",
+          "text": "Your phone can find you anywhere on Earth, and it never sends a thing.",
+          "stress": ["never sends"],
+          "direction": "Quick and bright, a tiny lift on \"anywhere\", hard stop on \"never sends a thing\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "2",
+          "tone": "explain",
+          "role": "mechanism",
+          "text": "About thirty satellites circle above you, each one shouting the exact time, over and over.",
+          "stress": ["exact time"],
+          "direction": "Steady and warm; \"over and over\" a touch lighter, like a shrug.",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "3",
+          "tone": "question",
+          "role": "rest",
+          "text": "So how does a clock tell you where you are?",
+          "stress": ["clock"],
+          "direction": "Slow down, lift on \"where you are\", leave it hanging.",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "4",
+          "tone": "payoff",
+          "role": "payoff",
+          "text": "The tiny delays between those clocks are your location.",
+          "stress": ["delays", "location"],
+          "direction": "A beat before it, slower, drop the pitch on \"your location\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "5",
+          "tone": "signoff",
+          "role": "signoff",
+          "text": "Follow for one more thing your phone does without telling you.",
+          "stress": ["without telling you"],
+          "direction": "Bright and short, a smile on \"without telling you\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        }
+      ],
+      "reads": {
+        "today": null,
+        "directed": null
+      }
+    },
+    {
+      "id": "r3-f08",
+      "name": "Warm storyteller",
+      "who": "American female, 60s, warm",
+      "status": "Ready",
+      "kind": "Designed",
+      "engine": "Qwen3-TTS",
+      "design": "An older American female voice in her sixties, kind and wise, like a grandmother telling a story. Slow, warm and gentle, with a slight smile.",
+      "picked": "2026-11-13 (round 3)",
+      "suits": "Stories, history, gentle explainers",
+      "avoid": "Fast trend formats",
+      "usedIn": [],
+      "rights": null,
+      "reference": {
+        "file": "/voices-library/r3-f08-reference.mp3",
+        "seconds": 10.3,
+        "text": "Here's something most people never notice. It happens every day, right above our heads, and almost nobody stops to ask why."
+      },
+      "lines": [
+        {
+          "id": "1",
+          "tone": "hook",
+          "role": "hook",
+          "text": "Your phone can find you anywhere on Earth, and it never sends a thing.",
+          "stress": ["never sends"],
+          "direction": "Quick and bright, a tiny lift on \"anywhere\", hard stop on \"never sends a thing\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "2",
+          "tone": "explain",
+          "role": "mechanism",
+          "text": "About thirty satellites circle above you, each one shouting the exact time, over and over.",
+          "stress": ["exact time"],
+          "direction": "Steady and warm; \"over and over\" a touch lighter, like a shrug.",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "3",
+          "tone": "question",
+          "role": "rest",
+          "text": "So how does a clock tell you where you are?",
+          "stress": ["clock"],
+          "direction": "Slow down, lift on \"where you are\", leave it hanging.",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "4",
+          "tone": "payoff",
+          "role": "payoff",
+          "text": "The tiny delays between those clocks are your location.",
+          "stress": ["delays", "location"],
+          "direction": "A beat before it, slower, drop the pitch on \"your location\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "5",
+          "tone": "signoff",
+          "role": "signoff",
+          "text": "Follow for one more thing your phone does without telling you.",
+          "stress": ["without telling you"],
+          "direction": "Bright and short, a smile on \"without telling you\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        }
+      ],
+      "reads": {
+        "today": null,
+        "directed": null
+      }
+    },
+    {
+      "id": "design-f2",
+      "name": "Calm, low woman",
+      "who": "American female, 30s, calm",
+      "status": "Ready",
+      "kind": "Designed",
+      "engine": "Qwen3-TTS",
+      "design": "A calm, slightly low American female voice in her thirties. Relaxed and confident, close to the microphone, unhurried with natural pauses.",
+      "picked": "2026-11-06 (round 2, American female)",
+      "suits": "Calm explainers, travel, wellbeing",
+      "avoid": "Fast hooks, hype",
+      "usedIn": [],
+      "rights": null,
+      "reference": {
+        "file": "/voices-library/design-f2-reference.mp3",
+        "seconds": 10.1,
+        "text": "Every machine you use today started as an idea someone sketched on paper. Some of those ideas took years to work, and a few of them changed everything."
+      },
+      "lines": [
+        {
+          "id": "1",
+          "tone": "hook",
+          "role": "hook",
+          "text": "Your phone can find you anywhere on Earth, and it never sends a thing.",
+          "stress": ["never sends"],
+          "direction": "Quick and bright, a tiny lift on \"anywhere\", hard stop on \"never sends a thing\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "2",
+          "tone": "explain",
+          "role": "mechanism",
+          "text": "About thirty satellites circle above you, each one shouting the exact time, over and over.",
+          "stress": ["exact time"],
+          "direction": "Steady and warm; \"over and over\" a touch lighter, like a shrug.",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "3",
+          "tone": "question",
+          "role": "rest",
+          "text": "So how does a clock tell you where you are?",
+          "stress": ["clock"],
+          "direction": "Slow down, lift on \"where you are\", leave it hanging.",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "4",
+          "tone": "payoff",
+          "role": "payoff",
+          "text": "The tiny delays between those clocks are your location.",
+          "stress": ["delays", "location"],
+          "direction": "A beat before it, slower, drop the pitch on \"your location\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "5",
+          "tone": "signoff",
+          "role": "signoff",
+          "text": "Follow for one more thing your phone does without telling you.",
+          "stress": ["without telling you"],
+          "direction": "Bright and short, a smile on \"without telling you\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        }
+      ],
+      "reads": {
+        "today": null,
+        "directed": null
+      }
+    },
+    {
+      "id": "matthew",
+      "name": "Your voice (clone)",
+      "who": "South African male, 30s",
+      "status": "Ready",
+      "kind": "Your clone",
+      "engine": "Qwen3-TTS",
+      "design": null,
+      "picked": "2026-11-06 (round 1: \"F is fine for a clone\")",
+      "suits": "Your own videos only: Trip, founder updates",
+      "avoid": "Anything not posted as you",
+      "usedIn": [],
+      "rights": "Cloned from 12.5 s of your trip-social-01 take 1 (8.30-20.80 s). For your own videos only, never for another account or persona.",
+      "reference": {
+        "file": "/voices-library/matthew-reference.mp3",
+        "seconds": 12.6,
+        "text": "So I'm building an app that turns them into an actual plan. Copy a TikTok link, open Trip and it asks, add this TikTok. It reads the caption and pulls out the place it names."
+      },
+      "lines": [
+        {
+          "id": "1",
+          "tone": "hook",
+          "role": "hook",
+          "text": "Your phone can find you anywhere on Earth, and it never sends a thing.",
+          "stress": ["never sends"],
+          "direction": "Quick and bright, a tiny lift on \"anywhere\", hard stop on \"never sends a thing\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "2",
+          "tone": "explain",
+          "role": "mechanism",
+          "text": "About thirty satellites circle above you, each one shouting the exact time, over and over.",
+          "stress": ["exact time"],
+          "direction": "Steady and warm; \"over and over\" a touch lighter, like a shrug.",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "3",
+          "tone": "question",
+          "role": "rest",
+          "text": "So how does a clock tell you where you are?",
+          "stress": ["clock"],
+          "direction": "Slow down, lift on \"where you are\", leave it hanging.",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "4",
+          "tone": "payoff",
+          "role": "payoff",
+          "text": "The tiny delays between those clocks are your location.",
+          "stress": ["delays", "location"],
+          "direction": "A beat before it, slower, drop the pitch on \"your location\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "5",
+          "tone": "signoff",
+          "role": "signoff",
+          "text": "Follow for one more thing your phone does without telling you.",
+          "stress": ["without telling you"],
+          "direction": "Bright and short, a smile on \"without telling you\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        }
+      ],
+      "reads": {
+        "today": null,
+        "directed": null
+      }
+    },
+    {
+      "id": "cb-default",
+      "name": "Chatterbox built-in voice",
+      "who": "American female, 20s-30s",
+      "status": "Candidate",
+      "kind": "Stock",
+      "engine": "Chatterbox",
+      "design": null,
+      "picked": "Not picked (round 2, American female)",
+      "suits": "Testing the Chatterbox engine",
+      "avoid": "Published videos until you pick it",
+      "usedIn": [],
+      "rights": null,
+      "reference": null,
+      "lines": [
+        {
+          "id": "1",
+          "tone": "hook",
+          "role": "hook",
+          "text": "Your phone can find you anywhere on Earth, and it never sends a thing.",
+          "stress": ["never sends"],
+          "direction": "Quick and bright, a tiny lift on \"anywhere\", hard stop on \"never sends a thing\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "2",
+          "tone": "explain",
+          "role": "mechanism",
+          "text": "About thirty satellites circle above you, each one shouting the exact time, over and over.",
+          "stress": ["exact time"],
+          "direction": "Steady and warm; \"over and over\" a touch lighter, like a shrug.",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "3",
+          "tone": "question",
+          "role": "rest",
+          "text": "So how does a clock tell you where you are?",
+          "stress": ["clock"],
+          "direction": "Slow down, lift on \"where you are\", leave it hanging.",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "4",
+          "tone": "payoff",
+          "role": "payoff",
+          "text": "The tiny delays between those clocks are your location.",
+          "stress": ["delays", "location"],
+          "direction": "A beat before it, slower, drop the pitch on \"your location\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        },
+        {
+          "id": "5",
+          "tone": "signoff",
+          "role": "signoff",
+          "text": "Follow for one more thing your phone does without telling you.",
+          "stress": ["without telling you"],
+          "direction": "Bright and short, a smile on \"without telling you\".",
+          "takes": {
+            "today": null,
+            "directed": null
+          }
+        }
+      ],
+      "reads": {
+        "today": null,
+        "directed": null
+      }
+    }
+  ]
+}

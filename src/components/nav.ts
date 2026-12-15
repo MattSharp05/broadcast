@@ -3,6 +3,7 @@ import {
   ChartNoAxesColumn,
   LayoutGrid,
   Lightbulb,
+  Mic,
   Microscope,
   Palette,
   Repeat,
@@ -27,6 +28,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/posts", label: "Posts", icon: Table2 },
   { href: "/routines", label: "Routines", icon: Repeat },
   { href: "/styles", label: "Styles", icon: Palette },
+  { href: "/voices", label: "Voices", icon: Mic },
 ];
 
 /** A tab is active on its own route and on any route below it. */

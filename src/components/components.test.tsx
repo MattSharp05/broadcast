@@ -21,6 +21,7 @@ describe("nav", () => {
       "/factory",
       "/posts",
       "/routines",
+      "/styles",
     ]);
   });
 

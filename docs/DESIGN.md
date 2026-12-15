@@ -112,7 +112,7 @@ in `src/` other than `tokens.css` holds a literal colour.
 
 ## Layout
 - **Shell:** a 232px light sidebar on the left in the page's cream (teal logo, Workflow,
-  Tracking, Accounts, Content Factory, Posts, Routines, the workspace switch as a pill, and the
+  Tracking, Insights, Accounts, Content Factory, Posts, Routines, Styles, Voices, the workspace switch as a pill, and the
   scheduler status in its footer). The active item is raised: white, a soft shadow and a hairline
   ring. Each tab opens with a header on the page background: a 26px title, an inline stats line (items split by 1px dividers, e.g. "13 scheduled | Next post in
   9 h 46 min | 9 posted today | 1 failed"), then actions on the right. Below 760px the rail
@@ -156,6 +156,21 @@ in `src/` other than `tokens.css` holds a literal colour.
   (avatar, handle linked to the profile, platform), Status (dot + word + reason), Tags (inline
   add/remove), Description (inline textarea, autosaves), Followers, Slots a day, Backlog,
   Details. Toolbar: search, Tag select, Status select.
+- **Voices (BC-64):** the voice library, laid out like Styles. The header's stats line counts
+  voices, those in use and candidates. Two segmented controls: Show (All, In use, Designed, Your
+  clone, Stock, Candidates) and Takes (Directed, Today's method). A grid of cards: the name above
+  a white card whose top is an `--hdr` stage holding "Tone: “line”", a round play button and the
+  take's real waveform; tone pills under it change the line without opening the card; then
+  Voice, Pace (average wpm), Engine and Used in. Clicking a name or card opens its panel under
+  the card's row, across the grid (`?voice=` in the URL, Escape closes). The panel has two tabs.
+  Tones and direction: a deep-teal player (tone pills, the line with its stressed words marked
+  in gold, the direction, play and waveform, a take switch, then pace against the tone's aim,
+  pitch range and words heard) beside the whole read and the reference clip; five tone cards
+  (direction, Chatterbox settings, target pace, pauses, roles, measured pace in `--good` or
+  `--warn`); the sample script as a table line by line (tone, direction, what was applied, the
+  directed take and today's take with their measurements). How it's made: source, engine,
+  design prompt, suits and avoid, the videos that used it, how a take is made and the rights.
+  One player plays at a time.
 - **Drawers** slide in from the right (440px max). **Modals** are 720px max; the wizard has a
   vertical stepper on the left.
 

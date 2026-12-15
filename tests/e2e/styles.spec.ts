@@ -93,3 +93,16 @@ test("the 3D science shorts kit has a card and a page with its own brief pattern
   await expect(page.getByText("Brief pattern (from the kit's SKILL.md)")).toBeVisible();
   await expect(page.getByText("Shot pattern (from the kit's look.md)")).toBeVisible();
 });
+
+test("the Fern-style kit has a card and a page with its scene table", async ({ page }) => {
+  await page.goto("/styles");
+  const item = page.getByTestId("style-item").filter({ hasText: "Faceless 3D documentary" });
+  await expect(item).toBeVisible();
+  await item.getByTestId("style-card").click();
+  await expect(page).toHaveURL(/\/styles\/faceless-3d-documentary$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Faceless 3D documentary" }),
+  ).toBeVisible();
+  await expect(page.getByText("Script pattern (from the kit's SKILL.md)")).toBeVisible();
+  await expect(page.getByText("Scene for each line (from the kit's SKILL.md)")).toBeVisible();
+});

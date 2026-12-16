@@ -1,11 +1,11 @@
-import { Plus } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 import Link from "next/link";
 import { ButtonLink } from "@/components/Button";
 import { PageHeader } from "@/components/PageHeader";
 import { StatusDot } from "@/components/StatusDot";
 import { dayLabel, hm, whenLabel } from "@/lib/domain/format";
 import { genreLabel } from "@/lib/domain/genres";
-import { ROUTINE_STATUS_LABELS } from "@/lib/domain/routines";
+import { ROUTINE_STATUS_LABELS, outcomeLine } from "@/lib/domain/routines";
 import type { FormOptions, RoutineListItem } from "@/lib/routines/page";
 import { ROUTINE_TONES } from "./tones";
 import styles from "./routines.module.css";
@@ -57,15 +57,16 @@ export function RoutineList({
                 <th>Progress</th>
                 <th>Next post</th>
                 <th>When ready</th>
+                <th aria-label="Open" />
               </tr>
             </thead>
             <tbody>
               {routines.map((r) => (
-                <tr key={r.id}>
+                <tr key={r.id} data-testid="routine-row">
                   <td>
-                    <div className={styles.title}>
-                      <Link href={`/routines/${r.id}`}>{r.name}</Link>
-                    </div>
+                    <Link className={styles.nameLink} href={`/routines/${r.id}`}>
+                      {r.name}
+                    </Link>
                   </td>
                   <td className={styles.nowrap}>
                     <StatusDot tone={ROUTINE_TONES[r.status]}>
@@ -79,19 +80,35 @@ export function RoutineList({
                     {dayLabel(new Date(r.endsAt), nowDate, timezone)}
                     <div className={styles.sub}>{r.postsPerDay} a day per account</div>
                   </td>
-                  <td className={styles.nowrap}>
-                    {r.counts.posted} of {r.total} posted
-                    <div className={styles.sub}>
-                      {r.counts.scheduled} scheduled, {r.counts.building} building
-                      {r.counts.review ? `, ${r.counts.review} waiting for you` : ""}
-                      {r.counts.failed ? `, ${r.counts.failed} failed` : ""}
-                    </div>
+                  <td>
+                    <span data-testid="routine-row-outcome">{outcomeLine(r.counts, r.total)}</span>
+                    {r.counts.scheduled || r.counts.building || r.counts.review ? (
+                      <div className={styles.sub}>
+                        {[
+                          r.counts.scheduled ? `${r.counts.scheduled} scheduled` : "",
+                          r.counts.building ? `${r.counts.building} building` : "",
+                          r.counts.review ? `${r.counts.review} waiting for you` : "",
+                        ]
+                          .filter(Boolean)
+                          .join(", ")}
+                      </div>
+                    ) : null}
                   </td>
                   <td className={styles.nowrap}>
                     {r.nextPostAt ? whenLabel(new Date(r.nextPostAt), nowDate, timezone) : ""}
                   </td>
                   <td className={styles.nowrap}>
                     {r.approval === "auto" ? "Posts automatically" : "Waits for you"}
+                  </td>
+                  <td className={styles.nowrap}>
+                    <Link
+                      className={styles.link}
+                      href={`/routines/${r.id}`}
+                      aria-label={`Open ${r.name}`}
+                    >
+                      Open
+                      <ChevronRight aria-hidden="true" className={styles.chev} />
+                    </Link>
                   </td>
                 </tr>
               ))}

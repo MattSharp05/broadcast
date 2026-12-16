@@ -2,6 +2,10 @@ import { STRUCTURE_IDS, structureRotationIssues } from "./factory/structures";
 import { describe, expect, it } from "vitest";
 import { HOOK_WORDS_MAX } from "./factory/hook-types";
 import {
+  eventLabel,
+  outcomeLine,
+  slotCounts,
+  slotOutcome,
   genreMixLabel,
   routineAbout,
   cadenceLabel,
@@ -24,6 +28,7 @@ import {
   slotsToStart,
   type ScheduleInput,
   type SlotState,
+  type SlotStatus,
 } from "./routines";
 
 const base: ScheduleInput = {
@@ -558,5 +563,46 @@ describe("describing a routine", () => {
       true,
     );
     expect(routineAbout({ templateDescription: null, rules: "" })).toBe("");
+  });
+});
+
+describe("what happened", () => {
+  const counts = (statuses: SlotStatus[]) => slotCounts(statuses.map((status) => ({ status })));
+
+  it("says how many posted, what ended without a post, and what is still to come", () => {
+    const c = counts([
+      "posted",
+      "posted",
+      "posted",
+      "posted",
+      "posted",
+      "skipped",
+      "skipped",
+      "missed",
+      "failed",
+      "scheduled",
+    ]);
+    expect(outcomeLine(c, 10)).toBe("5 of 10 posted · 2 skipped · 1 missed · 1 failed · 1 to come");
+  });
+
+  it("leaves out what didn't happen", () => {
+    expect(outcomeLine(counts(["posted", "posted"]), 2)).toBe("2 of 2 posted");
+    expect(outcomeLine(counts(["planned", "open"]), 2)).toBe("0 of 2 posted · 2 to come");
+  });
+
+  it("sorts every status into posted, not posted or still to come", () => {
+    expect(slotOutcome("posted")).toBe("posted");
+    for (const s of ["skipped", "missed", "failed"] as const)
+      expect(slotOutcome(s)).toBe("not_posted");
+    for (const s of ["open", "planned", "building", "review", "scheduled"] as const)
+      expect(slotOutcome(s)).toBe("to_come");
+  });
+
+  it("labels an event with its status and reason", () => {
+    expect(eventLabel({ kind: "slot", status: "skipped", message: "Its post was removed." })).toBe(
+      "Skipped: Its post was removed.",
+    );
+    expect(eventLabel({ kind: "routine", status: "paused", message: null })).toBe("Routine paused");
+    expect(eventLabel({ kind: "error", status: null, message: "boom" })).toBe("Error: boom");
   });
 });

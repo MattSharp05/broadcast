@@ -357,3 +357,161 @@
 .videoCell {
   min-width: 260px;
 }
+
+/* ── what happened ── */
+
+.outcome {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.group h3 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.outcomeList,
+.activity,
+.history ol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.outcomeList > li,
+.activity > li,
+.history li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.outcomeList > li {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-s);
+  background: var(--surface-2);
+}
+
+.when {
+  flex: none;
+  min-width: 118px;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.reason {
+  margin: 2px 0 4px;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.activity b {
+  font-weight: 500;
+}
+
+.activity > li[data-kind="error"] span:last-child,
+.history li[data-kind="error"] span:last-child {
+  color: var(--bad);
+}
+
+.history {
+  margin-top: 6px;
+  font-size: 12.5px;
+}
+
+.history summary {
+  color: var(--accent-ink);
+  cursor: pointer;
+  width: fit-content;
+}
+
+.history ol {
+  gap: 4px;
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-s);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.segmented button {
+  height: 30px;
+  padding: 0 11px;
+  border: 0;
+  border-right: 1px solid var(--line-2);
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.segmented button:last-child {
+  border-right: 0;
+}
+
+.segmented button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+
+/* The routine's name in the list reads as a link: it opens the routine. */
+.nameLink {
+  color: var(--accent-ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--accent-soft);
+  text-underline-offset: 3px;
+}
+
+.nameLink:hover {
+  text-decoration-color: currentColor;
+}
+
+@media (max-width: 760px) {
+  .outcomeList > li,
+  .activity > li,
+  .history li {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .when {
+    min-width: 0;
+  }
+}
+
+.chev {
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+}

@@ -96,6 +96,27 @@ function explainerRoutine(seed: SandboxSeed, accountId: string, now: Date): void
     approved_at: new Date(now.getTime() - (FACTORY_DAYS + 1) * DAY_MS).toISOString(),
   });
   seed.factory.routineAccounts.push({ routine_id: ROUTINE_ID, account_id: accountId });
+  // Two of its slots never posted: one skipped, one missed (its posted ones come with the videos).
+  for (const [n, status, message] of [
+    [9001, "skipped", "Skipped: measured checks still fail after the fix passes (loudness)."],
+    [
+      9002,
+      "missed",
+      "Its time passed before the video was started (the routine was paused or full).",
+    ],
+  ] as const) {
+    const at = new Date(now.getTime() - (n - 8999) * DAY_MS);
+    seed.factory.routineSlots.push({
+      id: stableUuid(NAME, "slot", String(n)),
+      routine_id: ROUTINE_ID,
+      account_id: accountId,
+      position: n,
+      post_at: at.toISOString(),
+      build_at: new Date(at.getTime() - 4 * 3_600_000).toISOString(),
+      status,
+      message,
+    });
+  }
 }
 
 /**
@@ -153,6 +174,19 @@ function factoryVideo(
     post_id: postId,
     routine_id: v.n % 4 === 0 ? ROUTINE_ID : null,
   });
+  // The routine's videos posted through its slots (what the routine's card counts).
+  if (v.n % 4 === 0)
+    seed.factory.routineSlots.push({
+      id: stableUuid(NAME, "slot", key),
+      routine_id: ROUTINE_ID,
+      account_id: v.accountId,
+      position: v.n + 1,
+      post_at: iso,
+      build_at: new Date(v.publishedAt.getTime() - 4 * 3_600_000).toISOString(),
+      status: "posted",
+      production_id: productionId,
+      post_id: postId,
+    });
   costFacts(seed, { productionId, mediaAssetId, n: v.n, publishedAt: v.publishedAt });
   for (const step of ["idea", "script", "style", "visuals", "render"]) {
     const scale = step === "render" ? 3 : step === "visuals" ? 2 : 1;

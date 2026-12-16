@@ -110,6 +110,14 @@ test("filtering by routine: what it's about first, then only its videos", async 
   await expect(about).toContainText("Short explainers on how developer tools work");
   await expect(about).toContainText("@codingjourney");
   await expect(about).toContainText("Explainer 75%, brainteaser 25%");
+  // How it went, and a way to see why some videos didn't post.
+  await expect(about.getByTestId("routine-about-outcome")).toContainText(
+    /^\d+ of \d+ posted · 1 skipped · 1 missed/,
+  );
+  await expect(about.getByRole("link", { name: "See why" })).toHaveAttribute(
+    "href",
+    /^\/routines\/[0-9a-f-]{36}$/,
+  );
   await expect(about.getByRole("link", { name: "Open routine" })).toHaveAttribute(
     "href",
     /^\/routines\/[0-9a-f-]{36}$/,

@@ -645,6 +645,74 @@ export function slotCounts(slots: readonly { status: SlotStatus }[]): Record<Slo
   return out;
 }
 
+// ───────────────────────────── what happened ─────────────────────────────
+
+/** The slots that ended without a post. */
+export const NOT_POSTED_STATUSES: readonly SlotStatus[] = ["skipped", "missed", "failed"];
+
+/** What a slot's status means for the routine's outcome (the routine page's filters). */
+export type SlotOutcome = "posted" | "not_posted" | "to_come";
+
+export function slotOutcome(status: SlotStatus): SlotOutcome {
+  if (status === "posted") return "posted";
+  if (NOT_POSTED_STATUSES.includes(status)) return "not_posted";
+  return "to_come";
+}
+
+/** What each status that ended without a post means, for "What happened". */
+export const NOT_POSTED_HELP: Record<"skipped" | "missed" | "failed", string> = {
+  skipped:
+    "Never posted on purpose: you skipped it, the routine was cancelled, its post was removed, or its render kept failing its checks.",
+  missed: "Its time passed before its video was even started (the routine was paused or full).",
+  failed: "Something broke: a step, the checks before posting, scheduling or publishing.",
+};
+
+/**
+ * One line for how a routine went: "5 of 10 posted · 3 skipped · 1 missed · 1 failed", then
+ * what is still to come ("2 to come"). Zero counts are left out.
+ */
+export function outcomeLine(counts: Record<SlotStatus, number>, total: number): string {
+  const parts = [`${counts.posted} of ${total} posted`];
+  for (const s of NOT_POSTED_STATUSES)
+    if (counts[s]) parts.push(`${counts[s]} ${SLOT_STATUS_LABELS[s].toLowerCase()}`);
+  const toCome = total - counts.posted - NOT_POSTED_STATUSES.reduce((n, s) => n + counts[s], 0);
+  if (toCome > 0) parts.push(`${toCome} to come`);
+  return parts.join(" · ");
+}
+
+/** One entry of a routine's history (`routine_events`). */
+export interface RoutineEvent {
+  id: string;
+  at: string;
+  slotId: string | null;
+  kind: "slot" | "routine" | "error";
+  status: string | null;
+  message: string | null;
+}
+
+/** A slot's status as a label; an unknown one as it is (events keep whatever was written). */
+export function slotStatusLabel(status: string | null): string {
+  const labels: Partial<Record<string, string>> = SLOT_STATUS_LABELS;
+  return (status && labels[status]) ?? status ?? "";
+}
+
+/** A routine's status as a label; an unknown one as it is. */
+export function routineStatusLabel(status: string | null): string {
+  const labels: Partial<Record<string, string>> = ROUTINE_STATUS_LABELS;
+  return (status && labels[status]) ?? status ?? "";
+}
+
+/** What an event says, in a line: "Skipped: Its post was removed." */
+export function eventLabel(e: Pick<RoutineEvent, "kind" | "status" | "message">): string {
+  const status =
+    e.kind === "error"
+      ? "Error"
+      : e.kind === "routine"
+        ? `Routine ${routineStatusLabel(e.status).toLowerCase()}`
+        : slotStatusLabel(e.status);
+  return e.message ? `${status}: ${e.message}` : status;
+}
+
 // ───────────────────────────── the Sandbox planner ─────────────────────────────
 
 interface BankEntry {

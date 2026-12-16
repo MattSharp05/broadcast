@@ -2582,6 +2582,65 @@ export type Database = {
           },
         ];
       };
+      routine_events: {
+        Row: {
+          at: string;
+          created_at: string;
+          id: string;
+          kind: string;
+          message: string | null;
+          routine_id: string;
+          slot_id: string | null;
+          status: string | null;
+          workspace_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          at?: string;
+          created_at?: string;
+          id?: string;
+          kind: string;
+          message?: string | null;
+          routine_id: string;
+          slot_id?: string | null;
+          status?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          at?: string;
+          created_at?: string;
+          id?: string;
+          kind?: string;
+          message?: string | null;
+          routine_id?: string;
+          slot_id?: string | null;
+          status?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "routine_events_routine_id_workspace_id_fkey";
+            columns: ["routine_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "routines";
+            referencedColumns: ["id", "workspace_id"];
+          },
+          {
+            foreignKeyName: "routine_events_slot_id_workspace_id_fkey";
+            columns: ["slot_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "routine_slots";
+            referencedColumns: ["id", "workspace_id"];
+          },
+          {
+            foreignKeyName: "routine_events_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       routine_slots: {
         Row: {
           account_id: string;
@@ -3023,6 +3082,14 @@ export type Database = {
         Returns: string;
       };
       reset_sandbox: { Args: Record<PropertyKey, never>; Returns: undefined };
+      routine_slot_counts: {
+        Args: { p_workspace_id: string };
+        Returns: {
+          n: number;
+          routine_id: string;
+          status: string;
+        }[];
+      };
       schedule_tick: { Args: Record<PropertyKey, never>; Returns: string };
       tracking_daily: {
         Args: { p_from: string; p_to: string; p_workspace_id: string };

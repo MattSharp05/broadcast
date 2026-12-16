@@ -36,8 +36,16 @@ import { Toast } from "@/components/Toast";
 import { usd } from "@/lib/domain/factory/budget";
 import { dayLabel, hm, sameLocalDay, whenLabel } from "@/lib/domain/format";
 import { genreLabel } from "@/lib/domain/genres";
-import { ROUTINE_STATUS_LABELS, SLOT_STATUS_LABELS, cadenceLabel } from "@/lib/domain/routines";
+import {
+  ROUTINE_STATUS_LABELS,
+  SLOT_STATUS_LABELS,
+  cadenceLabel,
+  slotOutcome,
+  type RoutineEvent,
+  type SlotOutcome,
+} from "@/lib/domain/routines";
 import type { RoutineDetail } from "@/lib/routines/page";
+import { RoutineOutcome, SlotHistory, historyBySlot } from "./RoutineOutcome";
 import styles from "./routines.module.css";
 import { ROUTINE_TONES, SLOT_TONES } from "./tones";
 
@@ -57,7 +65,13 @@ export function RoutineView({
   const [prompt, setPrompt] = useState<{ text: string; reason: string } | null>(null);
   // Shown at once; put back if the server refuses the switch.
   const [approval, setApproval] = useState(detail.routine.approval);
+  const [filter, setFilter] = useState<"all" | SlotOutcome>("all");
   const nowDate = new Date(now);
+  const bySlot = historyBySlot(detail.events);
+  const shownSlots =
+    filter === "all" ? slots : slots.filter((s) => slotOutcome(s.status) === filter);
+  const outcomeCount = (o: SlotOutcome) => slots.filter((s) => slotOutcome(s.status) === o).length;
+  const started = r.status !== "draft" && r.status !== "planning" && r.status !== "planned";
 
   const run = <T,>(
     fn: () => Promise<RoutineResult<T>>,
@@ -114,6 +128,8 @@ export function RoutineView({
           { value: String(counts.scheduled), label: "scheduled" },
           { value: String(counts.building), label: "building" },
           ...(counts.review ? [{ value: String(counts.review), label: "waiting for you" }] : []),
+          ...(counts.skipped ? [{ value: String(counts.skipped), label: "skipped" }] : []),
+          ...(counts.missed ? [{ value: String(counts.missed), label: "missed" }] : []),
           ...(counts.failed
             ? [{ value: String(counts.failed), label: "failed", tone: "bad" as const }]
             : []),
@@ -351,8 +367,37 @@ export function RoutineView({
           ) : null}
         </section>
 
+        {started || detail.events.length ? (
+          <RoutineOutcome detail={detail} timezone={timezone} now={nowDate} />
+        ) : null}
+
+        <div className={styles.sectionHead}>
+          <h2 id="slots-h">Videos</h2>
+          <div className={styles.grow} />
+          <div className={styles.segmented} role="group" aria-label="Show videos">
+            {(
+              [
+                ["all", "All", slots.length],
+                ["posted", "Posted", outcomeCount("posted")],
+                ["not_posted", "Not posted", outcomeCount("not_posted")],
+                ["to_come", "To come", outcomeCount("to_come")],
+              ] as const
+            ).map(([key, label, n]) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={filter === key}
+                onClick={() => {
+                  setFilter(key);
+                }}
+              >
+                {label} ({n})
+              </button>
+            ))}
+          </div>
+        </div>
         <div className={styles.tablewrap}>
-          <table className={styles.table} data-testid="routine-slots">
+          <table className={styles.table} data-testid="routine-slots" aria-labelledby="slots-h">
             <thead>
               <tr>
                 <th>Time</th>
@@ -367,14 +412,15 @@ export function RoutineView({
               </tr>
             </thead>
             <tbody>
-              {slots.map((s, i) => {
+              {shownSlots.map((s, i) => {
                 const at = new Date(s.postAt);
-                const prev = slots[i - 1];
+                const prev = shownSlots[i - 1];
                 const newDay = !prev || !sameLocalDay(new Date(prev.postAt), at, timezone);
                 return (
                   <SlotRows
                     key={s.id}
                     s={s}
+                    history={bySlot.get(s.id) ?? []}
                     newDay={newDay}
                     at={at}
                     now={nowDate}
@@ -396,6 +442,8 @@ export function RoutineView({
           </table>
           {slots.length === 0 ? (
             <div className={styles.empty}>No slots. Edit the dates.</div>
+          ) : shownSlots.length === 0 ? (
+            <div className={styles.empty}>No videos here.</div>
           ) : null}
         </div>
       </div>
@@ -413,6 +461,7 @@ export function RoutineView({
 
 function SlotRows({
   s,
+  history,
   newDay,
   at,
   now,
@@ -422,6 +471,7 @@ function SlotRows({
   onSkip,
 }: {
   s: RoutineDetail["slots"][number];
+  history: RoutineEvent[];
   newDay: boolean;
   at: Date;
   now: Date;
@@ -467,6 +517,7 @@ function SlotRows({
               <Link href={`/factory/${s.productionId}/reports`}>See its reports</Link>
             </div>
           ) : null}
+          {history.length ? <SlotHistory events={history} timezone={timezone} now={now} /> : null}
         </td>
         <td className={styles.nowrap}>
           {s.status === "review" ? (

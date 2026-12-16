@@ -65,6 +65,18 @@ voice, song, routine and campaign tag.
   setting can be switched on a running routine; switching to automatic schedules every video
   waiting for approval, and the routine page has "Approve all waiting". New routines default to
   posting automatically. A scheduling refusal fails the slot with its reason instead of retrying.
+- **History and "What happened" (2026-12-16).** A slot keeps only its latest reason, so a routine
+  that posted 5 of 10 couldn't say what happened to the other five. `routine_events` (migration
+  0043) keeps the history: triggers record every change of a slot's status or reason and of the
+  routine's status or note (updates only: laying out and planning slots isn't history), and the
+  builder records its own errors (`kind = 'error'`, with the slot when there is one). One slot's
+  error is recorded and no longer stops the routine's other slots for that tick, and a video
+  queued meanwhile (a checkpoint's nudge racing the tick) counts as scheduled instead of being
+  redone. The routine's page opens with **What happened**: posted / skipped / missed / failed /
+  to come in one line, every video that didn't post grouped by why with its reason, its history
+  and its reports, the builder's errors, and the activity log; the slots table filters on posted,
+  not posted and to come, and each slot shows its history. The Routines list and Tracking's
+  routine card show the same line (`outcomeLine`), with a link to the routine.
 - **Genre and tags on videos.** `productions.genre` (suggested list in `src/lib/domain/genres.ts`,
   any short label allowed) and `productions.tags` / `posts.tags` (campaign tags such as "Trip";
   a post shows its own tags plus its video's). The **Posts tab** lists every post with its video's

@@ -52,6 +52,7 @@ export const ALL_TABLES = [
   "review_batches",
   "review_notes",
   "routine_accounts",
+  "routine_events",
   "routine_slots",
   "routine_templates",
   "routines",

@@ -7,6 +7,7 @@ import {
   parseConfig,
   slotCounts,
   type RoutineConfig,
+  type RoutineEvent,
   type RoutineStatus,
   type SlotStatus,
 } from "@/lib/domain/routines";
@@ -142,6 +143,9 @@ export interface SlotView {
   postId: string | null;
 }
 
+/** The most history a routine's page reads: the latest 1000 events (PostgREST's row cap). */
+const EVENTS_MAX = 1000;
+
 export async function loadRoutineDetail(db: Db, ws: string, routineId: string) {
   const { data: r, error } = await db
     .from("routines")
@@ -151,13 +155,23 @@ export async function loadRoutineDetail(db: Db, ws: string, routineId: string) {
     .maybeSingle();
   if (error) fail("reading the routine", error);
   if (!r) return null;
-  const [slots, accountIds, options, prods] = await Promise.all([
+  const [slots, accountIds, options, prods, events] = await Promise.all([
     getSlots(db, ws, routineId),
     getRoutineAccounts(db, ws, routineId),
     loadFormOptions(db, ws),
     db.from("productions").select("id, status").eq("workspace_id", ws).eq("routine_id", routineId),
+    db
+      .from("routine_events")
+      .select("id, at, slot_id, kind, status, message")
+      .eq("workspace_id", ws)
+      .eq("routine_id", routineId)
+      // Newest first, so a long routine keeps its latest history; shown oldest first.
+      .order("at", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(EVENTS_MAX),
   ]);
   if (prods.error) fail("reading the routine's videos", prods.error);
+  if (events.error) fail("reading the routine's history", events.error);
   let spent = 0;
   const prodIds = prods.data.map((p) => p.id);
   if (prodIds.length) {
@@ -216,6 +230,14 @@ export async function loadRoutineDetail(db: Db, ws: string, routineId: string) {
     },
     slots: slotViews,
     counts: slotCounts(slots),
+    events: [...events.data].reverse().map((e): RoutineEvent => ({
+      id: e.id,
+      at: e.at,
+      slotId: e.slot_id,
+      kind: e.kind as RoutineEvent["kind"],
+      status: e.status,
+      message: e.message,
+    })),
     spentUsd: spent,
     options,
   };

@@ -194,9 +194,195 @@ export const routineRunning: Scenario = {
     routineSeed("routine-running", now, { status: "running", approval: "auto", past: true }),
 };
 
+/**
+ * A finished routine that posted 5 of its 10 videos, like the first live weekend: the other five
+ * were skipped (checks kept failing; a post removed), missed (the routine was paused over budget)
+ * or failed (a render crashed twice), and the builder hit an error once. For "What happened".
+ */
+/** A slot's story: its final status and reason, and its earlier steps (minutes from its post). */
+interface Story {
+  status: SlotStatus;
+  message: string | null;
+  before: [number, string, string][];
+}
+
+export function routineDoneSeed(name: string, now: Date): SandboxSeed {
+  const { seed, id, templateId } = withTemplate(name, now);
+  const routineId = id("routine", "weekend");
+  const accountId = id("account", "cj");
+  const day = 24 * HOUR_MS;
+  // Two days, five posts a day, ending this morning.
+  const startsAt = new Date(Math.floor(now.getTime() / day) * day - 2 * day);
+  const endsAt = new Date(startsAt.getTime() + 2 * day);
+  const input = {
+    startsAt,
+    endsAt,
+    postsPerDay: 5,
+    windowStart: "09:00",
+    windowEnd: "21:00",
+    timezone: TIMEZONE,
+    accountIds: [accountId],
+    leadMinutes: 240,
+  };
+  const iso = (d: Date) => d.toISOString();
+  const later = (d: Date, minutes: number) => new Date(d.getTime() + minutes * MINUTE_MS);
+  seed.factory.routines.push({
+    id: routineId,
+    template_id: templateId,
+    name: "Weekend on @codingjourney",
+    status: "done",
+    starts_at: iso(startsAt),
+    ends_at: iso(endsAt),
+    posts_per_day: input.postsPerDay,
+    window_start: input.windowStart,
+    window_end: input.windowEnd,
+    lead_minutes: input.leadMinutes,
+    max_parallel: 2,
+    approval: "auto",
+    budget_usd: 10,
+    config: ROUTINE_CONFIG as unknown as NonNullable<Json>,
+    tags: ["Weekend test"],
+    planned_at: iso(later(startsAt, -10 * 60)),
+    approved_at: iso(later(startsAt, -9 * 60)),
+  });
+  seed.factory.routineAccounts.push({ routine_id: routineId, account_id: accountId });
+
+  const slots = layoutSlots(input);
+  const slotId = (position: number) => id("slot", String(position));
+  const plan = fakePlan({
+    slotIds: slots.map((s) => slotId(s.position)),
+    config: ROUTINE_CONFIG,
+    libraries: LIBRARIES,
+    past: [],
+  });
+  const event = (
+    at: Date,
+    kind: "slot" | "routine" | "error",
+    status: string | null,
+    message: string | null,
+    slot: number | null = null,
+  ) => {
+    seed.factory.routineEvents.push({
+      routine_id: routineId,
+      slot_id: slot === null ? null : slotId(slot),
+      at: iso(at),
+      kind,
+      status,
+      message,
+    });
+  };
+  event(later(startsAt, -9 * 60), "routine", "running", null);
+
+  // What happened to each slot, by position: its final status and reason, and its earlier steps.
+  const started: [number, string, string] = [
+    -240,
+    "building",
+    "A Claude session is making the video.",
+  ];
+  const stories: Record<number, Story> = {
+    3: {
+      status: "failed",
+      message: "The video failed at render: Remotion crashed twice.",
+      before: [
+        started,
+        [-120, "building", "Automatic retry after: Remotion crashed (out of memory)."],
+      ],
+    },
+    5: {
+      status: "skipped",
+      message:
+        "Skipped: measured checks still fail after the fix passes (caption-safe-area). Not redone, never posted.",
+      before: [started, [-90, "building", "Fix what your check found: captions under the UI."]],
+    },
+    6: {
+      status: "missed",
+      message: "Its time passed before the video was started (the routine was paused or full).",
+      before: [],
+    },
+    8: {
+      status: "skipped",
+      message: "Its post was removed.",
+      before: [started, [-20, "scheduled", "Scheduled for @codingjourney."]],
+    },
+    9: {
+      status: "missed",
+      message: "Its time passed before the video was started (the routine was paused or full).",
+      before: [],
+    },
+  };
+  for (const s of slots) {
+    const brief = plan.find((p) => p.slotId === slotId(s.position))?.brief ?? null;
+    const story: Story = stories[s.position] ?? {
+      status: "posted",
+      message: null,
+      before: [started, [-15, "scheduled", "Scheduled for @codingjourney."]],
+    };
+    for (const [minutes, status, message] of story.before)
+      event(later(s.postAt, minutes), "slot", status, message, s.position);
+    seed.factory.routineSlots.push({
+      id: slotId(s.position),
+      routine_id: routineId,
+      account_id: s.accountId,
+      position: s.position,
+      post_at: iso(s.postAt),
+      build_at: iso(s.buildAt),
+      brief: brief
+        ? {
+            title: brief.title,
+            idea: brief.idea,
+            genre: brief.genre,
+            hook: brief.hook,
+            hook_technique: brief.hookTechnique,
+            structure: brief.structure,
+            style: brief.style,
+            voice_key: brief.voiceKey,
+            music_key: brief.musicKey,
+            notes: brief.notes,
+          }
+        : null,
+      status: story.status,
+      message: story.message,
+    });
+    event(
+      later(s.postAt, story.status === "missed" ? 16 : story.status === "skipped" ? 0 : 1),
+      "slot",
+      story.status,
+      story.message,
+      s.position,
+    );
+  }
+  // The routine paused over budget before slot 6, then ran again; the builder erred once.
+  const slot = (position: number) => slots[position - 1]?.postAt ?? startsAt;
+  event(
+    later(slot(6), -300),
+    "routine",
+    "paused",
+    "Paused: the routine spent its budget ($10.00 of $10.00). Raise it to go on.",
+  );
+  event(later(slot(9), 30), "routine", "running", null);
+  event(later(endsAt, 1), "routine", "done", null);
+  event(
+    later(slot(8), -19),
+    "error",
+    null,
+    "This video is already queued. Remove the post first, or remake it.",
+    8,
+  );
+  return seed;
+}
+
+export const routineDone: Scenario = {
+  name: "routine-done",
+  description:
+    "A finished routine that posted 5 of 10: two skipped, two missed, one failed, with each slot's history.",
+  page: routinePage("routine-done"),
+  build: ({ now }) => routineDoneSeed("routine-done", now),
+};
+
 export const ROUTINE_SCENARIOS: readonly Scenario[] = [
   routineTemplate,
   routineDraft,
   routinePlanned,
   routineRunning,
+  routineDone,
 ];

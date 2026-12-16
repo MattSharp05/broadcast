@@ -7,7 +7,7 @@ import { mintFactoryToken, mintRoutineToken } from "@/lib/factory/tokens";
 import { stableUuid } from "@/lib/hash";
 import { advanceRoutine, approveSlot, setApproval } from "@/lib/routines/builder";
 import { approvePlan, startPlanning } from "@/lib/routines/planner";
-import { getSlots, saveRoutine } from "@/lib/routines/store";
+import { getSlots, logRoutineError, saveRoutine } from "@/lib/routines/store";
 import { getScenario } from "@/lib/scenarios";
 import { loadScenario } from "@/lib/scenarios/load";
 import { ROUTINE_CONFIG } from "@/lib/scenarios/routines";
@@ -208,6 +208,75 @@ describe("routines", () => {
     expect(counts.paused_budget).toBe(1);
     const r = await admin.from("routines").select("status, plan_message").eq("id", id).single();
     expect(r.data?.status).toBe("paused");
+  });
+});
+
+describe("routine history (migration 0043)", () => {
+  const events = async (id: string) => {
+    const { data, error } = await admin
+      .from("routine_events")
+      .select("slot_id, kind, status, message")
+      .eq("routine_id", id)
+      .order("at")
+      .order("created_at");
+    if (error) throw new Error(error.message);
+    return data;
+  };
+
+  it("records every step of a slot, not only its last reason", async () => {
+    await load("routine-planned");
+    const id = routineId("routine-planned");
+    expect(await events(id)).toHaveLength(0);
+    await approvePlan(ctx, id);
+    await advanceRoutine(ctx, id);
+    const slot = (await getSlots(admin, SANDBOX, id)).find((s) => s.status === "review");
+    if (!slot) throw new Error("no slot waiting");
+    await approveSlot(ctx, slot.id);
+
+    const all = await events(id);
+    expect(all[0]).toMatchObject({ kind: "routine", status: "running" });
+    const mine = all.filter((e) => e.slot_id === slot.id).map((e) => e.status);
+    expect(mine[0]).toBe("building");
+    expect(mine.slice(-2)).toEqual(["review", "scheduled"]);
+    // Laying out and planning slots isn't history.
+    expect(all.some((e) => e.status === "open" || e.status === "planned")).toBe(false);
+  });
+
+  it("records a pause over budget with its reason", async () => {
+    await load("routine-running");
+    const id = routineId("routine-running");
+    await admin.from("routines").update({ budget_usd: 0 }).eq("id", id);
+    await advanceRoutine(ctx, id);
+    const paused = (await events(id)).find((e) => e.kind === "routine" && e.status === "paused");
+    expect(paused?.message).toMatch(/^Paused: the routine spent its budget/);
+  });
+
+  it("records the builder's errors in the routine's history", async () => {
+    await load("routine-running");
+    const id = routineId("routine-running");
+    const [slot] = await getSlots(admin, SANDBOX, id);
+    if (!slot) throw new Error("no slot");
+    await logRoutineError(admin, SANDBOX, id, slot.id, new Error("This video is already queued."));
+    await logRoutineError(admin, SANDBOX, id, null, "Reading the routine's posts failed");
+    // The same error again (the next tick) isn't recorded twice.
+    await logRoutineError(admin, SANDBOX, id, slot.id, new Error("This video is already queued."));
+    const errors = (await events(id)).filter((e) => e.kind === "error");
+    expect(errors).toEqual([
+      expect.objectContaining({ slot_id: slot.id, message: "This video is already queued." }),
+      expect.objectContaining({ slot_id: null, message: "Reading the routine's posts failed" }),
+    ]);
+  });
+
+  it("the finished-routine scenario says what happened to each of its 10 slots", async () => {
+    await load("routine-done");
+    const id = routineId("routine-done");
+    const slots = await getSlots(admin, SANDBOX, id);
+    expect(slots).toHaveLength(10);
+    const by = (status: string) => slots.filter((s) => s.status === status).length;
+    expect([by("posted"), by("skipped"), by("missed"), by("failed")]).toEqual([5, 2, 2, 1]);
+    const all = await events(id);
+    for (const s of slots) expect(all.filter((e) => e.slot_id === s.id).length).toBeGreaterThan(0);
+    expect(all.filter((e) => e.kind === "error")).toHaveLength(1);
   });
 });
 

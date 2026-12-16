@@ -41,6 +41,7 @@ import type { Step, StepSummary, TickContext } from "@/lib/scheduler/types";
 import {
   getRoutine,
   getSlots,
+  logRoutineError,
   updateRoutine,
   updateSlot,
   type RoutineRow,
@@ -308,6 +309,18 @@ async function advanceBuild(
     await markReady(ctx, p.id, version.id, { actor: "system", coverOptional: !covered });
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
+    // Queued meanwhile (a checkpoint's nudge and the tick finished it at the same time): it is
+    // scheduled, not something to redo.
+    if (e instanceof FactoryError && e.code === "scheduled") {
+      const fresh = await getProduction(ctx.db, ws, p.id);
+      await updateSlot(ctx.db, ws, slot.id, {
+        status: "scheduled",
+        post_id: fresh.post_id,
+        message: null,
+      });
+      bump(counts, "scheduled");
+      return;
+    }
     // An account that isn't ready (AI disclosure, NonCommercial credits on a Commercial account)
     // isn't fixed by a new render: fail the slot with the reason instead of paying for a redo.
     if (e instanceof FactoryError && e.code !== "account_not_ready" && slot.retries < 1) {
@@ -439,9 +452,16 @@ export async function advanceRoutine(
   let slots = await getSlots(ctx.db, ws, r.id);
 
   await syncPosts(ctx, slots, counts);
+  // One slot's error is recorded in the routine's history and never holds up the others.
   for (const s of slots.filter((x) => x.status === "building")) {
     if (Date.now() > deadline) break;
-    await advanceBuild(ctx, r, s, counts);
+    try {
+      await advanceBuild(ctx, r, s, counts);
+    } catch (err) {
+      console.error(`routines: slot ${s.id} of routine ${r.id} failed:`, err);
+      await logRoutineError(ctx.db, ws, r.id, s.id, err);
+      bump(counts, "errors");
+    }
   }
   slots = await getSlots(ctx.db, ws, r.id);
   for (const s of missedSlots(slots, ctx.now)) {
@@ -468,11 +488,17 @@ export async function advanceRoutine(
     }
     for (const s of due) {
       if (Date.now() > deadline) break;
-      await startSlot(ctx, r, s, counts);
-      // In the Sandbox the fake runner finished the video at once: finish it this tick.
-      if (workspaceKindOf(ws) === "sandbox") {
-        const fresh = (await getSlots(ctx.db, ws, r.id)).find((x) => x.id === s.id);
-        if (fresh?.status === "building") await advanceBuild(ctx, r, fresh, counts);
+      try {
+        await startSlot(ctx, r, s, counts);
+        // In the Sandbox the fake runner finished the video at once: finish it this tick.
+        if (workspaceKindOf(ws) === "sandbox") {
+          const fresh = (await getSlots(ctx.db, ws, r.id)).find((x) => x.id === s.id);
+          if (fresh?.status === "building") await advanceBuild(ctx, r, fresh, counts);
+        }
+      } catch (err) {
+        console.error(`routines: slot ${s.id} of routine ${r.id} failed:`, err);
+        await logRoutineError(ctx.db, ws, r.id, s.id, err);
+        bump(counts, "errors");
       }
     }
   }
@@ -550,9 +576,11 @@ export async function setApproval(
  * retry or schedule it now instead of at the next tick. Never throws: the tick catches up.
  */
 export async function nudgeRoutine(ctx: EngineContext, productionId: string): Promise<void> {
+  let routineId: string | null = null;
   try {
     const p = await getProduction(ctx.db, ctx.workspaceId, productionId);
     if (!p.routine_id) return;
+    routineId = p.routine_id;
     const settings = await loadSettings(ctx.db, [ctx.workspaceId]);
     const ws = settings.get(ctx.workspaceId);
     await advanceRoutine(
@@ -561,6 +589,7 @@ export async function nudgeRoutine(ctx: EngineContext, productionId: string): Pr
     );
   } catch (err) {
     console.error(`routines: nudging after video ${productionId} failed:`, err);
+    if (routineId) await logRoutineError(ctx.db, ctx.workspaceId, routineId, null, err);
   }
 }
 
@@ -630,6 +659,7 @@ export const advanceRoutines: Step = {
         for (const [k, v] of Object.entries(counts)) summary[k] = (summary[k] ?? 0) + v;
       } catch (err) {
         console.error(`routines: routine ${row.id} failed:`, err);
+        await logRoutineError(tick.db, row.workspace_id, row.id, null, err);
         bump(summary, "errors");
       }
     }

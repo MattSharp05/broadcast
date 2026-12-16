@@ -68,6 +68,8 @@ export interface FactorySeed {
   routines: Insert<"routines">[];
   routineAccounts: Insert<"routine_accounts">[];
   routineSlots: Insert<"routine_slots">[];
+  /** A routine's history (migration 0043): the triggers record only updates, so seeds bring their own. */
+  routineEvents: Insert<"routine_events">[];
 }
 
 export function emptyFactory(): FactorySeed {
@@ -93,6 +95,7 @@ export function emptyFactory(): FactorySeed {
     routines: [],
     routineAccounts: [],
     routineSlots: [],
+    routineEvents: [],
   };
 }
 

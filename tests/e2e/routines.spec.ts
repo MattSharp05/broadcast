@@ -54,8 +54,9 @@ test("approving the plan builds the due videos; a finished one waits, then is sc
   await expect(first.getByRole("link")).toHaveAttribute("href", /^\/factory\//);
   await first.getByRole("button", { name: "Approve" }).click();
   await expect(page.getByTestId("toast")).toContainText("scheduled for @codingjourney");
-  await expect(slots(page).filter({ hasText: "Scheduled" })).toHaveCount(1);
-  await expect(slots(page).filter({ hasText: "Waiting for you" })).toHaveCount(1);
+  // By status: a slot's history (collapsed) also names the states it went through.
+  await expect(page.locator('[data-slot-status="scheduled"]')).toHaveCount(1);
+  await expect(page.locator('[data-slot-status="review"]')).toHaveCount(1);
 });
 
 test("a routine that posts automatically schedules its due videos and shows past slots", async ({
@@ -91,4 +92,46 @@ test("switching a running routine to post automatically schedules what waits", a
   );
   await expect(page.locator('[data-slot-status="scheduled"]')).toHaveCount(2);
   await expect(page.getByRole("button", { name: /Approve all waiting/ })).toHaveCount(0);
+});
+
+test("a finished routine says what happened to the videos that didn't post", async ({
+  page,
+  loadScenario,
+}) => {
+  await loadScenario("routine-done", { path: "/routines" });
+  const row = page.getByTestId("routine-row").filter({ hasText: "Weekend on @codingjourney" });
+  await expect(row.getByTestId("routine-row-outcome")).toHaveText(
+    "5 of 10 posted · 2 skipped · 2 missed · 1 failed",
+  );
+  await row.getByRole("link", { name: "Weekend on @codingjourney", exact: true }).click();
+  await expect(page).toHaveURL(routinePage("routine-done"));
+
+  const outcome = page.getByTestId("routine-outcome");
+  await expect(outcome.getByTestId("routine-outcome-line")).toHaveText(
+    "5 of 10 posted · 2 skipped · 2 missed · 1 failed",
+  );
+  await expect(outcome.getByTestId("not-posted-slot")).toHaveCount(5);
+  await expect(outcome.getByTestId("not-posted-skipped")).toContainText("Its post was removed.");
+  await expect(outcome.getByTestId("not-posted-failed")).toContainText("Remotion crashed twice");
+  await expect(outcome.getByTestId("routine-errors")).toContainText("already queued");
+
+  // A slot's history: every step it went through, not only its last reason.
+  const removed = outcome
+    .getByTestId("not-posted-slot")
+    .filter({ hasText: "Its post was removed." });
+  await removed.getByText(/^History/).click();
+  await expect(removed.getByTestId("slot-history").locator("li")).toHaveText([
+    /Building: A Claude session is making the video\./,
+    /Scheduled: Scheduled for @codingjourney\./,
+    /Error: This video is already queued\./,
+    /Skipped: Its post was removed\./,
+  ]);
+
+  await expect(outcome.getByTestId("routine-activity")).toContainText("Paused: the routine spent");
+
+  await page.getByRole("button", { name: "Not posted (5)" }).click();
+  await expect(slots(page)).toHaveCount(5);
+  await page.getByRole("button", { name: "Posted (5)", exact: true }).click();
+  await expect(page.locator('[data-slot-status="posted"]')).toHaveCount(5);
+  await expect(slots(page)).toHaveCount(5);
 });

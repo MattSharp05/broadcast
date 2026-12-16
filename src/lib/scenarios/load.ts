@@ -244,6 +244,12 @@ async function loadFactory(db: SupabaseClient<Database>, f: SandboxSeed["factory
       db.from("routine_slots").insert(inSandbox(f.routineSlots), { defaultToNull: false }),
     );
   }
+  if (f.routineEvents.length) {
+    await run(
+      "routine_events",
+      db.from("routine_events").insert(inSandbox(f.routineEvents), { defaultToNull: false }),
+    );
+  }
 }
 
 /**

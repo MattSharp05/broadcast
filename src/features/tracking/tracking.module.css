@@ -758,3 +758,30 @@
   color: var(--warn);
   font-size: 13px;
 }
+
+/* How the selected routine went ("5 of 10 posted · 3 skipped …"), linking to why. */
+.routine > p.routineOutcome {
+  font-weight: 500;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.seeWhy {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+
+.seeWhy:hover {
+  text-decoration: underline;
+}
+
+.seeWhy svg {
+  width: 14px;
+  height: 14px;
+}

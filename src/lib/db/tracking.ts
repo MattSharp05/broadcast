@@ -6,7 +6,9 @@ import {
   parseConfig,
   routineAbout,
   genreMixLabel,
+  slotCounts,
   type RoutineStatus,
+  type SlotStatus,
 } from "@/lib/domain/routines";
 import type { DayTotal } from "@/lib/domain/tracking";
 
@@ -43,6 +45,9 @@ export interface TrackedRoutine {
   /** "Explainer 60%, brainteaser 40%"; empty without a mix. */
   genres: string;
   tags: string[];
+  /** How many of its slots are in each status (what happened: posted, skipped, missed…). */
+  counts: Record<SlotStatus, number>;
+  total: number;
 }
 
 export interface TrackedVideo {
@@ -106,6 +111,7 @@ export async function loadTracking(
     routines,
     routineAccounts,
     costs,
+    slotCountRows,
   ] = await Promise.all([
     db
       .from("social_accounts")
@@ -147,6 +153,7 @@ export async function loadTracking(
       .order("starts_at", { ascending: false }),
     db.from("routine_accounts").select("routine_id, account_id").eq("workspace_id", workspaceId),
     db.rpc("tracking_video_costs", { p_workspace_id: workspaceId }),
+    db.rpc("routine_slot_counts", { p_workspace_id: workspaceId }),
   ]);
   for (const r of [
     accounts,
@@ -159,6 +166,7 @@ export async function loadTracking(
     routines,
     routineAccounts,
     costs,
+    slotCountRows,
   ]) {
     if (r.error) throw new Error(`Loading Tracking failed: ${r.error.message}`);
   }
@@ -238,6 +246,9 @@ export async function loadTracking(
       .map((r) => {
         const config = parseConfig(r.config);
         const template = r.routine_templates;
+        const counts = slotCounts([]);
+        for (const c of slotCountRows.data ?? [])
+          if (c.routine_id === r.id && c.status in counts) counts[c.status as SlotStatus] += c.n;
         return {
           id: r.id,
           name: r.name,
@@ -255,6 +266,8 @@ export async function loadTracking(
           }),
           genres: genreMixLabel(config.genreMix),
           tags: r.tags,
+          counts,
+          total: Object.values(counts).reduce((a, b) => a + b, 0),
         };
       }),
   };

@@ -17,7 +17,8 @@ per video: idea → style → avatar → voice → music → render → rework �
 Claude sessions; ADR 0007; each version's check results, and a reports page per video with its
 checks, review stills, revision log and cost; ADR 0013), Posts (every post with its video's genre, style, voice, song, routine,
 tags and stats; filter, sort and compare at the same age; bulk tags such as "Trip"), Routines
-(videos made and scheduled automatically over a time frame; ADR 0009), Styles (the library of
+(videos made and scheduled automatically over a time frame, and what happened to each one: why a
+video was skipped, missed or failed, its history and the builder's errors; ADR 0009), Styles (the library of
 video styles: a card per style with a carousel of example frames, and a page per style with its
 examples, how it's made, references and brief, versions, open issues and lessons; BC-62; mirrored
 from video-editor, no database yet) and Voices (the voice library: a card per voice playing a

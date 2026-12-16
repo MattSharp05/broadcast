@@ -140,6 +140,44 @@ export async function updateSlot(
   if (error) fail("saving the slot", error);
 }
 
+/** The same error on the same slot is recorded again only after this long. */
+const ERROR_REPEAT_MS = 60 * 60_000;
+
+/**
+ * Records an error the builder hit on a routine (or one of its slots) in its history, so the
+ * routine's page shows it. Never throws: the history must not stop the builder.
+ */
+export async function logRoutineError(
+  db: Db,
+  ws: string,
+  routineId: string,
+  slotId: string | null,
+  err: unknown,
+): Promise<void> {
+  const message = (err instanceof Error ? err.message : String(err)).slice(0, 1000);
+  // An error that repeats every tick is recorded once an hour, not every few minutes.
+  let last = db
+    .from("routine_events")
+    .select("id")
+    .eq("workspace_id", ws)
+    .eq("routine_id", routineId)
+    .eq("kind", "error")
+    .eq("message", message)
+    .gte("at", new Date(Date.now() - ERROR_REPEAT_MS).toISOString())
+    .limit(1);
+  last = slotId ? last.eq("slot_id", slotId) : last.is("slot_id", null);
+  const seen = await last;
+  if (seen.data?.length) return;
+  const { error } = await db.from("routine_events").insert({
+    workspace_id: ws,
+    routine_id: routineId,
+    slot_id: slotId,
+    kind: "error",
+    message,
+  });
+  if (error) console.error(`routines: recording an error on ${routineId} failed:`, error.message);
+}
+
 export async function updateRoutine(
   db: Db,
   ws: string,

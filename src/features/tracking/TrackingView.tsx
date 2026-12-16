@@ -20,7 +20,7 @@ import type { TrackedRoutine, TrackedVideo, TrackingData } from "@/lib/db/tracki
 import { CostCard } from "./CostCard";
 import { NO_TOKENS, addTotals, tokenBreakdown, totalTokens } from "@/lib/domain/factory/usage";
 import { compactCount, shortDate } from "@/lib/domain/format";
-import { ROUTINE_STATUS_LABELS } from "@/lib/domain/routines";
+import { NOT_POSTED_STATUSES, ROUTINE_STATUS_LABELS, outcomeLine } from "@/lib/domain/routines";
 import {
   RANGES,
   freshness,
@@ -874,6 +874,20 @@ function RoutineAbout({
         {routine.about ||
           "No description yet. Its template's description or the planner rules would show here."}
       </p>
+      {routine.total ? (
+        <p className={styles.routineOutcome} data-testid="routine-about-outcome">
+          {outcomeLine(routine.counts, routine.total)}
+          {NOT_POSTED_STATUSES.some((s) => routine.counts[s]) ? (
+            <>
+              {" "}
+              <Link href={`/routines/${routine.id}`} className={styles.seeWhy}>
+                See why
+                <ArrowRight aria-hidden="true" />
+              </Link>
+            </>
+          ) : null}
+        </p>
+      ) : null}
       <ul className={styles.routineFacts}>
         {facts.map((f) => (
           <li key={f}>{f}</li>

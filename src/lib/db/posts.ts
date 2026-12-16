@@ -132,9 +132,28 @@ function checkMediaPaths(workspaceId: string, media: NewMedia): void {
   }
 }
 
-/** Saves an uploaded video's `media_assets` row (paths checked first); returns its id. */
+/** The id of the workspace's media asset stored at this path, if there is one. */
+async function mediaAt(db: Db, workspaceId: string, storagePath: string): Promise<string | null> {
+  const { data, error } = await db
+    .from("media_assets")
+    .select("id")
+    .eq("workspace_id", workspaceId)
+    .eq("storage_path", storagePath)
+    .maybeSingle();
+  if (error) fail("reading the video", error);
+  return data?.id ?? null;
+}
+
+/**
+ * Saves an uploaded video's `media_assets` row (paths checked first); returns its id. An upload
+ * that already has its row (a session re-sending the same render in a retried or later checkpoint,
+ * or two requests racing) gets that row back: every upload has its own path and can't be
+ * overwritten, so the same path is the same file.
+ */
 export async function insertMedia(db: Db, workspaceId: string, media: NewMedia): Promise<string> {
   checkMediaPaths(workspaceId, media);
+  const existing = await mediaAt(db, workspaceId, media.storagePath);
+  if (existing) return existing;
   const res = await db
     .from("media_assets")
     .insert({
@@ -148,7 +167,14 @@ export async function insertMedia(db: Db, workspaceId: string, media: NewMedia):
     })
     .select("id")
     .single();
-  if (res.error) fail("saving the video", res.error);
+  if (res.error) {
+    // Saved by a request racing this one.
+    if (res.error.code === UNIQUE_VIOLATION) {
+      const raced = await mediaAt(db, workspaceId, media.storagePath);
+      if (raced) return raced;
+    }
+    fail("saving the video", res.error);
+  }
   return res.data.id;
 }
 

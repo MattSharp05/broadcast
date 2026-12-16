@@ -193,6 +193,45 @@ describe("factory API", () => {
     expect(posts.data).toEqual([]);
   });
 
+  it("takes the same upload sent again in a later checkpoint (a redo re-sending its render)", async () => {
+    // Production 2026-12-14: a second checkpoint with an upload that already had its media asset
+    // failed with "duplicate key … media_assets_storage_path_key", and the render was lost.
+    const asked = await call(assetsPost, { id: render }, token, {
+      name: "final.mp4",
+      content_type: "video/mp4",
+    });
+    const { path, upload_url } = (await asked.json()) as { path: string; upload_url: string };
+    await fetch(upload_url, {
+      method: "PUT",
+      headers: { "content-type": "video/mp4" },
+      body: readFileSync(join(process.cwd(), "tests/fixtures/video", "reel-9x16.mp4")),
+    });
+    const send = () =>
+      call(checkpointPost, { id: render }, token, {
+        step: "render",
+        output: { upload: path, git_sha: "abc1234", duration_s: 12, face_share: null },
+      });
+    expect((await send()).status).toBe(200);
+    const first = await admin.from("productions").select("media_id").eq("id", render).single();
+
+    // The render runs again (a redo) and the session sends the same file.
+    await admin
+      .from("production_steps")
+      .update({ status: "running" })
+      .eq("production_id", render)
+      .eq("step", "render");
+    await admin.from("productions").update({ status: "running" }).eq("id", render);
+    const again = await send();
+    expect(again.status).toBe(200);
+    const second = await admin.from("productions").select("media_id").eq("id", render).single();
+    expect(second.data?.media_id).toBe(first.data?.media_id);
+    const rows = await admin
+      .from("media_assets")
+      .select("id")
+      .eq("storage_path", path.replace(/^storage:videos\//, ""));
+    expect(rows.data).toHaveLength(1);
+  });
+
   it("refuses a checkpoint for a step that isn't running, and a render that isn't an upload", async () => {
     const wrong = await call(checkpointPost, { id: render }, token, {
       step: "idea",

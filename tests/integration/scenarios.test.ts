@@ -126,12 +126,25 @@ describe("scenarios", () => {
     expect(await count("fake_accounts", SANDBOX)).toBe(5);
     expect(await count("fake_containers", SANDBOX)).toBe(loaded.counts.fakeContainers);
 
-    // A seeded published post's stats can be fetched through the fake provider.
+    // A seeded published post's stats can be fetched through the fake provider. Pick one from an
+    // account without a failure mode: canvas-busy's @tri.weekly has expired access on purpose, and
+    // an unordered pick used to land on it now and then.
+    const healthy = await admin
+      .from("fake_accounts")
+      .select("account_id")
+      .eq("workspace_id", SANDBOX)
+      .is("failure_mode", null);
+    if (healthy.error) throw healthy.error;
     const published = await admin
       .from("posts")
       .select("account_id, media_ig_id")
       .eq("workspace_id", SANDBOX)
       .eq("status", "published")
+      .in(
+        "account_id",
+        healthy.data.map((a) => a.account_id),
+      )
+      .order("id")
       .limit(1)
       .single();
     if (published.error) throw published.error;

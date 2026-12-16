@@ -977,6 +977,303 @@
       }
     },
     {
+      "id": "am_michael",
+      "name": "Kokoro Michael",
+      "who": "American male, 30s, steady",
+      "status": "In use",
+      "kind": "Stock",
+      "engine": "Kokoro",
+      "design": null,
+      "picked": "2026-12-16: the 3D science shorts kit's default narrator (Kokoro am_michael at 0.96, tempo fitted toward 182 wpm)",
+      "suits": "Fast 3D science shorts; local and free, seconds per line",
+      "avoid": "Tone control: Kokoro only changes speed",
+      "usedIn": ["sci-turtle-wheels", "sci-giraffe-drinks"],
+      "rights": null,
+      "reference": null,
+      "lines": [
+        {
+          "id": "1",
+          "tone": "hook",
+          "role": "hook",
+          "text": "Your phone can find you anywhere on Earth, and it never sends a thing.",
+          "stress": ["never sends"],
+          "direction": "Quick and bright, a tiny lift on \"anywhere\", hard stop on \"never sends a thing\".",
+          "takes": {
+            "today": {
+              "file": "/voices-library/am_michael-1-today.mp3",
+              "engine": "kokoro",
+              "seed": null,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 216,
+              "wpm": 183,
+              "pitchRangeSt": 7.3,
+              "seconds": 4.59,
+              "wordsOk": true,
+              "heard": "Your phone can find you anywhere on Earth, and it never sends a thing.",
+              "peaks": [
+                0.14, 1, 0.82, 0.24, 1, 0.89, 0.59, 0.55, 0.41, 0.6, 0.44, 0.2, 1, 0.62, 0.64, 0.42,
+                0.32, 0.2, 0.51, 0.59, 0.53, 0.45, 0.5, 0.54, 0.58, 0.68, 0.45, 0.05, 0.73, 1, 0.82,
+                0.07, 0.12, 0.11, 0, 0, 0, 0.01, 0.35, 0.94, 0.8, 0.26, 0.85, 0.97, 0.61, 0.95,
+                0.69, 0.53, 0.36, 0.52, 0.29, 0.12, 0.83, 0.71, 0.2, 0.03
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/am_michael-1-directed.mp3",
+              "engine": "kokoro",
+              "seed": null,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.25,
+              "rawWpm": 216,
+              "wpm": 183,
+              "pitchRangeSt": 7.3,
+              "seconds": 4.59,
+              "wordsOk": true,
+              "heard": "Your phone can find you anywhere on Earth, and it never sends a thing.",
+              "peaks": [
+                0.14, 1, 0.82, 0.24, 1, 0.89, 0.59, 0.55, 0.41, 0.6, 0.44, 0.2, 1, 0.62, 0.64, 0.42,
+                0.32, 0.2, 0.51, 0.59, 0.53, 0.45, 0.5, 0.54, 0.58, 0.68, 0.45, 0.05, 0.73, 1, 0.82,
+                0.07, 0.12, 0.11, 0, 0, 0, 0.01, 0.35, 0.94, 0.8, 0.26, 0.85, 0.97, 0.61, 0.95,
+                0.69, 0.53, 0.36, 0.52, 0.29, 0.12, 0.83, 0.71, 0.2, 0.03
+              ]
+            }
+          }
+        },
+        {
+          "id": "2",
+          "tone": "explain",
+          "role": "mechanism",
+          "text": "About thirty satellites circle above you, each one shouting the exact time, over and over.",
+          "stress": ["exact time"],
+          "direction": "Steady and warm; \"over and over\" a touch lighter, like a shrug.",
+          "takes": {
+            "today": {
+              "file": "/voices-library/am_michael-2-today.mp3",
+              "engine": "kokoro",
+              "seed": null,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 1,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 153,
+              "wpm": 153,
+              "pitchRangeSt": 8.9,
+              "seconds": 5.88,
+              "wordsOk": true,
+              "heard": "about 30 satellites circle above you, each one shouting the exact time, over and over.",
+              "peaks": [
+                1, 1, 0.98, 0.14, 1, 0.84, 0.67, 0.72, 0.99, 0.82, 0.56, 0.66, 0.6, 0.92, 0.9, 0.83,
+                0.45, 0.3, 0.81, 0.93, 0.18, 0.18, 0.03, 0, 0.01, 0.01, 0.6, 0.68, 0.94, 0.58, 0.39,
+                0.85, 0.82, 0.67, 0.47, 0.44, 0.44, 0.5, 0.79, 0.82, 0.47, 0.41, 0.95, 0.42, 0.13,
+                0.02, 0.01, 1, 0.93, 0.41, 0.53, 0.4, 0.86, 0.66, 0.29, 0.05
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/am_michael-2-directed.mp3",
+              "engine": "kokoro",
+              "seed": null,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 1.045,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.3,
+              "rawWpm": 153,
+              "wpm": 160,
+              "pitchRangeSt": 8.7,
+              "seconds": 5.63,
+              "wordsOk": true,
+              "heard": "about 30 satellites circle above you, each one shouting the exact time, over and over.",
+              "peaks": [
+                1, 1, 0.98, 0.14, 1, 0.85, 0.65, 0.7, 0.75, 0.99, 0.55, 0.65, 0.46, 0.92, 0.89,
+                0.81, 0.44, 0.3, 0.84, 0.92, 0.17, 0.18, 0.03, 0, 0.01, 0.01, 0.6, 0.68, 0.94, 0.57,
+                0.39, 0.84, 0.8, 0.67, 0.47, 0.44, 0.44, 0.4, 0.78, 0.81, 0.47, 0.41, 0.94, 0.42,
+                0.13, 0.02, 0.01, 1, 0.93, 0.41, 0.53, 0.42, 0.85, 0.65, 0.22, 0.04
+              ]
+            }
+          }
+        },
+        {
+          "id": "3",
+          "tone": "question",
+          "role": "rest",
+          "text": "So how does a clock tell you where you are?",
+          "stress": ["clock"],
+          "direction": "Slow down, lift on \"where you are\", leave it hanging.",
+          "takes": {
+            "today": {
+              "file": "/voices-library/am_michael-3-today.mp3",
+              "engine": "kokoro",
+              "seed": null,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 303,
+              "wpm": 256,
+              "pitchRangeSt": 7.9,
+              "seconds": 2.34,
+              "wordsOk": true,
+              "heard": "So how does a clock tell you where you are?",
+              "peaks": [
+                0.03, 0.38, 0.58, 0.83, 0.71, 0.38, 0.47, 0.6, 0.65, 0.58, 0.62, 0.41, 0.44, 0.56,
+                0.57, 0.05, 0.44, 0.27, 0.08, 0.47, 0.83, 0.89, 1, 0.53, 0.21, 0.03, 0, 0.42, 0.6,
+                0.5, 0.55, 0.36, 0.33, 0.17, 0.17, 0.2, 0.17, 0.18, 0.34, 0.31, 0.38, 0.35, 0.25,
+                0.14, 0.15, 0.26, 0.27, 0.27, 0.36, 0.38, 0.31, 0.31, 0.12, 0.04, 0.04, 0.02
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/am_michael-3-directed.mp3",
+              "engine": "kokoro",
+              "seed": null,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0.1,
+              "pauseAfterS": 0.5,
+              "rawWpm": 303,
+              "wpm": 256,
+              "pitchRangeSt": 7.9,
+              "seconds": 2.34,
+              "wordsOk": true,
+              "heard": "So how does a clock tell you where you are?",
+              "peaks": [
+                0.03, 0.38, 0.58, 0.83, 0.71, 0.38, 0.47, 0.6, 0.65, 0.58, 0.62, 0.41, 0.44, 0.56,
+                0.57, 0.05, 0.44, 0.27, 0.08, 0.47, 0.83, 0.89, 1, 0.53, 0.21, 0.03, 0, 0.42, 0.6,
+                0.5, 0.55, 0.36, 0.33, 0.17, 0.17, 0.2, 0.17, 0.18, 0.34, 0.31, 0.38, 0.35, 0.25,
+                0.14, 0.15, 0.26, 0.27, 0.27, 0.36, 0.38, 0.31, 0.31, 0.12, 0.04, 0.04, 0.02
+              ]
+            }
+          }
+        },
+        {
+          "id": "4",
+          "tone": "payoff",
+          "role": "payoff",
+          "text": "The tiny delays between those clocks are your location.",
+          "stress": ["delays", "location"],
+          "direction": "A beat before it, slower, drop the pitch on \"your location\".",
+          "takes": {
+            "today": {
+              "file": "/voices-library/am_michael-4-today.mp3",
+              "engine": "kokoro",
+              "seed": null,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.951,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 170,
+              "wpm": 162,
+              "pitchRangeSt": 7,
+              "seconds": 3.33,
+              "wordsOk": true,
+              "heard": "The tiny delays between those clocks are your location.",
+              "peaks": [
+                0.59, 0.73, 0.96, 0.6, 1, 1, 0.75, 0.72, 0.63, 0.35, 0.7, 0.68, 0.91, 0.77, 0.65,
+                0.53, 0.65, 0.08, 0.49, 0.2, 0.44, 0.5, 0.41, 0.6, 0.57, 0.49, 0.62, 0.77, 0.52,
+                0.38, 1, 1, 0.81, 0.11, 0.17, 0.55, 0.34, 0.04, 0.4, 0.74, 0.49, 0.57, 0.56, 0.38,
+                0.64, 0.61, 0.55, 0.28, 0.19, 0.59, 0.48, 0.7, 0.66, 0.28, 0.1, 0.03
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/am_michael-4-directed.mp3",
+              "engine": "kokoro",
+              "seed": null,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0.45,
+              "pauseAfterS": 0.4,
+              "rawWpm": 170,
+              "wpm": 144,
+              "pitchRangeSt": 7.3,
+              "seconds": 3.74,
+              "wordsOk": true,
+              "heard": "The tiny delays between those clocks are your location.",
+              "peaks": [
+                0.71, 0.68, 0.91, 0.59, 0.99, 1, 0.76, 0.7, 0.62, 0.2, 0.68, 0.66, 0.89, 0.76, 0.63,
+                0.52, 0.64, 0.08, 0.48, 0.2, 0.43, 0.49, 0.4, 0.59, 0.56, 0.49, 0.75, 0.45, 0.5,
+                0.09, 1, 1, 0.81, 0.09, 0.08, 0.53, 0.32, 0.04, 0.39, 0.72, 0.39, 0.56, 0.55, 0.53,
+                0.62, 0.59, 0.54, 0.28, 0.14, 0.57, 0.47, 0.69, 0.64, 0.35, 0.1, 0.03
+              ]
+            }
+          }
+        },
+        {
+          "id": "5",
+          "tone": "signoff",
+          "role": "signoff",
+          "text": "Follow for one more thing your phone does without telling you.",
+          "stress": ["without telling you"],
+          "direction": "Bright and short, a smile on \"without telling you\".",
+          "takes": {
+            "today": {
+              "file": "/voices-library/am_michael-5-today.mp3",
+              "engine": "kokoro",
+              "seed": null,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.854,
+              "pauseBeforeS": 0,
+              "pauseAfterS": 0.35,
+              "rawWpm": 190,
+              "wpm": 161,
+              "pitchRangeSt": 8.1,
+              "seconds": 4.09,
+              "wordsOk": true,
+              "heard": "Follow for one more thing your phone does without telling you.",
+              "peaks": [
+                0.14, 1, 0.8, 0.74, 0.72, 0.84, 0.3, 0.53, 0.57, 0.21, 0.76, 0.73, 0.45, 0.38, 0.56,
+                0.64, 0.54, 0.12, 0.86, 0.83, 0.5, 0.17, 0.08, 0.01, 0.01, 0.01, 0.28, 0.83, 0.35,
+                0.17, 1, 0.71, 0.66, 0.5, 0.4, 0.68, 0.88, 0.46, 0.52, 0.57, 0.06, 0.23, 0.38, 0.94,
+                0.78, 0.43, 0.45, 0.79, 0.73, 0.5, 0.47, 0.3, 0.16, 0.12, 0.13, 0.02
+              ]
+            },
+            "directed": {
+              "file": "/voices-library/am_michael-5-directed.mp3",
+              "engine": "kokoro",
+              "seed": null,
+              "exaggeration": null,
+              "cfgWeight": null,
+              "speed": 0.85,
+              "pauseBeforeS": 0.2,
+              "pauseAfterS": 0,
+              "rawWpm": 190,
+              "wpm": 161,
+              "pitchRangeSt": 8.4,
+              "seconds": 4.1,
+              "wordsOk": true,
+              "heard": "Follow for one more thing your phone does without telling you.",
+              "peaks": [
+                0.14, 1, 0.8, 0.74, 0.76, 0.84, 0.3, 0.53, 0.57, 0.25, 0.76, 0.73, 0.45, 0.38, 0.56,
+                0.64, 0.55, 0.12, 0.84, 0.87, 0.5, 0.17, 0.08, 0.01, 0.01, 0.01, 0.28, 0.84, 0.36,
+                0.17, 1, 0.72, 0.68, 0.51, 0.41, 0.69, 0.87, 0.47, 0.5, 0.58, 0.07, 0.23, 0.38,
+                0.88, 0.8, 0.43, 0.38, 0.78, 0.7, 0.54, 0.48, 0.3, 0.17, 0.12, 0.13, 0.02
+              ]
+            }
+          }
+        }
+      ],
+      "reads": {
+        "today": {
+          "file": "/voices-library/am_michael-read-today.mp3",
+          "seconds": 22.38
+        },
+        "directed": {
+          "file": "/voices-library/am_michael-read-directed.mp3",
+          "seconds": 23.36
+        }
+      }
+    },
+    {
       "id": "r3-m02",
       "name": "Curious explainer",
       "who": "American male, late 20s, bright",

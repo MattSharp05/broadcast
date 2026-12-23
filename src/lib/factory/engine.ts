@@ -18,8 +18,10 @@ import {
   type ProductionRow,
   type StepRow,
 } from "@/lib/db/factory";
+import { saveMedia } from "@/lib/db/posts";
 import type { Json } from "@/lib/db/types";
 import { workspaceKindOf } from "@/lib/db/workspaces";
+import { isCarouselFormat, type ContentFormat } from "@/lib/domain/carousel";
 import { capsFor, checkBudget } from "@/lib/domain/factory/budget";
 import { creditLines, draftCaptions } from "@/lib/domain/factory/captions";
 import {
@@ -49,7 +51,7 @@ import { parseReview } from "@/lib/domain/routines";
 import { submitFaceJob } from "./gen";
 import { finishRuns, startRun } from "./runs";
 import { fireRoutine, type FireResult } from "./runner";
-import { FAKE_GIT_SHA, addVersion, fakeProxy, listVersions, logEvent } from "./studio";
+import { FAKE_GIT_SHA, addVersion, fakeProxy, fakeSlides, listVersions, logEvent } from "./studio";
 
 /**
  * The production engine: starts steps, records checkpoints, applies "Wait for me" / "Autopilot",
@@ -80,6 +82,8 @@ export function missingForStart(p: ProductionRow): string | null {
   if (!p.idea.trim()) return "Write the idea first.";
   if (!p.style && !p.compare_styles) return "Pick a style, or compare styles.";
   if (p.use_avatar && !p.avatar_id) return "Pick an avatar, or switch the UGC avatar off.";
+  // An image carousel has no sound (ADR 0014).
+  if (isCarouselFormat(p.format)) return null;
   if (!p.voice_key) return "Pick a voice.";
   if (!p.music_key) return "Pick a music track.";
   return null;
@@ -87,19 +91,32 @@ export function missingForStart(p: ProductionRow): string | null {
 
 export async function createProduction(
   ctx: EngineContext,
-  input: { idea?: string; title?: string; remakeOf?: string | null; accountId?: string | null },
+  input: {
+    idea?: string;
+    title?: string;
+    remakeOf?: string | null;
+    accountId?: string | null;
+    format?: ContentFormat;
+  },
 ): Promise<string> {
   let base: Partial<ProductionRow> = {};
   if (input.remakeOf) {
     const src = await getProduction(ctx.db, ctx.workspaceId, input.remakeOf);
     // A remake keeps the idea and the style; wording, hook, voice and look are made new.
-    base = { idea: src.idea, style: src.style, music_key: src.music_key, title: src.title };
+    base = {
+      idea: src.idea,
+      style: src.style,
+      music_key: src.music_key,
+      title: src.title,
+      format: src.format,
+    };
   }
   const brand = await brandOfAccount(ctx.db, ctx.workspaceId, input.accountId ?? null);
   const { data, error } = await ctx.db
     .from("productions")
     .insert({
       workspace_id: ctx.workspaceId,
+      format: input.format ?? base.format ?? "video",
       idea: input.idea ?? base.idea ?? "",
       title: input.title ?? (base.title ? `${base.title} (remake)` : ""),
       style: base.style ?? null,
@@ -230,7 +247,9 @@ async function runFake(ctx: EngineContext, id: string, step: FactoryStep, attemp
   const p = await getProduction(ctx.db, ctx.workspaceId, id);
   const faceModel = await faceModelFor(ctx, p);
   const script = p.script as { version?: number } | null;
+  const carousel = isCarouselFormat(p.format);
   const output = fakeOutput(step, {
+    format: carousel ? "carousel" : "video",
     idea: p.idea,
     style: p.style,
     compare: p.compare_styles ? p.style_candidates : null,
@@ -270,10 +289,12 @@ async function runFake(ctx: EngineContext, id: string, step: FactoryStep, attemp
   if (step === "render") {
     const number = nextVersionNumber(await listVersions(ctx.db, ctx.workspaceId, id));
     out.git_sha = FAKE_GIT_SHA;
-    out.proxy = fakeProxy(number);
-    out.fps = 30;
-    out.loudness_lufs = -14;
-    out.true_peak_db = -1.5;
+    if (!carousel) {
+      out.proxy = fakeProxy(number);
+      out.fps = 30;
+      out.loudness_lufs = -14;
+      out.true_peak_db = -1.5;
+    }
   }
   await recordCheckpoint(ctx, id, step, out);
 }
@@ -424,6 +445,10 @@ export async function recordCheckpoint(
 }
 
 async function fakeMedia(ctx: EngineContext, p: ProductionRow): Promise<string> {
+  if (isCarouselFormat(p.format)) {
+    const number = nextVersionNumber(await listVersions(ctx.db, ctx.workspaceId, p.id));
+    return saveMedia(ctx.db, ctx.workspaceId, fakeSlides(ctx.workspaceId, p.id, number));
+  }
   const steps = await getSteps(ctx.db, ctx.workspaceId, p.id);
   const attempt = steps.find((s) => s.step === "render")?.attempt ?? 1;
   const { data, error } = await ctx.db

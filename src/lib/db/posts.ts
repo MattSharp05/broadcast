@@ -9,8 +9,9 @@ import {
   type ContentTiming,
   type ExistingPost,
 } from "@/lib/domain/content";
+import type { Slide } from "@/lib/domain/carousel";
 import { personaConflict, personaMessage } from "@/lib/domain/personas";
-import type { Database } from "./types";
+import type { Database, Json } from "./types";
 
 type Db = SupabaseClient<Database>;
 
@@ -35,10 +36,28 @@ export interface NewMedia {
   /** Path in the `videos` bucket; must start with `<workspace_id>/`. */
   storagePath: string;
   thumbnailPath: string | null;
-  durationS: number;
+  /** null for a carousel. */
+  durationS: number | null;
   width: number;
   height: number;
   bytes: number;
+  /** A carousel's slides in order (the first is `storagePath`); absent for a video. */
+  slides?: Slide[];
+}
+
+/** A carousel's media row: the first slide stands for it, and is its thumbnail on cards. */
+export function carouselMedia(slides: readonly Slide[]): NewMedia {
+  const first = slides[0];
+  if (!first) throw new Error("A carousel needs at least one slide.");
+  return {
+    storagePath: first.path,
+    thumbnailPath: first.path,
+    durationS: null,
+    width: first.width,
+    height: first.height,
+    bytes: slides.reduce((n, s) => n + s.bytes, 0),
+    slides: [...slides],
+  };
 }
 
 /** The workspace a queue change happens in, and its clock. */
@@ -126,7 +145,11 @@ function validate(input: NewContent): string[] {
 /** The upload's files must be under the workspace's folder (ADR 0005). */
 function checkMediaPaths(workspaceId: string, media: NewMedia): void {
   const prefix = `${workspaceId}/`;
-  const paths = [media.storagePath, media.thumbnailPath].filter((p): p is string => p !== null);
+  const paths = [
+    media.storagePath,
+    media.thumbnailPath,
+    ...(media.slides ?? []).map((s) => s.path),
+  ].filter((p): p is string => p !== null);
   if (paths.some((p) => !p.startsWith(prefix) || p.includes(".."))) {
     throw new ContentError("bad_path", "The upload doesn't belong to this workspace.");
   }
@@ -152,6 +175,14 @@ async function mediaAt(db: Db, workspaceId: string, storagePath: string): Promis
  */
 export async function insertMedia(db: Db, workspaceId: string, media: NewMedia): Promise<string> {
   checkMediaPaths(workspaceId, media);
+  return saveMedia(db, workspaceId, media);
+}
+
+/**
+ * `insertMedia` without the path check, for paths the server made itself: the Sandbox's fake
+ * carousels point at the app's own sample pictures. Never pass it anything a client sent.
+ */
+export async function saveMedia(db: Db, workspaceId: string, media: NewMedia): Promise<string> {
   const existing = await mediaAt(db, workspaceId, media.storagePath);
   if (existing) return existing;
   const res = await db
@@ -164,6 +195,7 @@ export async function insertMedia(db: Db, workspaceId: string, media: NewMedia):
       width: media.width,
       height: media.height,
       bytes: media.bytes,
+      ...(media.slides ? { slides: media.slides as unknown as Json } : {}),
     })
     .select("id")
     .single();

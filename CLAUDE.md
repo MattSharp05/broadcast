@@ -17,7 +17,8 @@ per video: idea → style → avatar → voice → music → render → rework �
 Claude sessions; ADR 0007; each version's check results, and a reports page per video with its
 checks, review stills, revision log and cost; ADR 0013), Posts (every post with its video's genre, style, voice, song, routine,
 tags and stats; filter, sort and compare at the same age; bulk tags such as "Trip"), Routines
-(videos made and scheduled automatically over a time frame, and what happened to each one: why a
+(videos and image carousels made and scheduled automatically over a time frame, started from an
+account on Workflow or from a Claude session, with a rule for each post of the day; ADR 0014; and what happened to each one: why a
 video was skipped, missed or failed, its history and the builder's errors; ADR 0009), Styles (the library of
 video styles: a card per style with a carousel of example frames, and a page per style with its
 examples, how it's made, references and brief, versions, open issues and lessons; BC-62; mirrored
@@ -74,8 +75,10 @@ Playwright · MSW. Details and reasons: `docs/TDD.md`, ADRs in `docs/decisions/`
 - `pnpm tick`: one scheduler tick (`POST $APP_URL/api/cron/tick` with `CRON_SECRET` from the env or
   `.env.local`; the app must run with the same secret). `/dev` → "Run tick now" ticks the Sandbox only.
 - `node scripts/broadcast-upload.mjs --file x.mp4 --accounts a,b [--caption …] [--pin …]`: queues a
-  video through the content API (`BROADCAST_URL` + `BROADCAST_API_KEY` from `/dev/api-keys`);
+  video through the content API (`BROADCAST_URL` + `BROADCAST_API_KEY` from `/dev/api-keys`), or a carousel with `--images a.jpg,b.jpg`;
   see `docs/content-api.md`.
+- `node scripts/broadcast-routine.mjs options | create …`: sets up a posting routine for an account with
+  the same key (skill `set-routine`; `docs/content-api.md` → Routines). Matthew approves its plan.
 - Content Factory sessions: `docs/factory-api.md` (factory API + `/api/gen/*` proxy, factory tokens;
   routines: the planner session `STEP=plan` and one session per video `STEP=all`, ADR 0009;
   the daily Insights readings session `STEP=insights`, ADR 0012);

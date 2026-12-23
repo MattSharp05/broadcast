@@ -49,6 +49,8 @@ export interface FakeContainer {
   caption: string;
   /** The cover URL the scheduler handed over (BC-43); null without one. */
   coverUrl?: string | null;
+  /** A carousel's slides, in order; null for a video. */
+  slideUrls?: string[] | null;
   statusChecks: number;
   mediaId: string | null;
   permalink: string | null;
@@ -256,6 +258,30 @@ export function createFakeProvider({ store, now }: FakeProviderDeps): SocialProv
     return found;
   }
 
+  async function newContainer(
+    ctx: ProviderAccount,
+    input: Pick<FakeContainer, "videoUrl" | "caption" | "coverUrl" | "slideUrls">,
+  ): Promise<{ containerId: string }> {
+    await guard(ctx);
+    // Every call makes a new container, like Instagram. Ids are deterministic: the first free one
+    // for (account, video, caption, now).
+    const key = [ctx.accountId, input.videoUrl, input.caption, now().toISOString()];
+    let id = fakeId("fake_container", ...key);
+    for (let n = 2; await store.getContainer(id); n++) {
+      id = fakeId("fake_container", ...key, `${n}`);
+    }
+    await store.saveContainer({
+      id,
+      accountId: ctx.accountId,
+      ...input,
+      statusChecks: 0,
+      mediaId: null,
+      permalink: null,
+      publishedAt: null,
+    });
+    return { containerId: id };
+  }
+
   function tokens(platformUserId: string, seed: string): TokenSet {
     return {
       accessToken: fakeId("fake_token", seed, now().toISOString()),
@@ -331,26 +357,12 @@ export function createFakeProvider({ store, now }: FakeProviderDeps): SocialProv
     },
 
     async createReelContainer(ctx, { videoUrl, caption, coverUrl }) {
-      await guard(ctx);
-      // Every call makes a new container, like Instagram. Ids are deterministic: the first free one
-      // for (account, video, caption, now).
-      const key = [ctx.accountId, videoUrl, caption, now().toISOString()];
-      let id = fakeId("fake_container", ...key);
-      for (let n = 2; await store.getContainer(id); n++) {
-        id = fakeId("fake_container", ...key, `${n}`);
-      }
-      await store.saveContainer({
-        id,
-        accountId: ctx.accountId,
-        videoUrl,
-        caption,
-        coverUrl: coverUrl ?? null,
-        statusChecks: 0,
-        mediaId: null,
-        permalink: null,
-        publishedAt: null,
-      });
-      return { containerId: id };
+      return newContainer(ctx, { videoUrl, caption, coverUrl: coverUrl ?? null });
+    },
+
+    async createCarouselContainer(ctx, { slides, caption }) {
+      const slideUrls = slides.map((s) => s.url);
+      return newContainer(ctx, { videoUrl: slideUrls[0] ?? "", caption, slideUrls });
     },
 
     async getContainerStatus(ctx, containerId): Promise<ContainerStatus> {
@@ -359,6 +371,7 @@ export function createFakeProvider({ store, now }: FakeProviderDeps): SocialProv
       if (c.mediaId) return { state: "published" };
       if (
         state.failureMode === "aspect_ratio" &&
+        !c.slideUrls &&
         !(await isVertical(c.videoUrl)) &&
         (await fails(state, ["aspect_ratio"]))
       ) {
@@ -391,7 +404,7 @@ export function createFakeProvider({ store, now }: FakeProviderDeps): SocialProv
       const published: FakeContainer = {
         ...c,
         mediaId,
-        permalink: `${FAKE_PERMALINK_BASE}/${state.handle}/reel/${mediaId}`,
+        permalink: `${FAKE_PERMALINK_BASE}/${state.handle}/${c.slideUrls ? "p" : "reel"}/${mediaId}`,
         publishedAt: now(),
       };
       await store.saveContainer(published);

@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, Copy, ExternalLink, Info } from "lucide-react";
+import { CalendarPlus, Check, Copy, ExternalLink, Info } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Button, ButtonLink } from "@/components/Button";
 import { platformName } from "@/components/PlatformGlyph";
@@ -15,7 +16,8 @@ import {
   permissionsLabel,
   type AccountDetail,
 } from "@/lib/domain/details";
-import { compactCount, shortDate } from "@/lib/domain/format";
+import { compactCount, shortDate, whenLabel } from "@/lib/domain/format";
+import { ROUTINE_STATUS_LABELS } from "@/lib/domain/routines";
 import { Reconnect } from "./account/Reconnect";
 import { SlotsEditor } from "./account/slots";
 import { FollowersChart } from "./charts";
@@ -123,9 +125,35 @@ export function AccountDetails({
           Open @{a.handle} on {platform}
         </ButtonLink>
         <CopyLinkButton url={a.profileUrl} />
+        <ButtonLink href={`/routines/new?account=${a.id}`} data-new-routine="">
+          <CalendarPlus aria-hidden="true" />
+          Set up a routine
+        </ButtonLink>
       </div>
 
       <Reconnect account={a} />
+
+      {a.routines?.length ? (
+        <section className={styles.section} data-section="routines">
+          <h3>Routines</h3>
+          {a.routines.map((r) => (
+            <div key={r.id} className={styles.routine}>
+              <Link href={`/routines/${r.id}`}>{r.name}</Link>
+              <span className={styles.muted}>
+                {ROUTINE_STATUS_LABELS[r.status]}, {r.toCome} {r.toCome === 1 ? "post" : "posts"} to
+                come
+              </span>
+              {r.next.length ? (
+                <ul className={styles.slots} aria-label={`Next posts of ${r.name}`}>
+                  {r.next.map((at) => (
+                    <li key={at}>{whenLabel(new Date(at), clock.now, clock.timezone)}</li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          ))}
+        </section>
+      ) : null}
 
       <section className={styles.section} aria-labelledby={`followers-${a.id}`}>
         <h3 id={`followers-${a.id}`}>Followers, last {FOLLOWER_DAYS} days</h3>

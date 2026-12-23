@@ -1,4 +1,4 @@
-import { EMPTY_CONFIG, toLocalInput } from "@/lib/domain/routines";
+import { EMPTY_CONFIG, daysLater, toLocalInput } from "@/lib/domain/routines";
 import { addDays, toLocalDate, zonedTimeToUtc } from "@/lib/domain/time";
 import type { RoutineFormInitial } from "@/features/routines/RoutineForm";
 import type { FormOptions } from "./page";
@@ -9,11 +9,24 @@ export function newRoutineDefaults(
   timezone: string,
   options: FormOptions,
   templateId: string | null,
+  accountId: string | null = null,
 ): RoutineFormInitial {
   const tomorrow = addDays(toLocalDate(now, timezone), 1);
   const start = zonedTimeToUtc(tomorrow, 0, timezone);
   const end = zonedTimeToUtc(addDays(tomorrow, 2), 0, timezone);
   const template = options.templates.find((t) => t.id === templateId) ?? null;
+  // From an account on Workflow: that account, 5 a day, from now for 5 days.
+  const account = options.accounts.find((a) => a.id === accountId) ?? null;
+  if (account) {
+    return {
+      ...newRoutineDefaults(now, timezone, options, templateId),
+      name: `5 a day on @${account.handle}`,
+      startsAt: toLocalInput(now, timezone),
+      endsAt: toLocalInput(daysLater(now, 5, timezone), timezone),
+      postsPerDay: 5,
+      accountIds: [account.id],
+    };
+  }
   return {
     id: null,
     name: template ? template.name : "",

@@ -5,6 +5,7 @@ import { Button } from "@/components/Button";
 import { SUGGESTED_GENRES, genreLabel } from "@/lib/domain/genres";
 import { REFERENCES_MAX, RULES_MAX, mixCounts, type RoutineConfig } from "@/lib/domain/routines";
 import type { FormOptions } from "@/lib/routines/page";
+import { PatternEditor } from "./PatternEditor";
 import styles from "./routines.module.css";
 
 /**
@@ -16,6 +17,7 @@ export function ConfigEditor({
   onChange,
   options,
   slotCount,
+  postsPerDay,
   disabled,
 }: {
   value: RoutineConfig;
@@ -23,6 +25,8 @@ export function ConfigEditor({
   options: Pick<FormOptions, "styles" | "voices" | "music" | "avatars">;
   /** How many videos the routine makes, to show the mix as counts. */
   slotCount?: number;
+  /** The routine's posts a day; absent for a template. */
+  postsPerDay?: number;
   disabled?: boolean;
 }) {
   const set = (patch: Partial<RoutineConfig>) => {
@@ -37,13 +41,22 @@ export function ConfigEditor({
 
   return (
     <>
+      <PatternEditor
+        value={value}
+        onChange={onChange}
+        postsPerDay={postsPerDay}
+        styleOptions={options.styles}
+        disabled={disabled}
+      />
+
       <section className={styles.section} aria-labelledby="mix-h">
         <div className={styles.sectionHead}>
           <h2 id="mix-h">Genre mix</h2>
         </div>
         <p className={styles.help}>
           The share of each kind of video. The planner spreads them out so the same genre
-          doesn&apos;t post twice in a row. Leave it empty to let the planner choose.
+          doesn&apos;t post twice in a row. Leave it empty to let the planner choose. A post with a
+          genre in its own rule doesn&apos;t count here.
         </p>
         {value.genreMix.map((g, i) => (
           <div key={g.genre} className={styles.mixRow}>

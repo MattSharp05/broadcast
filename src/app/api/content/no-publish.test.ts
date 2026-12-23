@@ -13,6 +13,8 @@ const ENTRIES = [
   "src/app/api/content/uploads/route.ts",
   // The factory import (BC-44) also takes the content API key.
   "src/app/api/factory/import/route.ts",
+  // Routines set up by a Claude session (ADR 0014) too.
+  "src/app/api/routines/route.ts",
 ];
 const FORBIDDEN = [
   "src/lib/providers/",

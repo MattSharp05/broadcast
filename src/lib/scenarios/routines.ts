@@ -379,10 +379,103 @@ export const routineDone: Scenario = {
   build: ({ now }) => routineDoneSeed("routine-done", now),
 };
 
+/**
+ * A rule for each post of the day (ADR 0014): five a day for two days, starting now, planned. The
+ * last post of the day is an image carousel. The lead time covers the first day, so approving the
+ * plan makes videos and a carousel at once.
+ */
+export function routineRulesSeed(name: string, now: Date): SandboxSeed {
+  const { seed, id } = withTemplate(name, now);
+  const routineId = id("routine", "weekend");
+  const accountId = id("account", "cj");
+  const config = parseConfig({
+    ...ROUTINE_CONFIG,
+    styles: ["handmade-2d", "motion-graphics", "luminous-3d"],
+    pattern: [
+      { look: "3d" },
+      { look: "2d" },
+      { look: "3d" },
+      { genre: "brainteaser" },
+      { format: "carousel", note: "One idea per slide." },
+    ],
+  });
+  const input = {
+    startsAt: now,
+    endsAt: new Date(now.getTime() + 2 * 24 * HOUR_MS),
+    postsPerDay: 5,
+    windowStart: "00:00",
+    windowEnd: "24:00",
+    timezone: TIMEZONE,
+    accountIds: [accountId],
+    leadMinutes: 1440,
+  };
+  seed.factory.routines.push({
+    id: routineId,
+    name: "5 a day on @codingjourney",
+    status: "planned",
+    starts_at: input.startsAt.toISOString(),
+    ends_at: input.endsAt.toISOString(),
+    posts_per_day: input.postsPerDay,
+    window_start: input.windowStart,
+    window_end: input.windowEnd,
+    lead_minutes: input.leadMinutes,
+    max_parallel: 5,
+    approval: "review",
+    config: config as unknown as NonNullable<Json>,
+    planned_at: now.toISOString(),
+  });
+  seed.factory.routineAccounts.push({ routine_id: routineId, account_id: accountId });
+  const slots = layoutSlots(input);
+  const slotId = (position: number) => id("slot", String(position));
+  const plan = fakePlan({
+    slotIds: slots.map((s) => slotId(s.position)),
+    slotPosts: slots.map((s) => s.postOfDay),
+    config,
+    libraries: { ...LIBRARIES, styles: config.styles },
+    past: [],
+  });
+  for (const [i, s] of slots.entries()) {
+    const brief = plan[i]?.brief;
+    if (!brief) continue;
+    seed.factory.routineSlots.push({
+      id: slotId(s.position),
+      routine_id: routineId,
+      account_id: s.accountId,
+      position: s.position,
+      post_of_day: s.postOfDay,
+      post_at: s.postAt.toISOString(),
+      build_at: s.buildAt.toISOString(),
+      brief: {
+        title: brief.title,
+        idea: brief.idea,
+        genre: brief.genre,
+        hook: brief.hook,
+        hook_technique: brief.hookTechnique,
+        structure: brief.structure,
+        style: brief.style,
+        voice_key: brief.voiceKey,
+        music_key: brief.musicKey,
+        notes: brief.notes,
+      },
+      status: "planned",
+    });
+  }
+  return seed;
+}
+
+export const routineRules: Scenario = {
+  name: "routine-rules",
+  description:
+    "Five posts a day with a rule for each (3D, 2D, 3D, a brainteaser, an image carousel), planned.",
+  page: routinePage("routine-rules"),
+  build: ({ now }) => routineRulesSeed("routine-rules", now),
+};
+
 export const ROUTINE_SCENARIOS: readonly Scenario[] = [
   routineTemplate,
   routineDraft,
   routinePlanned,
   routineRunning,
   routineDone,
+  routineRules,
 ];

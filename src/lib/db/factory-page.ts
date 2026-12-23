@@ -1,4 +1,5 @@
 import "server-only";
+import { isCarouselFormat, type ContentFormat } from "@/lib/domain/carousel";
 import { nowFor } from "@/lib/clock";
 import { capsFor, checkBudget, spendOf } from "@/lib/domain/factory/budget";
 import { NO_TOKENS, addTotals, type TokenTotals } from "@/lib/domain/factory/usage";
@@ -188,6 +189,8 @@ export interface ProductionPage {
   avatarId: string | null;
   avatarVersion: number | null;
   faceModel: string | null;
+  /** What it makes: a video, or an image carousel (ADR 0014). */
+  format: ContentFormat;
   voiceKey: string | null;
   musicKey: string | null;
   accountId: string | null;
@@ -480,6 +483,7 @@ export async function loadProductionPage(id: string): Promise<ProductionPage | n
     avatarId: p.avatar_id,
     avatarVersion: p.avatar_version,
     faceModel: p.face_model,
+    format: isCarouselFormat(p.format) ? "carousel" : "video",
     voiceKey: p.voice_key,
     musicKey: p.music_key,
     accountId: p.account_id,

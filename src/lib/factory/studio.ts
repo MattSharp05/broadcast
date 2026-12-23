@@ -7,9 +7,11 @@ import {
   type Db,
   type ProductionRow,
 } from "@/lib/db/factory";
+import { saveMedia, type NewMedia } from "@/lib/db/posts";
 import type { Database, Json } from "@/lib/db/types";
-import { VIDEOS_BUCKET } from "@/lib/db/videos";
+import { VIDEOS_BUCKET, mediaFiles } from "@/lib/db/videos";
 import { workspaceKindOf } from "@/lib/db/workspaces";
+import { CAROUSEL, isCarouselFormat, parseSlides } from "@/lib/domain/carousel";
 import { FAKE_INTENTS, clipIntent, fakeReply, type EventActor } from "@/lib/domain/factory/events";
 import {
   applyAnswers,
@@ -42,7 +44,7 @@ import {
   reportColumns,
   type VersionReport,
 } from "@/lib/domain/factory/reports";
-import { fakeReport } from "@/lib/domain/factory/fake-outputs";
+import { FAKE_SLIDE_ALTS, fakeReport } from "@/lib/domain/factory/fake-outputs";
 import type { SelfReview } from "@/lib/domain/routines";
 import { parseRef } from "./assets";
 import { finishRuns, startRun } from "./runs";
@@ -203,9 +205,9 @@ export async function addVersion(
   if (v.mediaId && !(await hasActivePost(ctx.db, ws, p.post_id))) {
     // A render from before versions existed has no row to prune: it goes now, as it used to.
     if (first && p.media_id && p.media_id !== v.mediaId) {
-      const old = await mediaPath(ctx.db, ws, p.media_id);
+      const old = await mediaPaths(ctx.db, ws, p.media_id);
       await updateProduction(ctx.db, ws, productionId, { media_id: v.mediaId });
-      await removeFile(ctx.db, ws, old);
+      for (const path of old) await removeFile(ctx.db, ws, path);
       await ctx.db.from("media_assets").delete().eq("workspace_id", ws).eq("id", p.media_id);
     } else {
       await updateProduction(ctx.db, ws, productionId, { media_id: v.mediaId });
@@ -281,7 +283,7 @@ export async function pruneVersions(ctx: EngineContext, productionId: string): P
   for (const a of actions) {
     const v = versions.find((x) => x.id === a.id);
     if (!v) continue;
-    const media = a.media && v.media_id ? await mediaPath(ctx.db, ws, v.media_id) : null;
+    const media = a.media && v.media_id ? await mediaPaths(ctx.db, ws, v.media_id) : [];
     const { error } = await ctx.db
       .from("production_versions")
       .update({
@@ -294,7 +296,7 @@ export async function pruneVersions(ctx: EngineContext, productionId: string): P
     if (error) fail("pruning a version", error);
     if (a.proxy) await removeFile(ctx.db, ws, v.proxy_path);
     if (a.media && v.media_id) {
-      await removeFile(ctx.db, ws, media);
+      for (const path of media) await removeFile(ctx.db, ws, path);
       await ctx.db.from("media_assets").delete().eq("workspace_id", ws).eq("id", v.media_id);
     }
     pruned.push(v.number);
@@ -308,14 +310,15 @@ export async function pruneVersions(ctx: EngineContext, productionId: string): P
   return pruned;
 }
 
-async function mediaPath(db: Db, ws: string, mediaId: string): Promise<string | null> {
+/** Every stored file of a media row: the video, or each of a carousel's slides. */
+async function mediaPaths(db: Db, ws: string, mediaId: string): Promise<string[]> {
   const { data } = await db
     .from("media_assets")
-    .select("storage_path")
+    .select("storage_path, slides")
     .eq("workspace_id", ws)
     .eq("id", mediaId)
     .maybeSingle();
-  return data?.storage_path ?? null;
+  return data ? mediaFiles(data.storage_path, data.slides) : [];
 }
 
 export async function openBatch(db: Db, ws: string, productionId: string) {
@@ -643,24 +646,45 @@ async function fakeRevise(ctx: EngineContext, productionId: string, batch: Batch
   const prev = await getVersion(ctx.db, ws, productionId, batch.version_id);
   const versions = await listVersions(ctx.db, ws, productionId);
   const number = nextVersionNumber(versions);
-  const media = await fakeVersionMedia(ctx, productionId, number, prev);
+  const carousel = isCarouselFormat((await getProduction(ctx.db, ws, productionId)).format);
+  const media = await fakeVersionMedia(ctx, productionId, number, prev, carousel);
   await applyRevision(ctx, productionId, prepared, {
     mediaId: media,
-    proxyPath: fakeProxy(number),
+    proxyPath: carousel ? null : fakeProxy(number),
     gitSha: FAKE_GIT_SHA,
     intent: `Answered ${notes.length} ${notes.length === 1 ? "note" : "notes"} in ${versionLabel(number)}.`,
     durationS: prev.duration_s,
-    fps: prev.fps ?? 30,
+    fps: carousel ? null : (prev.fps ?? 30),
     width: prev.width,
     height: prev.height,
     bytes: prev.bytes,
     loudnessLufs: prev.loudness_lufs,
     truePeakDb: prev.true_peak_db,
     report: (() => {
-      const r = parseVersionReport(fakeReport(1));
+      const r = parseVersionReport(fakeReport(1, { carousel }));
       return r.ok ? r.value : null;
     })(),
   });
+}
+
+/** Sample slides for the Sandbox's fake runner: shown from public files, never read by a platform. */
+export function fakeSlides(ws: string, productionId: string, number: number): NewMedia {
+  const slides = FAKE_SLIDE_ALTS.map((alt, i) => ({
+    path: `/factory/fake/still-${(i % 4) + 1}.svg`,
+    width: CAROUSEL.width,
+    height: CAROUSEL.height,
+    bytes: 400_000,
+    alt,
+  }));
+  return {
+    storagePath: `${ws}/slides/factory-${productionId}-v${number}-01.jpg`,
+    thumbnailPath: slides[0]?.path ?? null,
+    durationS: null,
+    width: CAROUSEL.width,
+    height: CAROUSEL.height,
+    bytes: slides.reduce((n, s) => n + s.bytes, 0),
+    slides,
+  };
 }
 
 /** A media row for a fake version (Sandbox: the file is never read). */
@@ -669,7 +693,10 @@ export async function fakeVersionMedia(
   productionId: string,
   number: number,
   like: Pick<VersionRow, "duration_s" | "width" | "height" | "bytes"> | null,
+  carousel = false,
 ): Promise<string> {
+  if (carousel)
+    return saveMedia(ctx.db, ctx.workspaceId, fakeSlides(ctx.workspaceId, productionId, number));
   const { data, error } = await ctx.db
     .from("media_assets")
     .insert({
@@ -1054,7 +1081,18 @@ export async function packChecks(
   if (account.error) fail("reading the account", account.error);
   const caption = pack.data?.caption ?? p.caption ?? "";
   const hashtags = pack.data?.hashtags ?? [];
+  const media = version.media_id
+    ? await ctx.db
+        .from("media_assets")
+        .select("slides")
+        .eq("workspace_id", ws)
+        .eq("id", version.media_id)
+        .maybeSingle()
+    : null;
+  if (media?.error) fail("reading the version's file", media.error);
+  const slides = parseSlides(media?.data?.slides);
   const checks = deliveryChecks({
+    slides,
     width: version.width ?? 0,
     height: version.height ?? 0,
     durationS: version.duration_s ?? 0,
@@ -1073,7 +1111,10 @@ export async function packChecks(
     commercial: account.data ? isCommercial(account.data.tags) : undefined,
     // Left out (no cover check) when a routine posts without one: Instagram picks a frame.
     coverChosen:
-      opts.coverOptional && !pack.data?.cover_path ? undefined : Boolean(pack.data?.cover_path),
+      // A carousel's cover is its first image.
+      slides || (opts.coverOptional && !pack.data?.cover_path)
+        ? undefined
+        : Boolean(pack.data?.cover_path),
   });
   return { version, production: p, pack: pack.data, caption, hashtags, checks };
 }

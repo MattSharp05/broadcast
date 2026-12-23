@@ -1,3 +1,4 @@
+import type { RoutineStatus } from "./routines";
 import { recipeRows, type RecipeRow } from "@/lib/domain/factory/recipe";
 import { UPCOMING_STATUSES, avatarIndex, profileUrl, type AccountState } from "@/lib/domain/canvas";
 import {
@@ -192,7 +193,19 @@ export interface AccountConnection {
   permissions: Permission["key"][];
 }
 
+/** An unfinished routine that posts on the account. */
+export interface AccountRoutineSummary {
+  id: string;
+  name: string;
+  status: RoutineStatus;
+  /** ISO times of its next posts here, soonest first. */
+  next: string[];
+  toCome: number;
+}
+
 export interface AccountDetail {
+  /** Filled on Workflow only. */
+  routines?: AccountRoutineSummary[];
   id: string;
   handle: string;
   brand: string;

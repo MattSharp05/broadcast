@@ -29,6 +29,8 @@ export interface StepInput {
   action: PublishAction;
   /** The URL the platform downloads the video from (signed, for Instagram). */
   videoUrl: () => Promise<string>;
+  /** A carousel's slides with URLs the platform downloads them from; null for a video. */
+  slides?: () => Promise<{ url: string; alt: string }[] | null>;
   /** The cover image's URL when the video has one (studio covers, BC-43). */
   coverUrl?: () => Promise<string | null>;
   /** When to try again if the publishing quota is used up (the account's next slot). */
@@ -77,6 +79,15 @@ export async function advancePost(input: StepInput): Promise<PublishOutcome | nu
       case "create_container": {
         const full = await quotaFull(input);
         if (full) return full;
+        const slides = input.slides ? await input.slides() : null;
+        if (slides) {
+          const made = await provider.createCarouselContainer(account, {
+            slides,
+            caption: post.caption,
+            isAiGenerated: post.isAiGenerated ?? false,
+          });
+          return { kind: "container_created", containerId: made.containerId };
+        }
         const { containerId } = await provider.createReelContainer(account, {
           videoUrl: await input.videoUrl(),
           caption: post.caption,

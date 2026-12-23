@@ -51,6 +51,8 @@ export interface Slot {
   id: string;
   accountId: string;
   position: number;
+  /** Which post of its local day it is on its account (0-based), for the routine's rules. */
+  postOfDay: number;
   postAt: Date;
   buildAt: Date;
   status: SlotStatus;
@@ -66,6 +68,7 @@ export function toSlot(r: SlotRow): Slot {
     id: r.id,
     accountId: r.account_id,
     position: r.position,
+    postOfDay: r.post_of_day,
     postAt: new Date(r.post_at),
     buildAt: new Date(r.build_at),
     status: r.status as SlotStatus,
@@ -289,6 +292,7 @@ export async function saveRoutine(
       routine_id: routineId,
       account_id: s.accountId,
       position: s.position,
+      post_of_day: s.postOfDay,
       post_at: s.postAt.toISOString(),
       build_at: s.buildAt.toISOString(),
     })),

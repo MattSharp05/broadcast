@@ -2,9 +2,12 @@ import "server-only";
 import { structureLabel } from "@/lib/domain/factory/structures";
 import { fail, type Db } from "@/lib/db/factory";
 import { spendOf } from "@/lib/domain/factory/budget";
+import type { AccountRoutineSummary } from "@/lib/domain/details";
 import { STYLE_PACKS } from "@/lib/domain/factory/styles";
 import {
   parseConfig,
+  ruleFor,
+  ruleLabel,
   slotCounts,
   type RoutineConfig,
   type RoutineEvent,
@@ -124,6 +127,8 @@ export async function loadRoutineList(db: Db, ws: string): Promise<RoutineListIt
 export interface SlotView {
   id: string;
   position: number;
+  /** What the routine's rule asks of this post ("2D video"); null when it has none. */
+  rule: string | null;
   account: string;
   postAt: string;
   status: SlotStatus;
@@ -187,9 +192,13 @@ export async function loadRoutineDetail(db: Db, ws: string, routineId: string) {
   const handle = new Map(options.accounts.map((a) => [a.id, `@${a.handle}`]));
   const label = (list: { key: string; label: string }[], key: string) =>
     list.find((o) => o.key === key)?.label ?? key;
+  const config = parseConfig(r.config);
   const slotViews: SlotView[] = slots.map((s) => ({
     id: s.id,
     position: s.position,
+    rule: config.pattern.length
+      ? ruleLabel(ruleFor(config, s.postOfDay), (k) => label(options.styles, k))
+      : null,
     account: handle.get(s.accountId) ?? "?",
     postAt: s.postAt.toISOString(),
     status: s.status,
@@ -223,7 +232,7 @@ export async function loadRoutineDetail(db: Db, ws: string, routineId: string) {
       approval: r.approval as "auto" | "review",
       budgetUsd: r.budget_usd,
       tags: r.tags,
-      config: parseConfig(r.config),
+      config,
       planMessage: r.plan_message,
       planSessionUrl: r.plan_session_url,
       accountIds,
@@ -244,3 +253,48 @@ export async function loadRoutineDetail(db: Db, ws: string, routineId: string) {
 }
 
 export type RoutineDetail = NonNullable<Awaited<ReturnType<typeof loadRoutineDetail>>>;
+
+const ENDED: readonly RoutineStatus[] = ["done", "cancelled"];
+/** How many upcoming posts the drawer lists per routine. */
+const NEXT_SHOWN = 5;
+
+/** The unfinished routines of every account, with their next posts. */
+export async function loadAccountRoutines(
+  db: Db,
+  ws: string,
+): Promise<Map<string, AccountRoutineSummary[]>> {
+  const out = new Map<string, AccountRoutineSummary[]>();
+  const { data: routines, error } = await db
+    .from("routines")
+    .select("id, name, status, routine_accounts(account_id)")
+    .eq("workspace_id", ws)
+    .not("status", "in", `(${ENDED.join(",")})`)
+    .order("starts_at");
+  if (error) fail("reading the routines", error);
+  if (!routines.length) return out;
+  const slots = await db
+    .from("routine_slots")
+    .select("routine_id, account_id, post_at")
+    .eq("workspace_id", ws)
+    .in(
+      "routine_id",
+      routines.map((r) => r.id),
+    )
+    .in("status", ["open", "planned", "building", "review", "scheduled"])
+    .order("post_at");
+  if (slots.error) fail("reading the routines' slots", slots.error);
+  for (const r of routines)
+    for (const { account_id } of r.routine_accounts) {
+      const mine = slots.data.filter((s) => s.routine_id === r.id && s.account_id === account_id);
+      const list = out.get(account_id) ?? [];
+      list.push({
+        id: r.id,
+        name: r.name,
+        status: r.status as RoutineStatus,
+        next: mine.slice(0, NEXT_SHOWN).map((s) => s.post_at),
+        toCome: mine.length,
+      });
+      out.set(account_id, list);
+    }
+  return out;
+}

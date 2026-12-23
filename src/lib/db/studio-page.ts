@@ -10,6 +10,7 @@ import {
   type QaSummary,
 } from "@/lib/domain/factory/reports";
 import { isCommercial } from "@/lib/domain/tags";
+import { parseSlides, type Slide } from "@/lib/domain/carousel";
 import { signedUrlFor } from "@/lib/factory/assets";
 import { videoCredits } from "@/lib/factory/studio";
 import { createAdminSupabase } from "./admin";
@@ -24,6 +25,14 @@ import { nowFor } from "@/lib/clock";
  * notes and batches, and the activity feed. Reads as the signed-in user (RLS); links are signed.
  */
 
+export interface SlideView {
+  url: string | null;
+  alt: string;
+  width: number;
+  height: number;
+  bytes: number;
+}
+
 export interface VersionView {
   id: string;
   number: number;
@@ -34,7 +43,9 @@ export interface VersionView {
   fps: number;
   durationS: number | null;
   gitSha: string;
-  /** Proxy or full file, signed; null once pruned. */
+  /** An image carousel's slides, in order, signed; null for a video. */
+  slides: SlideView[] | null;
+  /** Proxy or full file (a carousel's first image), signed; null once pruned. */
   url: string | null;
   pruned: boolean;
   width: number | null;
@@ -209,14 +220,19 @@ export async function loadStudio(productionId: string): Promise<StudioData> {
   const admin = createAdminSupabase();
   const mediaIds = vRows.map((v) => v.media_id).filter((m): m is string => Boolean(m));
   const paths = new Map<string, string>();
+  const slidesOf = new Map<string, Slide[]>();
   if (mediaIds.length) {
     const media = await db
       .from("media_assets")
-      .select("id, storage_path")
+      .select("id, storage_path, slides")
       .eq("workspace_id", ws)
       .in("id", mediaIds);
     if (media.error) fail("reading the versions' files", media.error);
-    for (const m of media.data) paths.set(m.id, m.storage_path);
+    for (const m of media.data) {
+      const slides = parseSlides(m.slides);
+      paths.set(m.id, slides?.[0]?.path ?? m.storage_path);
+      if (slides) slidesOf.set(m.id, slides);
+    }
   }
   const sign = async (value: string | null | undefined): Promise<string | null> => {
     if (!value) return null;
@@ -229,6 +245,13 @@ export async function loadStudio(productionId: string): Promise<StudioData> {
       return data?.signedUrl ?? null;
     }
     return value.startsWith("/") || value.startsWith("https://") ? value : null;
+  };
+
+  const signSlides = async (mediaId: string | null): Promise<SlideView[] | null> => {
+    const slides = mediaId ? slidesOf.get(mediaId) : undefined;
+    return slides
+      ? Promise.all(slides.map(async ({ path, ...s }) => ({ ...s, url: await sign(path) })))
+      : null;
   };
 
   const numberOf = new Map(vRows.map((v) => [v.id, v.number]));
@@ -263,6 +286,7 @@ export async function loadStudio(productionId: string): Promise<StudioData> {
         durationS: v.duration_s,
         gitSha: v.git_sha,
         url: await sign(v.proxy_path ?? (v.media_id ? paths.get(v.media_id) : null)),
+        slides: await signSlides(v.media_id),
         pruned: v.pruned_at !== null && !v.proxy_path && !v.media_id,
         width: v.width,
         height: v.height,

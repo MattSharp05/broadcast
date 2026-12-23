@@ -1,6 +1,6 @@
 "use client";
 
-import type { UploadTicket } from "./types";
+import type { SlidesTicket, UploadTicket } from "./types";
 
 /**
  * PUTs a file straight to a Storage signed upload URL (ADR 0005), reporting progress (0–1).
@@ -42,14 +42,23 @@ export function putFile(
   });
 }
 
-/** Asks POST /api/uploads for signed upload URLs for one video and its thumbnail (ADR 0005). */
-export async function requestUploadTicket(file: File): Promise<UploadTicket> {
+async function ask<T>(body: unknown): Promise<T> {
   const res = await fetch("/api/uploads", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ fileName: file.name, contentType: file.type, bytes: file.size }),
+    body: JSON.stringify(body),
   });
-  const body = (await res.json().catch(() => ({}))) as Partial<UploadTicket> & { error?: string };
-  if (!res.ok) throw new Error(body.error ?? "Couldn't start the upload. Try again.");
-  return body as UploadTicket;
+  const json = (await res.json().catch(() => ({}))) as { error?: string };
+  if (!res.ok) throw new Error(json.error ?? "Couldn't start the upload. Try again.");
+  return json as T;
+}
+
+/** Asks POST /api/uploads for signed upload URLs for one video and its thumbnail (ADR 0005). */
+export function requestUploadTicket(file: File): Promise<UploadTicket> {
+  return ask({ fileName: file.name, contentType: file.type, bytes: file.size });
+}
+
+/** The same for an image carousel: one URL per slide. */
+export function requestSlidesTicket(sizes: readonly number[]): Promise<SlidesTicket> {
+  return ask({ slides: sizes });
 }

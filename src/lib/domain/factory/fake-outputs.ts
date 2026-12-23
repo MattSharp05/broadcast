@@ -1,4 +1,5 @@
 import { estimateFaceClips, type Estimate, type SlotPlan } from "./budget";
+import type { ContentFormat } from "@/lib/domain/carousel";
 import type { ScriptLine } from "./rework";
 import type { FactoryStep } from "./steps";
 import { STYLE_PACKS, stylePack } from "./styles";
@@ -42,7 +43,9 @@ export interface QuoteOutput {
   quote: Estimate;
 }
 export interface RenderOutput {
-  duration_s: number;
+  /** Absent for a carousel, which has `slides` instead. */
+  duration_s?: number;
+  slides?: { url: string; alt: string }[];
   face_share: number | null;
   imagery_credits: string[];
   /** The version report (playbook Ch 2, 6, 9): checks, visual rubric, stills, revisions. */
@@ -71,6 +74,8 @@ export type StepOutput =
   IdeaOutput | ScriptOutput | FramesOutput | StillsOutput | QuoteOutput | RenderOutput;
 
 export interface FakeContext {
+  /** Absent: a video. */
+  format?: ContentFormat;
   idea: string;
   style: string | null;
   /** Comparing styles: the ticked candidates (empty: the runner picks). Null: one style. */
@@ -89,6 +94,14 @@ export const FAKE_SLOTS: readonly SlotPlan[] = [
   { slot: "cta", seconds: 4 },
 ];
 export const FAKE_DURATION_S = 60;
+/** What each sample slide of a fake carousel shows. */
+export const FAKE_SLIDE_ALTS = [
+  "The claim, in large type",
+  "The cause, as a labelled diagram",
+  "The build-up, step by step",
+  "The payoff",
+  "What to remember",
+] as const;
 
 function topic(idea: string): string {
   const t = idea
@@ -194,6 +207,16 @@ export function fakeOutput(step: FactoryStep, ctx: FakeContext): StepOutput {
         quote: estimateFaceClips(ctx.faceModel, FAKE_SLOTS),
       };
     case "render": {
+      if (ctx.format === "carousel")
+        return {
+          slides: FAKE_SLIDE_ALTS.map((alt, i) => ({
+            url: `/factory/fake/still-${(i % 4) + 1}.svg`,
+            alt,
+          })),
+          face_share: null,
+          imagery_credits: [],
+          ...fakeReport(ctx.attempt, { carousel: true }),
+        };
       const faceS = FAKE_SLOTS.reduce((s, x) => s + x.seconds, 0);
       return {
         duration_s: FAKE_DURATION_S,
@@ -220,7 +243,7 @@ export interface FakeQaRecord {
  * and one fix pass; later ones pass clean. `fail: true` adds a failing timing check (a skipped
  * routine video).
  */
-export function fakeReport(attempt: number, opts: { fail?: boolean } = {}) {
+export function fakeReport(attempt: number, opts: { fail?: boolean; carousel?: boolean } = {}) {
   const first = attempt === 0;
   const qa: FakeQaRecord[] = [
     {
@@ -315,7 +338,8 @@ export function fakeReport(attempt: number, opts: { fail?: boolean } = {}) {
   };
   const total = Object.values(scores).reduce((a, b) => a + b, 0);
   return {
-    qa,
+    // A carousel has no timing or sound to measure.
+    qa: opts.carousel ? qa.filter((r) => ["script", "facts", "visual"].includes(r.category)) : qa,
     visual_score: {
       scores,
       total,

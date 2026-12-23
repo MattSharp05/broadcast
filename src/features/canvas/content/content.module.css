@@ -222,6 +222,15 @@
   cursor: pointer;
 }
 
+/* The two links sit tight together, so the handle keeps its room. */
+.profile + .profile {
+  margin-left: -10px;
+}
+
+.row:has(.profile + .profile) {
+  margin-right: -6px;
+}
+
 .profile:hover {
   background: var(--hdr-hover);
   color: var(--hdr-ink);

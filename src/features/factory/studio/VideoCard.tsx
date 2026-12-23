@@ -10,7 +10,10 @@ export function VideoCard({ card }: { card: Card }) {
     <li className={styles.videoCard} data-video={card.id} data-filters={card.filters.join(" ")}>
       <Link href={`/factory/${card.id}`} className={styles.videoLink}>
         <span className={styles.thumb}>
-          {card.thumbUrl ? (
+          {card.thumbUrl && card.format === "carousel" ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={card.thumbUrl} alt="" loading="lazy" />
+          ) : card.thumbUrl ? (
             <video
               src={`${card.thumbUrl}#t=0.5`}
               muted
@@ -25,7 +28,10 @@ export function VideoCard({ card }: { card: Card }) {
         </span>
         <span className={styles.videoBody}>
           <span className={styles.videoTitle}>{card.title}</span>
-          <span className={styles.meta}>{card.handle ? `@${card.handle}` : "No account yet"}</span>
+          <span className={styles.meta}>
+            {card.handle ? `@${card.handle}` : "No account yet"}
+            {card.format === "carousel" ? ", image carousel" : ""}
+          </span>
           {card.filters.includes("posted") ? (
             <StatusDot tone="good">Posted</StatusDot>
           ) : (

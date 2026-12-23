@@ -37,6 +37,8 @@ export interface NewUpload {
   storagePath: string;
   fileName: string;
   contentType: string;
+  /** A carousel's number of slides; null for a video. */
+  slides?: number | null;
   expiresAt: Date;
 }
 
@@ -48,6 +50,7 @@ export async function recordUpload(admin: Db, upload: NewUpload): Promise<void> 
     storage_path: upload.storagePath,
     file_name: upload.fileName,
     content_type: upload.contentType,
+    slides: upload.slides ?? null,
     expires_at: upload.expiresAt.toISOString(),
   });
   if (error) fail("Saving the upload", error);
@@ -67,6 +70,7 @@ export interface ClaimedUpload {
   storagePath: string;
   fileName: string;
   contentType: string;
+  slides: number | null;
 }
 
 export type ClaimResult =
@@ -89,7 +93,7 @@ export async function claimUpload(
     .eq("id", id)
     .is("used_at", null)
     .gt("expires_at", realNow.toISOString())
-    .select("id, storage_path, file_name, content_type")
+    .select("id, storage_path, file_name, content_type, slides")
     .maybeSingle();
   if (claimed.error) fail("Taking the upload", claimed.error);
   if (claimed.data) {
@@ -101,6 +105,7 @@ export async function claimUpload(
         storagePath: d.storage_path,
         fileName: d.file_name,
         contentType: d.content_type,
+        slides: d.slides,
       },
     };
   }

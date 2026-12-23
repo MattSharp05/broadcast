@@ -100,6 +100,43 @@ test.describe("canvas-busy", () => {
     await expect(dialog(page).getByRole("button", { name: "Add to queue" })).toBeDisabled();
   });
 
+  test("images become a carousel: ordered, described, cropped to one shape and queued", async ({
+    page,
+  }) => {
+    const image = (name: string) => join(process.cwd(), "tests/fixtures/image", name);
+    await openDialog(page);
+    const file = dialog(page).getByTestId("add-content-file");
+    await file.setInputFiles([image("slide-1.jpg")]);
+    await expect(dialog(page).getByTestId("media-issues")).toContainText("2 to 20");
+    // Mixed files are refused.
+    await file.setInputFiles([image("slide-1.jpg"), VIDEO("reel-9x16.mp4")]);
+    await expect(dialog(page).getByTestId("add-content-error")).toContainText("images only");
+
+    await file.setInputFiles(["slide-1.jpg", "slide-2.png", "slide-3.jpg"].map(image));
+    const list = dialog(page).getByTestId("slide-list");
+    await expect(list.getByRole("listitem")).toHaveCount(3);
+    await expect(dialog(page)).toContainText("Image carousel, 3 images");
+    await list.getByRole("textbox", { name: "Image 3: description" }).fill("The answer");
+    await list.getByRole("button", { name: "Move image 3 earlier" }).click();
+    // The description moves with its image.
+    await expect(list.getByRole("textbox", { name: "Image 2: description" })).toHaveValue(
+      "The answer",
+    );
+    await dialog(page).getByLabel("Caption").fill("Swipe for the answer");
+    await pick(page, "trip.app").check();
+    await dialog(page).getByRole("button", { name: "Add to queue" }).click();
+
+    await expect(dialog(page)).toBeHidden({ timeout: 15_000 });
+    const card = column(page, "trip.app").getByRole("button", { name: /^Swipe for the answer/ });
+    await expect(card).toHaveCount(1);
+    // The first slide is the card's picture: a 4:5 JPEG, 1080 wide.
+    await expect
+      .poll(() =>
+        card.locator("img").evaluate((i: HTMLImageElement) => [i.naturalWidth, i.naturalHeight]),
+      )
+      .toEqual([1080, 1350]);
+  });
+
   test("an open slot opens Add content for that account in one step", async ({ page }) => {
     const slot = column(page, "trip.app").locator('[data-kind="open"]').first();
     await slot.focus();

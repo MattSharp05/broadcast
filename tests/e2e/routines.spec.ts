@@ -23,7 +23,7 @@ test("a routine from a template: save, plan the videos, see one brief per slot",
   await page.getByRole("textbox", { name: "Name", exact: true }).fill("Weekend teasers");
   await page.getByRole("checkbox", { name: /@codingjourney/ }).check();
   // Tomorrow 00:00 to the day after's end: 2 days × 10 posts.
-  await expect(page.getByTestId("schedule-preview")).toContainText("20 videos");
+  await expect(page.getByTestId("schedule-preview")).toContainText("20 posts");
   await page.getByRole("radio", { name: /Post automatically/ }).check();
   // One click saves the routine and plans its videos.
   await page.getByRole("button", { name: "Save and plan videos" }).click();

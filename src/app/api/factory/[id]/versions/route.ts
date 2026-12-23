@@ -6,7 +6,8 @@ import {
   parseVisualScore,
   visualScoreDisagreement,
 } from "@/lib/domain/factory/reports";
-import { getSteps } from "@/lib/db/factory";
+import { getProduction, getSteps } from "@/lib/db/factory";
+import { isCarouselFormat } from "@/lib/domain/carousel";
 import type { Json } from "@/lib/db/types";
 import { recordCheckpoint } from "@/lib/factory/engine";
 import { isImportSteps } from "@/lib/factory/import";
@@ -18,7 +19,7 @@ import {
   prepareRevision,
 } from "@/lib/factory/studio";
 import { apiError, errorResponse, factoryRequest, type FactoryRequest } from "../../shared";
-import { checkProxy, storeRender } from "../../uploads";
+import { checkProxy, discardMedia, storeRender, storeSlides } from "../../uploads";
 
 export const dynamic = "force-dynamic";
 
@@ -73,29 +74,29 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       const proxyError = await checkProxy(ctx, id, body.proxy);
       if (proxyError) return proxyError;
     }
-    const stored = await storeRender(ctx, id, body.upload);
+    const carousel = isCarouselFormat((await getProduction(ctx.db, ctx.workspaceId, id)).format);
+    const stored = carousel
+      ? await storeSlides(ctx, id, body.slides)
+      : await storeRender(ctx, id, body.upload);
     if (!stored.ok) return stored.response;
-    const { info, bytes, mediaId } = stored.value;
+    const { bytes, mediaId } = stored.value;
+    const file = "info" in stored.value ? stored.value.info : { ...stored.value, durationS: null };
     const created = await applyRevision(ctx, id, prepared, {
       mediaId,
       proxyPath: typeof body.proxy === "string" ? body.proxy : null,
       gitSha: body.git_sha.trim(),
       intent: body.intent,
-      durationS: Math.round(info.durationS * 1000) / 1000,
+      durationS: file.durationS === null ? null : Math.round(file.durationS * 1000) / 1000,
       fps: num(body.fps),
-      width: info.width,
-      height: info.height,
+      width: file.width,
+      height: file.height,
       bytes,
       loudnessLufs: num(body.loudness_lufs),
       truePeakDb: num(body.true_peak_db),
       report: report.value,
     }).catch(async (err: unknown) => {
       // Nothing points at the stored render: drop its row (the session can upload again).
-      await ctx.db
-        .from("media_assets")
-        .delete()
-        .eq("workspace_id", ctx.workspaceId)
-        .eq("id", mediaId);
+      await discardMedia(ctx, mediaId);
       throw err;
     });
     const flag = visualScoreDisagreement(report.value.visualScore);

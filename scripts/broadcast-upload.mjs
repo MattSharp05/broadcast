@@ -13,7 +13,8 @@ import { readFile, stat } from "node:fs/promises";
 import { basename, extname } from "node:path";
 import { parseArgs } from "node:util";
 
-const USAGE = `Usage: node scripts/broadcast-upload.mjs --file <video.mp4> --accounts <handle,handle>
+const USAGE = `Usage: node scripts/broadcast-upload.mjs (--file <video.mp4> | --images <1.jpg,2.jpg,…>)
+         --accounts <handle,handle> [--alt "<text>" …]
          [--caption "<text>" | --caption-file <path>] [--pin <YYYY-MM-DDTHH:MM>] [--json]
 Environment: BROADCAST_URL (the dashboard's address) and BROADCAST_API_KEY (from /dev/api-keys).`;
 
@@ -27,6 +28,8 @@ try {
   args = parseArgs({
     options: {
       file: { type: "string" },
+      images: { type: "string" },
+      alt: { type: "string", multiple: true },
       caption: { type: "string" },
       "caption-file": { type: "string" },
       accounts: { type: "string" },
@@ -47,7 +50,7 @@ const base = (process.env.BROADCAST_URL ?? "").trim().replace(/\/+$/, "");
 const key = (process.env.BROADCAST_API_KEY ?? "").trim();
 if (!base) usage("BROADCAST_URL is not set.");
 if (!key) usage("BROADCAST_API_KEY is not set.");
-if (!args.file) usage("--file is required.");
+if (!args.file === !args.images) usage("Send --file (a video) or --images (a carousel).");
 const accounts = (args.accounts ?? "")
   .split(",")
   .map((a) => a.trim())
@@ -90,30 +93,48 @@ async function api(path, body, step) {
   return json;
 }
 
-const file = args.file;
-let bytes;
-try {
-  bytes = (await stat(file)).size;
-} catch {
-  usage(`Can't read ${file}.`);
+const files = args.images
+  ? args.images
+      .split(",")
+      .map((f) => f.trim())
+      .filter(Boolean)
+  : [args.file];
+const sizes = [];
+for (const file of files) {
+  try {
+    sizes.push((await stat(file)).size);
+  } catch {
+    usage(`Can't read ${file}.`);
+  }
 }
-const contentType = extname(file).toLowerCase() === ".mov" ? "video/quicktime" : "video/mp4";
+const contentType = args.images
+  ? "image/jpeg"
+  : extname(files[0]).toLowerCase() === ".mov"
+    ? "video/quicktime"
+    : "video/mp4";
 
-// 1. An upload URL for this file.
+// 1. An upload URL for the video, or one per image.
 const ticket = await api(
   "/api/content/uploads",
-  { file_name: basename(file), bytes, content_type: contentType },
+  args.images
+    ? { slides: sizes.map((bytes) => ({ bytes })) }
+    : { file_name: basename(files[0]), bytes: sizes[0], content_type: contentType },
   "Upload request",
 );
 
-// 2. The file goes straight to storage (never through the app's server).
-const put = await fetch(ticket.upload_url, {
-  method: ticket.method ?? "PUT",
-  headers: { "content-type": ticket.content_type ?? contentType },
-  body: await readFile(file),
-});
-if (!put.ok) {
-  fail("Upload", put.status, { error: "upload_failed", message: (await put.text()).slice(0, 200) });
+// 2. The files go straight to storage (never through the app's server).
+for (const [i, url] of (ticket.upload_urls ?? [ticket.upload_url]).entries()) {
+  const put = await fetch(url, {
+    method: ticket.method ?? "PUT",
+    headers: { "content-type": ticket.content_type ?? contentType },
+    body: await readFile(files[i]),
+  });
+  if (!put.ok) {
+    fail("Upload", put.status, {
+      error: "upload_failed",
+      message: (await put.text()).slice(0, 200),
+    });
+  }
 }
 
 // 3. Queue it.
@@ -123,6 +144,7 @@ const queued = await api(
     upload_id: ticket.upload_id,
     caption,
     accounts,
+    ...(args.images ? { alt_texts: args.alt ?? [] } : {}),
     timing: args.pin ? { pinned_at: args.pin } : "next_slot",
   },
   "Queueing",

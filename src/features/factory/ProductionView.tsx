@@ -18,6 +18,7 @@ import { STUDIO_TABS } from "./studio/tabs";
 import studio from "./studio/studio.module.css";
 import { usd } from "@/lib/domain/factory/budget";
 import { tokenBreakdown, totalTokens } from "@/lib/domain/factory/usage";
+import { CONTENT_FORMATS, FORMAT_LABELS } from "@/lib/domain/carousel";
 import { compactCount } from "@/lib/domain/format";
 import { AudioPlayButton } from "./AudioPlayButton";
 import { AvatarSection } from "./AvatarSection";
@@ -28,6 +29,7 @@ import { CaptionSection } from "./CaptionSection";
 import { GenreTagsField } from "./GenreTagsField";
 import { StyleSection } from "./StyleSection";
 import { STATUS_TONE, STATUS_WORD } from "./status";
+import { sectionTitle, sectionsFor } from "./sections";
 import styles from "./factory.module.css";
 import { TextArea } from "@/components/TextArea";
 
@@ -71,19 +73,6 @@ export function useFactoryAction() {
   );
   return { pending, run, notify, toastEl };
 }
-
-const SECTIONS = [
-  ["idea", "1. Idea"],
-  ["style", "2. Style"],
-  ["avatar", "3. UGC avatar"],
-  ["voice", "4. Voiceover"],
-  ["music", "5. Music"],
-  ["render", "6. Visuals and render"],
-  ["hero", "Hero 3D assets"],
-  ["rework", "7. Rework"],
-  ["caption", "8. Caption"],
-  ["schedule", "9. Schedule"],
-] as const;
 
 export function ProductionView({
   video,
@@ -210,9 +199,9 @@ export function ProductionView({
             <div className={styles.layout}>
               <nav aria-label="Sections" className={styles.tocNav}>
                 <ul className={styles.toc}>
-                  {SECTIONS.map(([id, label]) => (
+                  {sectionsFor(video.format).map(({ id, title }) => (
                     <li key={id}>
-                      <a href={`#${id}`}>{label}</a>
+                      <a href={`#${id}`}>{title}</a>
                     </li>
                   ))}
                 </ul>
@@ -220,27 +209,31 @@ export function ProductionView({
               <div className={styles.sections}>
                 <IdeaSection video={video} draft={draft} save={save} pending={pending} />
                 <StyleSection video={video} draft={draft} save={save} run={run} pending={pending} />
-                <AvatarSection
-                  video={video}
-                  options={options}
-                  draft={draft}
-                  save={save}
-                  pending={pending}
-                />
-                <VoiceSection
-                  video={video}
-                  options={options}
-                  draft={draft}
-                  save={save}
-                  pending={pending}
-                />
-                <MusicSection
-                  video={video}
-                  options={options}
-                  draft={draft}
-                  save={save}
-                  pending={pending}
-                />
+                {video.format === "video" ? (
+                  <>
+                    <AvatarSection
+                      video={video}
+                      options={options}
+                      draft={draft}
+                      save={save}
+                      pending={pending}
+                    />
+                    <VoiceSection
+                      video={video}
+                      options={options}
+                      draft={draft}
+                      save={save}
+                      pending={pending}
+                    />
+                    <MusicSection
+                      video={video}
+                      options={options}
+                      draft={draft}
+                      save={save}
+                      pending={pending}
+                    />
+                  </>
+                ) : null}
                 <PipelineSection
                   video={video}
                   options={options}
@@ -285,17 +278,43 @@ interface SectionProps {
   pending: boolean;
 }
 
-function IdeaSection({ video, save, pending }: SectionProps) {
+function IdeaSection({ video, draft, save, pending }: SectionProps) {
   const [idea, setIdea] = useState(video.idea);
   const [title, setTitle] = useState(video.title);
   const dirty = idea !== video.idea || title !== video.title;
   return (
     <section id="idea" className={styles.section} aria-labelledby="idea-h">
       <div className={styles.sectionHead}>
-        <h2 id="idea-h">1. Idea</h2>
+        <h2 id="idea-h">{sectionTitle("idea", video.format)}</h2>
       </div>
+      {draft ? (
+        <div className={styles.field}>
+          Kind of post
+          <div className={styles.segmented} role="group" aria-label="Kind of post">
+            {CONTENT_FORMATS.map((f) => (
+              <button
+                key={f}
+                type="button"
+                aria-pressed={video.format === f}
+                disabled={pending}
+                onClick={() => {
+                  if (video.format !== f) save({ format: f });
+                }}
+              >
+                {FORMAT_LABELS[f]}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+      {video.format === "carousel" ? (
+        <p className={styles.help}>
+          An image carousel: 2 to 20 images people swipe through, with no voice, music or avatar.
+        </p>
+      ) : null}
       <p className={styles.help}>
-        What the video explains, in a sentence or two. Claude turns it into a brief.
+        What the {video.format === "carousel" ? "carousel" : "video"} explains, in a sentence or
+        two. Claude turns it into a brief.
       </p>
       <label className={styles.field}>
         Idea
@@ -342,7 +361,7 @@ function VoiceSection({ video, options, save, pending }: OptionSectionProps) {
   return (
     <section id="voice" className={styles.section} aria-labelledby="voice-h">
       <div className={styles.sectionHead}>
-        <h2 id="voice-h">4. Voiceover</h2>
+        <h2 id="voice-h">{sectionTitle("voice", video.format)}</h2>
         <span className={styles.free}>Free (Qwen3-TTS runs in the session)</span>
       </div>
       <div
@@ -395,7 +414,7 @@ function MusicSection({ video, options, save, pending }: OptionSectionProps) {
   return (
     <section id="music" className={styles.section} aria-labelledby="music-h">
       <div className={styles.sectionHead}>
-        <h2 id="music-h">5. Music</h2>
+        <h2 id="music-h">{sectionTitle("music", video.format)}</h2>
         <span className={styles.meta}>
           Baked into the video (Instagram&apos;s music library isn&apos;t available to the API)
         </span>
@@ -460,7 +479,7 @@ function ScheduleSection({
   return (
     <section id="schedule" className={styles.section} aria-labelledby="schedule-h">
       <div className={styles.sectionHead}>
-        <h2 id="schedule-h">9. Schedule</h2>
+        <h2 id="schedule-h">{sectionTitle("schedule", video.format)}</h2>
       </div>
       {video.post ? (
         <p className={styles.help} data-testid="scheduled">

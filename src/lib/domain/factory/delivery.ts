@@ -5,6 +5,7 @@
  */
 
 import { REELS, checkVideo, sizeLabel } from "@/lib/media/checks";
+import { checkSlides } from "@/lib/domain/carousel";
 import { CAPTION_MAX } from "./captions";
 
 /** What a pack can hold (and the platforms' hard limit). */
@@ -23,6 +24,7 @@ export const LOUDNESS_LUFS = { min: -16, max: -12 } as const;
 export const TRUE_PEAK_MAX_DB = -1;
 
 export type DeliveryCheckKey =
+  | "slides"
   | "aspect"
   | "size"
   | "duration"
@@ -45,6 +47,8 @@ export interface DeliveryCheck {
 }
 
 export interface DeliveryInput {
+  /** An image carousel's slides: checked against the carousel limits instead of the Reel ones. */
+  slides?: readonly { width: number; height: number; bytes: number }[] | null;
   width: number;
   height: number;
   durationS: number;
@@ -82,6 +86,7 @@ export const ACCOUNT_CHECKS: readonly DeliveryCheckKey[] = ["ai_disclosure", "nc
 
 /** What each check is about, for the checks panel. */
 export const CHECK_LABELS: Record<DeliveryCheckKey, string> = {
+  slides: "Images",
   aspect: "9:16",
   size: "File size",
   duration: "Length",
@@ -209,8 +214,13 @@ const fail = (key: DeliveryCheckKey, message: string): DeliveryCheck => ({
   message,
 });
 
-/** Every check, in display order. Loudness checks only appear when the render reported them. */
-export function deliveryChecks(input: DeliveryInput): DeliveryCheck[] {
+function slidesCheck(slides: NonNullable<DeliveryInput["slides"]>): DeliveryCheck {
+  const issues = checkSlides(slides);
+  return issues.length ? fail("slides", issues.map((i) => i.message).join(" ")) : pass("slides");
+}
+
+/** The Reel format checks: shape, size and length. */
+function videoChecks(input: DeliveryInput): DeliveryCheck[] {
   const issues = checkVideo({
     width: input.width,
     height: input.height,
@@ -233,6 +243,12 @@ export function deliveryChecks(input: DeliveryInput): DeliveryCheck[] {
 
   const duration = issue("too_short", "too_long");
   checks.push(duration ? fail("duration", duration.message) : pass("duration"));
+  return checks;
+}
+
+/** Every check, in display order. Loudness checks only appear when the render reported them. */
+export function deliveryChecks(input: DeliveryInput): DeliveryCheck[] {
+  const checks: DeliveryCheck[] = input.slides ? [slidesCheck(input.slides)] : videoChecks(input);
 
   const caption = input.caption;
   const posted = postedCaption(caption, input.hashtags);

@@ -11,6 +11,7 @@ import { AssignPanel } from "./AssignPanel";
 import { ChecksPanel } from "./ChecksPanel";
 import { CoverPicker } from "./CoverPicker";
 import { HashtagField } from "./HashtagField";
+import { SlideViewer } from "./SlideViewer";
 import type { StudioTabProps } from "./tabs";
 import styles from "./studio.module.css";
 
@@ -79,12 +80,14 @@ function ReadyPanels({
   const savedCaption = pack?.caption ?? video.caption ?? "";
   const savedTags = pack?.hashtags ?? [];
   const [caption, setCaption] = useState(savedCaption);
+  const [slide, setSlide] = useState(0);
   const [hashtags, setHashtags] = useState<string[]>(savedTags);
   if (!version) return null;
   const dirty = caption !== savedCaption || hashtags.join(" ") !== savedTags.join(" ");
   const locked = video.status === "scheduled" || pending;
 
   const checks = deliveryChecks({
+    slides: version.slides,
     width: version.width ?? 0,
     height: version.height ?? 0,
     durationS: version.durationS ?? 0,
@@ -100,14 +103,24 @@ function ReadyPanels({
     aiDisclosure: studio.account?.aiDisclosure,
     commercial: studio.account?.commercial,
     // Optional: without one, Instagram picks a frame.
-    coverChosen: pack?.coverPath ? true : undefined,
+    coverChosen: pack?.coverPath && !version.slides ? true : undefined,
   });
   const missing = studio.credits.filter((c) => !caption.includes(c));
   const posted = postedCaption(caption, hashtags);
 
   return (
     <div className={styles.readyGrid}>
-      <CoverPicker videoId={video.id} version={version} pack={pack} notify={notify} />
+      {version.slides ? (
+        <section className={styles.panel} aria-labelledby="slides-h">
+          <div className={styles.sectionHead}>
+            <h2 id="slides-h">Images</h2>
+          </div>
+          <SlideViewer version={version} index={slide} onIndex={setSlide} />
+          <p className={styles.help}>The first image is the cover.</p>
+        </section>
+      ) : (
+        <CoverPicker videoId={video.id} version={version} pack={pack} notify={notify} />
+      )}
 
       <section className={styles.panel} aria-labelledby="caption-h" id="caption">
         <div className={styles.sectionHead}>

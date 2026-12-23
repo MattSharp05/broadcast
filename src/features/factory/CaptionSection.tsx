@@ -6,6 +6,7 @@ import { Button } from "@/components/Button";
 import { TextArea } from "@/components/TextArea";
 import type { ProductionPage } from "@/lib/db/factory-page";
 import { CAPTION_MAX } from "@/lib/domain/factory/captions";
+import { sectionTitle } from "./sections";
 import styles from "./factory.module.css";
 
 /**
@@ -31,7 +32,7 @@ export function CaptionSection({
   return (
     <section id="caption" className={styles.section} aria-labelledby="caption-h">
       <div className={styles.sectionHead}>
-        <h2 id="caption-h">8. Caption</h2>
+        <h2 id="caption-h">{sectionTitle("caption", video.format)}</h2>
         <span className={styles.free}>Free</span>
       </div>
       <p className={styles.help}>
@@ -69,7 +70,7 @@ function LegacyCaptionEditor({
   return (
     <section id="caption" className={styles.section} aria-labelledby="caption-h">
       <div className={styles.sectionHead}>
-        <h2 id="caption-h">8. Caption</h2>
+        <h2 id="caption-h">{sectionTitle("caption", video.format)}</h2>
         <span className={styles.free}>Free</span>
       </div>
       {video.captionOptions.length === 0 ? (

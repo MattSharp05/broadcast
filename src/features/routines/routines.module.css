@@ -454,6 +454,8 @@
 }
 
 .segmented {
+  align-self: flex-start;
+  max-width: 100%;
   display: inline-flex;
   border: 1px solid var(--line-2);
   border-radius: var(--r-s);
@@ -514,4 +516,44 @@
   width: 14px;
   height: 14px;
   vertical-align: -2px;
+}
+
+/* A rule for each post of the day (ADR 0014). */
+.ruleRow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  gap: 10px;
+  align-items: end;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-s);
+}
+
+.ruleRow legend {
+  padding: 0 4px;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.ruleNote {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 760px) {
+  .ruleRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.schedule summary {
+  cursor: pointer;
+  color: var(--ink-2);
+}
+
+.scheduleScroll {
+  max-height: 360px;
+  margin-top: 10px;
+  overflow: auto;
 }

@@ -185,6 +185,26 @@ interface GraphErrorBody {
   code?: number;
 }
 
+/** A refused slide, in words about images (mediaProblem's are about Reels). */
+export function slideError(err: unknown, slide: number): unknown {
+  if (!(err instanceof ProviderError)) return err;
+  if (err.code === "invalid_media")
+    return new ProviderError({
+      code: "invalid_media",
+      retryable: false,
+      userMessage: `Instagram rejected image ${slide}. Slides must be JPEG, up to 8 MB, between 4:5 and 1.91:1.`,
+      message: err.message,
+    });
+  if (err.code === "network" && err.userMessage.includes("download the video"))
+    return new ProviderError({
+      code: "network",
+      retryable: true,
+      userMessage: `Instagram couldn't download image ${slide}. Broadcast will upload it again.`,
+      message: err.message,
+    });
+  return err;
+}
+
 /**
  * What's wrong with a video, from Instagram's error subcode or message: the reasons the dashboard
  * shows (DESIGN.md → Copy: what went wrong and how to fix it). Null when it isn't about the video.
@@ -663,7 +683,7 @@ export function createInstagramProvider(deps: InstagramProviderDeps): SocialProv
       .filter(
         (m) =>
           m.id &&
-          (m.type === null || m.type === "REELS") &&
+          (m.type === null || m.type === "REELS" || m.type === "FEED") &&
           m.caption.trim() === hint.caption.trim() &&
           m.at !== null &&
           m.at >= since &&
@@ -827,6 +847,35 @@ export function createInstagramProvider(deps: InstagramProviderDeps): SocialProv
       return { containerId };
     },
 
+    async createCarouselContainer(account, { slides, caption, isAiGenerated }) {
+      const path = `/${IG_GRAPH_VERSION}/${userId(account)}/media`;
+      const children: string[] = [];
+      for (const slide of slides) {
+        const res = await post(path, {
+          image_url: slide.url,
+          is_carousel_item: "true",
+          ...(slide.alt ? { alt_text: slide.alt } : {}),
+          access_token: account.accessToken,
+        }).catch((err: unknown) => {
+          throw slideError(err, children.length + 1);
+        });
+        const id = asString(res.id);
+        if (!id) throw errors.rejected("Slide container response without an id.");
+        children.push(id);
+      }
+      const res = await post(path, {
+        media_type: "CAROUSEL",
+        children: children.join(","),
+        caption,
+        // Only the carousel itself takes the AI label; Instagram refuses it on a slide.
+        ...(isAiGenerated ? { is_ai_generated: "true" } : {}),
+        access_token: account.accessToken,
+      });
+      const containerId = asString(res.id);
+      if (!containerId) throw errors.rejected("Carousel container response without an id.");
+      return { containerId };
+    },
+
     getContainerStatus: containerStatus,
 
     async publishContainer(account, containerId, hint): Promise<PublishedMedia> {
@@ -869,7 +918,7 @@ export function createInstagramProvider(deps: InstagramProviderDeps): SocialProv
       // Insights through field expansion: one call per page instead of one per video.
       const expanded = `insights.metric(${[IG_INSIGHT_METRICS.views, IG_INSIGHT_METRICS.reach, IG_INSIGHT_METRICS.shares, IG_INSIGHT_METRICS.saves].join(",")})`;
       const base =
-        "id,caption,permalink,timestamp,media_type,media_product_type,thumbnail_url,like_count,comments_count";
+        "id,caption,permalink,timestamp,media_type,media_product_type,thumbnail_url,media_url,like_count,comments_count";
       let useExpansion = true;
       while (out.length < limit) {
         const params: Record<string, string> = {
@@ -892,8 +941,12 @@ export function createInstagramProvider(deps: InstagramProviderDeps): SocialProv
         const items = Array.isArray(res.data) ? (res.data as Record<string, unknown>[]) : [];
         for (const m of items) {
           const id = asString(m.id);
-          const isVideo = m.media_type === "VIDEO" || m.media_product_type === "REELS";
-          if (!id || !isVideo) continue;
+          // Videos, and image carousels (ADR 0014); single photos aren't tracked.
+          const isTracked =
+            m.media_type === "VIDEO" ||
+            m.media_type === "CAROUSEL_ALBUM" ||
+            m.media_product_type === "REELS";
+          if (!id || !isTracked) continue;
           let insights: MediaInsights;
           const ins = m.insights as { data?: unknown } | undefined;
           if (useExpansion && ins && Array.isArray(ins.data)) {
@@ -917,7 +970,10 @@ export function createInstagramProvider(deps: InstagramProviderDeps): SocialProv
             externalId: id,
             caption: typeof m.caption === "string" ? m.caption : "",
             permalink: asString(m.permalink),
-            thumbnailUrl: asString(m.thumbnail_url),
+            // A carousel has no thumbnail_url; its media_url is the first image.
+            thumbnailUrl:
+              asString(m.thumbnail_url) ??
+              (m.media_type === "CAROUSEL_ALBUM" ? asString(m.media_url) : null),
             publishedAt: at === null ? null : new Date(at),
             insights,
           });

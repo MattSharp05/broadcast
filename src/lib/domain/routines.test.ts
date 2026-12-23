@@ -26,6 +26,11 @@ import {
   routineFinished,
   scheduleIssues,
   slotsToStart,
+  daysLater,
+  ANY_POST,
+  ruleFor,
+  ruleLabel,
+  allowedStyles,
   type ScheduleInput,
   type SlotState,
   type SlotStatus,
@@ -604,5 +609,104 @@ describe("what happened", () => {
     );
     expect(eventLabel({ kind: "routine", status: "paused", message: null })).toBe("Routine paused");
     expect(eventLabel({ kind: "error", status: null, message: "boom" })).toBe("Error: boom");
+  });
+});
+
+describe("rules per post of the day (ADR 0014)", () => {
+  const config = parseConfig({
+    styles: ["handmade-2d", "luminous-3d", "motion-graphics"],
+    voices: ["v1"],
+    genreMix: [{ genre: "explainer", weight: 1 }],
+    pattern: [{ look: "3d" }, { look: "2d" }, { look: "3d" }, {}, { format: "carousel" }],
+  });
+  const libraries = {
+    styles: ["handmade-2d", "luminous-3d", "motion-graphics"],
+    voices: ["v1"],
+    music: ["m1"],
+  };
+
+  it("numbers the posts of each day, also when the first day starts late", () => {
+    const slots = layoutSlots({
+      ...base,
+      postsPerDay: 5,
+      startsAt: new Date("2026-11-26T12:00:00Z"),
+      endsAt: new Date("2026-11-28T00:00:00Z"),
+    });
+    // 09:00, 11:00, 13:00, 15:00, 17:00: the first two of day one have passed.
+    expect(slots.map((s) => s.postOfDay)).toEqual([2, 3, 4, 0, 1, 2, 3, 4]);
+  });
+
+  it("gives two accounts the same rule at the same time", () => {
+    const slots = layoutSlots({ ...base, postsPerDay: 2, accountIds: ["a", "b"] }).slice(0, 4);
+    expect(slots.map((s) => [s.accountId, s.postOfDay])).toEqual([
+      ["a", 0],
+      ["b", 0],
+      ["a", 1],
+      ["b", 1],
+    ]);
+  });
+
+  it("says what each post is; the list starts over when it runs out", () => {
+    expect([0, 1, 2, 3, 4, 5].map((i) => ruleLabel(ruleFor(config, i)))).toMatchInlineSnapshot(`
+      [
+        "3D video",
+        "2D video",
+        "3D video",
+        "Any video",
+        "Any carousel",
+        "3D video",
+      ]
+    `);
+  });
+
+  it("limits the styles to the look", () => {
+    expect(allowedStyles(config, ruleFor(config, 0), libraries.styles)).toEqual(["luminous-3d"]);
+    expect(allowedStyles(config, ruleFor(config, 1), libraries.styles)).toEqual([
+      "handmade-2d",
+      "motion-graphics",
+    ]);
+  });
+
+  it("reads junk as no rule", () => {
+    expect(
+      parseConfig({ pattern: [{ look: "4d", format: "podcast", styles: 3 }] }).pattern,
+    ).toEqual([ANY_POST]);
+    expect(parseConfig({}).pattern).toEqual([]);
+  });
+
+  it("the fake plan keeps every rule, and planIssues refuses one that's broken", () => {
+    const slots = layoutSlots({ ...base, postsPerDay: 5 }).slice(0, 5);
+    const slotIds = slots.map((s) => String(s.position));
+    const slotPosts = slots.map((s) => s.postOfDay);
+    const briefs = fakePlan({ slotIds, slotPosts, config, libraries, past: [] });
+    const check = {
+      slotIds,
+      config,
+      libraries,
+      past: [],
+      slots: slots.map((s) => ({ ...s, id: String(s.position) })),
+    };
+    expect(planIssues({ ...check, briefs })).toEqual([]);
+    expect(briefs.slice(0, 3).map((b) => b.brief.style)).toEqual([
+      "luminous-3d",
+      expect.stringMatching(/handmade-2d|motion-graphics/),
+      "luminous-3d",
+    ]);
+    const broken = briefs.map((b, i) =>
+      i === 0 ? { ...b, brief: { ...b.brief, style: "handmade-2d" } } : b,
+    );
+    expect(planIssues({ ...check, briefs: broken })).toMatchObject([{ slotId: "1" }]);
+  });
+});
+
+describe("daysLater", () => {
+  it("keeps the wall-clock time over a clock change", () => {
+    // London leaves summer time on 25 October 2026.
+    expect(daysLater(new Date("2026-10-23T11:00:00Z"), 5, "Europe/London").toISOString()).toBe(
+      "2026-10-28T12:00:00.000Z",
+    );
+    expect(daysLater(new Date("2026-11-05T22:14:00Z"), 5, "UTC").toISOString()).toBe(
+      "2026-11-10T22:14:00.000Z",
+    );
   });
 });

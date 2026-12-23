@@ -19,6 +19,7 @@ import {
 } from "@/lib/domain/details";
 import type { JobLogLine } from "@/lib/domain/failed-posts";
 import type { PerformanceData } from "@/lib/domain/performance";
+import { loadAccountRoutines } from "@/lib/routines/page";
 import { loadAccountDetails } from "./details";
 import { loadPerformance } from "./performance";
 import { createServerSupabase } from "./server";
@@ -165,6 +166,8 @@ export async function loadWorkflow(): Promise<WorkflowData> {
     }
   }
 
+  const routines = await loadAccountRoutines(db, workspace.id);
+
   // A studio cover (BC-43) shows instead of the auto thumbnail.
   const imageOf = (m: { thumbnail_path: string | null; cover_path: string | null }) =>
     m.cover_path ?? m.thumbnail_path;
@@ -227,7 +230,9 @@ export async function loadWorkflow(): Promise<WorkflowData> {
       })),
       metricRows,
     ),
-    accounts: Object.fromEntries(accountDetails.map((a) => [a.id, a])),
+    accounts: Object.fromEntries(
+      accountDetails.map((a) => [a.id, { ...a, routines: routines.get(a.id) ?? [] }]),
+    ),
   };
 
   // Add content's account list: where a queued video would go now on each account.

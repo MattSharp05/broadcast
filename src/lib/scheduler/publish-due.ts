@@ -2,6 +2,7 @@ import { nowFor } from "@/lib/clock";
 import { TokenDecryptError } from "@/lib/db/credentials";
 import { flagAccount } from "@/lib/db/health";
 import { deletePublishedVideo, signVideoUrl } from "@/lib/db/videos";
+import { parseSlides } from "@/lib/domain/carousel";
 import { workspaceKindOf } from "@/lib/db/workspaces";
 import {
   applyPublishOutcome,
@@ -49,7 +50,7 @@ export function publishPlatforms(input: {
 const POST_COLUMNS =
   "id, workspace_id, account_id, media_id, caption, is_ai_generated, status, container_id, container_created_at, attempts, " +
   "social_accounts(handle, platform, platform_user_id, status, status_reason, slots), " +
-  "media_assets(storage_path, cover_path)";
+  "media_assets(storage_path, cover_path, slides)";
 
 interface LoadedPost {
   id: string;
@@ -70,7 +71,7 @@ interface LoadedPost {
     status_reason: string | null;
     slots: string[];
   };
-  media_assets: { storage_path: string; cover_path: string | null };
+  media_assets: { storage_path: string; cover_path: string | null; slides: unknown };
 }
 
 export interface WorkspaceSettings {
@@ -81,7 +82,7 @@ export interface WorkspaceSettings {
 const VIDEO_URL_FAILED = new ProviderError({
   code: "network",
   retryable: true,
-  userMessage: "Couldn't prepare the video for Instagram. Broadcast will try again.",
+  userMessage: "Couldn't prepare the files for Instagram. Broadcast will try again.",
 });
 
 /** Saves the step's result, only while this tick still holds the claim. False if it lost it. */
@@ -242,6 +243,20 @@ export function createPublishDue(deps: PublishDeps = {}): Step {
               if (account.platform === "fake") return post.media_assets.storage_path;
               try {
                 return await sign(db, post.media_assets.storage_path);
+              } catch (err) {
+                console.error(`publishDue: post ${post.id}:`, err);
+                throw VIDEO_URL_FAILED;
+              }
+            },
+            slides: async () => {
+              const slides = parseSlides(post.media_assets.slides);
+              if (!slides) return null;
+              if (account.platform === "fake")
+                return slides.map((s) => ({ url: s.path, alt: s.alt }));
+              try {
+                return await Promise.all(
+                  slides.map(async (s) => ({ url: await sign(db, s.path), alt: s.alt })),
+                );
               } catch (err) {
                 console.error(`publishDue: post ${post.id}:`, err);
                 throw VIDEO_URL_FAILED;

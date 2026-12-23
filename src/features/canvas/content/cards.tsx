@@ -1,4 +1,5 @@
 import {
+  CalendarPlus,
   Clock,
   ExternalLink,
   Eye,
@@ -86,6 +87,18 @@ export function AccountHeader({ column, rect }: { column: CanvasColumn; rect: Re
             {column.brand}, {platform}
           </div>
         </div>
+        <a
+          className={styles.profile}
+          href={`/routines/new?account=${column.id}`}
+          aria-label={`Set up a routine for @${column.handle}`}
+          title="Set up a routine"
+          data-canvas-nopan=""
+          onClick={(e) => {
+            e.stopPropagation();
+          }}
+        >
+          <CalendarPlus aria-hidden="true" />
+        </a>
         <a
           className={styles.profile}
           href={column.profileUrl}

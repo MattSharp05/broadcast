@@ -15,9 +15,11 @@ import {
 import { duration as durationLabel, whenLabel } from "@/lib/domain/format";
 import { sizeLabel } from "@/lib/media/checks";
 import styles from "./content.module.css";
+import { SlideList } from "./SlideList";
+import { isImage, readSlides, slideIssues, type ReadSlides } from "./slides";
 import { readVideo, type ReadVideo } from "./media";
 import type { ActionResult, AddContentInput, AddedContent } from "./types";
-import { putFile, requestUploadTicket } from "./upload";
+import { putFile, requestSlidesTicket, requestUploadTicket } from "./upload";
 import { TextArea } from "@/components/TextArea";
 
 export interface AddContentPreset {
@@ -111,6 +113,9 @@ function AddContentForm({
     hint: useId(),
   };
   const [video, setVideo] = useState<ReadVideo | null>(null);
+  // An image carousel instead of a video (ADR 0014).
+  const [slides, setSlides] = useState<ReadSlides | null>(null);
+  const [alts, setAlts] = useState<Record<string, string>>({});
   const [caption, setCaption] = useState("");
   const [selected, setSelected] = useState<Set<string>>(
     () =>
@@ -138,6 +143,15 @@ function AddContentForm({
       if (thumbUrl) URL.revokeObjectURL(thumbUrl);
     },
     [thumbUrl],
+  );
+
+  // Object URLs live as long as the dialog: slides move between lists.
+  const slideUrls = useRef<string[]>([]);
+  useEffect(
+    () => () => {
+      for (const url of slideUrls.current) URL.revokeObjectURL(url);
+    },
+    [],
   );
 
   const busy = phase.kind !== "idle";
@@ -174,21 +188,38 @@ function AddContentForm({
     return `No open slots, so it waits in the backlog.${pausedNote}`;
   }, [chosen, mode, pinAt, pinProblem, now, timezone]);
 
+  const issues = slides ? slideIssues(slides) : (video?.issues ?? []);
   const ready =
-    video !== null &&
-    video.issues.length === 0 &&
+    (slides ? issues.length === 0 : video?.issues.length === 0) &&
     chosen.length > 0 &&
     pinProblem === null &&
     caption.length <= MAX_CAPTION_LENGTH &&
     !busy;
 
-  async function choose(file: File | undefined) {
+  async function choose(files: File[]) {
+    const [file] = files;
     if (!file || busy) return;
     setError(null);
+    const images = files.filter(isImage);
+    if (images.length > 0 && images.length < files.length) {
+      setError("Choose one video, or images only.");
+      return;
+    }
+    if (images.length === 0 && files.length > 1) {
+      setError("Choose one video at a time, or several images for a carousel.");
+      return;
+    }
     setVideo(null);
     setPhase({ kind: "reading" });
     try {
-      setVideo(await readVideo(file));
+      if (images.length === 0) {
+        setSlides(null);
+        setVideo(await readVideo(file));
+        return;
+      }
+      const read = await readSlides(images);
+      slideUrls.current.push(...read.slides.map((s) => s.url));
+      setSlides(read);
     } finally {
       setPhase({ kind: "idle" });
     }
@@ -197,7 +228,7 @@ function AddContentForm({
   function onDrop(e: DragEvent<HTMLLabelElement>) {
     e.preventDefault();
     setDragging(false);
-    void choose(e.dataTransfer.files[0]);
+    void choose([...e.dataTransfer.files]);
   }
 
   function toggle(id: string) {
@@ -209,6 +240,59 @@ function AddContentForm({
     });
   }
 
+  /** Uploads the file or files; what addContent needs to find them. */
+  async function upload(
+    signal: AbortSignal,
+  ): Promise<Pick<AddContentInput, "fileName" | "videoPath" | "thumbnailPath" | "slides"> | null> {
+    if (slides) {
+      const list = slides.slides;
+      const ticket = await requestSlidesTicket(list.map((s) => s.blob.size));
+      const paths: { path: string; alt: string }[] = [];
+      for (const [i, s] of list.entries()) {
+        const to = ticket.slides[i];
+        if (!to) throw new Error("Couldn't start the upload. Try again.");
+        await putFile(
+          to.uploadUrl,
+          s.blob,
+          "image/jpeg",
+          (p) => {
+            setPhase({ kind: "uploading", progress: (i + p) / list.length });
+          },
+          signal,
+        );
+        paths.push({ path: to.path, alt: alts[s.url] ?? "" });
+      }
+      return {
+        fileName: list[0]?.name ?? "",
+        videoPath: "",
+        thumbnailPath: null,
+        slides: paths,
+      };
+    }
+    if (!video) return null;
+    const ticket = await requestUploadTicket(video.file);
+    await putFile(
+      ticket.video.uploadUrl,
+      video.file,
+      ticket.contentType,
+      (p) => {
+        setPhase({ kind: "uploading", progress: p });
+      },
+      signal,
+    );
+    let thumbnailPath: string | null = null;
+    if (video.thumbnail) {
+      try {
+        await putFile(ticket.thumbnail.uploadUrl, video.thumbnail, "image/jpeg", undefined, signal);
+        thumbnailPath = ticket.thumbnail.path;
+      } catch (err) {
+        if (signal.aborted) throw err;
+        // The card keeps its placeholder; the video itself is what matters.
+      }
+    }
+    return { fileName: video.file.name, videoPath: ticket.video.path, thumbnailPath };
+  }
+
   async function submit() {
     if (!ready) return;
     setError(null);
@@ -216,37 +300,11 @@ function AddContentForm({
     abort.current = controller;
     try {
       setPhase({ kind: "uploading", progress: 0 });
-      const ticket = await requestUploadTicket(video.file);
-      await putFile(
-        ticket.video.uploadUrl,
-        video.file,
-        ticket.contentType,
-        (p) => {
-          setPhase({ kind: "uploading", progress: p });
-        },
-        controller.signal,
-      );
-      let thumbnailPath: string | null = null;
-      if (video.thumbnail) {
-        try {
-          await putFile(
-            ticket.thumbnail.uploadUrl,
-            video.thumbnail,
-            "image/jpeg",
-            undefined,
-            controller.signal,
-          );
-          thumbnailPath = ticket.thumbnail.path;
-        } catch (err) {
-          if (controller.signal.aborted) throw err;
-          // The card keeps its placeholder; the video itself is what matters.
-        }
-      }
+      const uploaded = await upload(controller.signal);
+      if (!uploaded) return;
       setPhase({ kind: "saving" });
       const result = await addContent({
-        fileName: video.file.name,
-        videoPath: ticket.video.path,
-        thumbnailPath,
+        ...uploaded,
         caption,
         accountIds: chosen.map((a) => a.id),
         timing: mode === "pinned" ? { kind: "pinned", local: pinLocal } : { kind: "queue" },
@@ -265,7 +323,6 @@ function AddContentForm({
     }
   }
 
-  const issues = video?.issues ?? [];
   const info = video?.info;
 
   return (
@@ -273,7 +330,7 @@ function AddContentForm({
       open
       onClose={onClose}
       title="Add content"
-      subtitle="The video joins the back of each selected account's queue."
+      subtitle="It joins the back of each selected account's queue."
       data-testid="add-content"
       footer={
         <>
@@ -305,34 +362,39 @@ function AddContentForm({
           onDrop={onDrop}
           htmlFor={ids.file}
         >
-          {thumbUrl ? (
+          {(slides?.slides[0]?.url ?? thumbUrl) ? (
             // eslint-disable-next-line @next/next/no-img-element -- a local object URL
-            <img className={styles.preview} src={thumbUrl} alt="" />
+            <img className={styles.preview} src={slides?.slides[0]?.url ?? thumbUrl ?? ""} alt="" />
           ) : (
             <Upload aria-hidden="true" />
           )}
           <span className={styles.dropText}>
             <b>
               {phase.kind === "reading"
-                ? "Reading the video…"
-                : video
-                  ? video.file.name
-                  : "Drop a vertical video or choose a file"}
+                ? "Reading…"
+                : slides
+                  ? `Image carousel, ${slides.slides.length} ${slides.slides.length === 1 ? "image" : "images"}`
+                  : video
+                    ? video.file.name
+                    : "Drop a vertical video, or images for a carousel"}
             </b>
             <span className={styles.help}>
-              {info
-                ? `${info.width} × ${info.height}, ${durationLabel(Math.round(info.durationS))}, ${sizeLabel(video.file.size)}`
-                : "MP4 or MOV in 9:16, 3 to 90 seconds, up to 50 MB"}
+              {slides
+                ? "Posted in this order. Choose again to replace them."
+                : info
+                  ? `${info.width} × ${info.height}, ${durationLabel(Math.round(info.durationS))}, ${sizeLabel(video.file.size)}`
+                  : "MP4 or MOV in 9:16, 3 to 90 seconds, up to 50 MB. Or 2 to 20 images."}
             </span>
           </span>
           <input
             id={ids.file}
             className={styles.fileInput}
             type="file"
-            accept="video/mp4,video/quicktime,.mp4,.mov,.m4v"
+            multiple
+            accept="video/mp4,video/quicktime,.mp4,.mov,.m4v,image/*"
             disabled={busy}
             onChange={(e) => {
-              void choose(e.target.files?.[0]);
+              void choose([...(e.target.files ?? [])]);
               e.target.value = "";
             }}
             data-testid="add-content-file"
@@ -343,12 +405,32 @@ function AddContentForm({
             <TriangleExclamationPoint aria-hidden="true" />
             <span>
               {issues.map((i) => (
-                <span key={i.code} className={styles.issue}>
+                <span key={i.message} className={styles.issue}>
                   {i.message}
                 </span>
               ))}
             </span>
           </div>
+        ) : null}
+
+        {slides && slides.slides.length > 0 ? (
+          <SlideList
+            slides={slides.slides}
+            alts={alts}
+            disabled={busy}
+            onAlt={(url, alt) => {
+              setAlts((a) => ({ ...a, [url]: alt }));
+            }}
+            onMove={(from, to) => {
+              const list = [...slides.slides];
+              const [moved] = list.splice(from, 1);
+              if (moved) list.splice(to, 0, moved);
+              setSlides({ ...slides, slides: list });
+            }}
+            onRemove={(i) => {
+              setSlides({ ...slides, slides: slides.slides.filter((_, j) => j !== i) });
+            }}
+          />
         ) : null}
 
         <div className={styles.field}>
@@ -359,7 +441,7 @@ function AddContentForm({
             rows={3}
             value={caption}
             maxLength={MAX_CAPTION_LENGTH}
-            placeholder="What the video is about. The first line becomes the card title."
+            placeholder="What it is about. The first line becomes the card title."
             onChange={(e) => {
               setCaption(e.target.value);
             }}

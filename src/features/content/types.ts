@@ -10,9 +10,18 @@ export interface UploadTicket {
   thumbnail: { path: string; uploadUrl: string };
 }
 
+/** What POST /api/uploads returns for a carousel: where to PUT each slide, in order. */
+export interface SlidesTicket {
+  uploadId: string;
+  slides: { path: string; uploadUrl: string }[];
+}
+
 export interface AddContentInput {
   fileName: string;
+  /** "" for a carousel. */
   videoPath: string;
+  /** An image carousel's slides in order (ADR 0014); absent for a video. */
+  slides?: { path: string; alt: string }[];
   /** null when the browser couldn't grab a frame (the card shows the placeholder). */
   thumbnailPath: string | null;
   caption: string;

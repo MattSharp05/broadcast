@@ -500,6 +500,7 @@ function SlotRows({
               s.title || <span className={styles.muted}>Not planned yet</span>
             )}
           </div>
+          {s.rule ? <div className={styles.sub}>Rule: {s.rule}</div> : null}
           {s.idea ? <div className={styles.sub}>{s.idea}</div> : null}
           {s.hook ? <div className={styles.sub}>Hook: {s.hook}</div> : null}
           {s.structure ? <div className={styles.sub}>Structure: {s.structure}</div> : null}

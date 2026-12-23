@@ -18,6 +18,7 @@ import type { StartOutcome } from "@/lib/factory/engine";
 import { STEP_TONE, STEP_WORD } from "./status";
 import { sectionTitle } from "./sections";
 import styles from "./factory.module.css";
+import { isMusicOnly, NO_VOICE_WITH_AVATAR } from "@/lib/domain/factory/voice";
 
 type Run = <T>(
   fn: () => Promise<FactoryResult<T>>,
@@ -53,9 +54,11 @@ export function PipelineSection({
           ? null
           : !video.voiceKey
             ? "Pick a voice."
-            : !video.musicKey
-              ? "Pick a music track."
-              : null;
+            : video.useAvatar && isMusicOnly(video.voiceKey)
+              ? NO_VOICE_WITH_AVATAR
+              : !video.musicKey
+                ? "Pick a music track."
+                : null;
 
   const onOutcome = (o: StartOutcome | null): string | null => {
     if (!o) return null;

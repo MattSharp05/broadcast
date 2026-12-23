@@ -15,10 +15,11 @@ const USAGE = `Usage: node scripts/broadcast-routine.mjs options [--json]
        node scripts/broadcast-routine.mjs create --accounts <handle,handle> --per-day <n>
          (--days <n> | --until <YYYY-MM-DDTHH:MM>) [--from <YYYY-MM-DDTHH:MM>]
          [--posts <rule,rule,…>] [--window 09:00-21:00] [--lead <minutes>] [--name <text>]
-         [--rules <text>] [--styles <key,key>] [--template <name>] [--wait-for-approval]
-         [--more <file.json>] [--dry-run] [--json]
+         [--rules <text>] [--styles <key,key>] [--music-only] [--template <name>]
+         [--wait-for-approval] [--more <file.json>] [--dry-run] [--json]
 --posts: one rule per post of the day, in order. Each is words joined by ":", in any order:
   any | 2d | 3d | video | carousel | a style key | genre=<key>      e.g. "3d,2d,carousel:2d,any"
+--music-only: videos have music and on-screen text, and no voiceover (ADR 0015).
 --more: a JSON file with any other field of POST /api/routines (voices, music, genre_mix, …).
 Environment: BROADCAST_API_KEY (a content API key from /dev/api-keys), unless the session has it as a
 network secret in the X-Api-Key header (then run node with NODE_USE_ENV_PROXY=1). BROADCAST_URL
@@ -46,6 +47,7 @@ try {
       name: { type: "string" },
       rules: { type: "string" },
       styles: { type: "string" },
+      "music-only": { type: "boolean", default: false },
       template: { type: "string" },
       "wait-for-approval": { type: "boolean", default: false },
       more: { type: "string" },
@@ -186,6 +188,7 @@ const made = await api("POST", {
   ...(args.name ? { name: args.name } : {}),
   ...(args.rules ? { rules: args.rules } : {}),
   ...(args.styles ? { styles: list(args.styles) } : {}),
+  ...(args["music-only"] ? { voices: ["none"] } : {}),
   ...(args.template ? { template: args.template } : {}),
   ...(args["wait-for-approval"] ? { approval: "review" } : {}),
   ...(args["dry-run"] ? { dry_run: true } : {}),

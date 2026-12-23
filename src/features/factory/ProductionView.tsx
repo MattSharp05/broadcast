@@ -32,6 +32,7 @@ import { STATUS_TONE, STATUS_WORD } from "./status";
 import { sectionTitle, sectionsFor } from "./sections";
 import styles from "./factory.module.css";
 import { TextArea } from "@/components/TextArea";
+import { isMusicOnly } from "@/lib/domain/factory/voice";
 
 export interface ToastState {
   message: string;
@@ -390,10 +391,12 @@ function VoiceSection({ video, options, save, pending }: OptionSectionProps) {
               <span className={styles.itemTitle}>{v.label}</span>
               <span className={styles.meta}>{v.description}</span>
               <span className={styles.meta}>
-                {v.credit}. {v.sampleUrl ? "" : "No sample clip yet."}
+                {isMusicOnly(v.key)
+                  ? null
+                  : `${v.credit}.${v.sampleUrl ? "" : " No sample clip yet."}`}
               </span>
             </span>
-            <AudioPlayButton src={v.sampleUrl} label={v.label} />
+            {isMusicOnly(v.key) ? null : <AudioPlayButton src={v.sampleUrl} label={v.label} />}
           </label>
         ))}
       </div>

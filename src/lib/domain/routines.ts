@@ -10,6 +10,7 @@ import { hookLengthIssue, techniqueRotationIssues, techniquesFor } from "./facto
 import { STRUCTURE_IDS, structureRotationIssues } from "./factory/structures";
 import { parseSlotTime } from "./slot-time";
 import { addDays, toLocalDate, zonedTimeToUtc, type LocalDate } from "./time";
+import { allowedVoices } from "./factory/voice";
 
 // ───────────────────────────── config (templates and routines) ─────────────────────────────
 
@@ -513,7 +514,7 @@ export function planIssues(input: {
   const ruleOf = new Map(
     (input.slots ?? []).map((s) => [s.id, ruleFor(input.config, s.postOfDay ?? 0)]),
   );
-  const voices = allowed(input.config.voices, input.libraries.voices);
+  const voices = allowedVoices(input.config.voices, input.libraries.voices);
   const music = allowed(input.config.music, input.libraries.music);
   const techniques = techniquesFor(input.config.useAvatar).map((t) => t.id);
   for (const { slotId, brief } of input.briefs) {
@@ -950,7 +951,8 @@ export function fakePlan(input: {
     return l.length ? l : library;
   };
   const rules = input.slotIds.map((_, i) => ruleFor(input.config, input.slotPosts?.[i] ?? 0));
-  const voices = pick(input.config.voices, input.libraries.voices);
+  const named = allowedVoices(input.config.voices, input.libraries.voices);
+  const voices = named.length ? named : allowedVoices([], input.libraries.voices);
   const music = pick(input.config.music, input.libraries.music);
   // Posts with a genre of their own don't count toward the mix.
   const mixed = genreSequence(input.config.genreMix, rules.filter((r) => !r?.genre).length);

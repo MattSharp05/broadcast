@@ -33,6 +33,7 @@ Run the script from the root of the broadcast repository (add the repository to 
      is `any,2d,any,any,any`. Leave it out when no rule was given.
    - Defaults: posts between 09:00 and 21:00, each video started 3 hours before it posts, and finished videos post
      by themselves once the plan is approved. Add `--wait-for-approval` if he wants to see each one first.
+   - "No voiceover", "just music" is `--music-only`. Carousels are always silent.
    - Topics, tone and tests go in `--rules`, in his words.
 4. **Check the schedule it prints** against what was asked: the number of posts, the days, the rule on each. Then run
    the same command without `--dry-run`. He asked for the routine, so there is no need to ask again unless the dry

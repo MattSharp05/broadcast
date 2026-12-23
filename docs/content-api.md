@@ -146,7 +146,7 @@ Matthew approves the plan on its page.
 | `max_parallel` | How many are made at once. Default 3. |
 | `approval` | `auto` (default: posts when ready, once the plan is approved) or `review`. |
 | `posts` | One rule per post of the day, in order: `{ "format": "video" \| "carousel", "look": "2d" \| "3d" \| "any", "styles": [], "genre": "", "note": "" }`, every field optional. A shorter list repeats. |
-| `styles`, `voices`, `music`, `genre_mix`, `references`, `rules` | As on the form; keys from `GET`. |
+| `styles`, `voices`, `music`, `genre_mix`, `references`, `rules` | As on the form; keys from `GET`. `"voices": ["none"]` makes videos with music and no voiceover (`--music-only`; ADR 0015). |
 | `template` | A saved template's name; what you send replaces its fields. |
 | `name`, `tags` | Optional. |
 | `dry_run` | `true`: answer with the schedule and save nothing. |

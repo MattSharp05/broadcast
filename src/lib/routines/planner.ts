@@ -30,6 +30,7 @@ import {
   updateSlot,
   type RoutineCtx,
 } from "./store";
+import { allowedVoices } from "@/lib/domain/factory/voice";
 
 /**
  * The planner (ADR 0009): one session per routine writes a brief for every slot. In the Sandbox
@@ -215,7 +216,9 @@ export async function plannerBrief(ctx: RoutineCtx, id: string) {
         label: s.label,
         suits: s.suits,
       })),
-      voices: pick(voices.data, config.voices).filter((v) => libraries.voices.includes(v.key)),
+      voices: (voices.data ?? []).filter((v) =>
+        allowedVoices(config.voices, libraries.voices).includes(v.key),
+      ),
       music: pick(music.data, config.music),
       // The verbal hook techniques a slot may use (video-editor hook-types.json; creator formulas
       // with an avatar). Rotate them: never twice in a row on one account, none on over a third.

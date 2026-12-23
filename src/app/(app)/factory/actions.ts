@@ -40,6 +40,7 @@ import {
 } from "@/lib/factory/studio";
 import type { NoteBox, NoteKind } from "@/lib/domain/factory/notes";
 import type { ScheduleTiming } from "@/lib/factory/schedule";
+import { NO_VOICE } from "@/lib/domain/factory/voice";
 
 /**
  * Content Factory actions. Server actions take whatever the browser sends: every input is checked.
@@ -200,6 +201,7 @@ export async function startFromPrompt(input: {
         .select("style, voice_key, music_key")
         .eq("workspace_id", ctx.workspaceId)
         .not("voice_key", "is", null)
+        .neq("voice_key", NO_VOICE)
         .order("created_at", { ascending: false })
         .limit(1)
         .maybeSingle(),

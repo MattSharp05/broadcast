@@ -8,6 +8,7 @@ import { currentWorkspace } from "@/lib/db/workspace";
 import { studioEstimate, type Studio } from "@/lib/domain/factory/avatar";
 import { FACE_MODELS, isSelectable } from "@/lib/domain/factory/models";
 import { signedUrlFor } from "@/lib/factory/assets";
+import { NO_VOICE } from "@/lib/domain/factory/voice";
 
 export const metadata: Metadata = { title: "Avatar studio · Content Factory · Broadcast" };
 export const dynamic = "force-dynamic";
@@ -34,7 +35,7 @@ export default async function AvatarPage({ params }: { params: Promise<{ id: str
       .eq("workspace_id", w.id)
       .order("created_at"),
     loadFactorySettings(db, w.id),
-    db.from("factory_voices").select("key, label").order("sort"),
+    db.from("factory_voices").select("key, label").neq("key", NO_VOICE).order("sort"),
   ]);
   if (avatar.error) fail("reading the avatar", avatar.error);
   if (!avatar.data) notFound();

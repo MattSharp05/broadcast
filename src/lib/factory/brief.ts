@@ -21,6 +21,7 @@ import { signedUrlFor } from "./assets";
 import type { EngineContext } from "./engine";
 import { faceModelFor } from "./engine";
 import { listVersions, notesOfBatch, openBatch } from "./studio";
+import { isMusicOnly } from "@/lib/domain/factory/voice";
 
 /** Version and crop links in the brief stay valid for 2 hours (a revise session's length). */
 const BRIEF_URL_TTL_S = 2 * 60 * 60;
@@ -160,16 +161,19 @@ export async function buildBrief(ctx: EngineContext, id: string) {
             status: model.status,
           }
         : null,
-      voice: voice.data
-        ? {
-            key: voice.data.key,
-            label: voice.data.label,
-            description: voice.data.description,
-            model: voice.data.model,
-            sample_url: abs(voice.data.sample_url),
-            credit: voice.data.credit,
-          }
-        : null,
+      // Music only (ADR 0015): nothing is spoken, so there is no voice to clone or credit.
+      voiceover: !carousel && !isMusicOnly(p.voice_key),
+      voice:
+        voice.data && !isMusicOnly(p.voice_key)
+          ? {
+              key: voice.data.key,
+              label: voice.data.label,
+              description: voice.data.description,
+              model: voice.data.model,
+              sample_url: abs(voice.data.sample_url),
+              credit: voice.data.credit,
+            }
+          : null,
       music: music.data
         ? {
             key: music.data.key,

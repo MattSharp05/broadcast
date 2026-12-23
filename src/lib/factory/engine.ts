@@ -85,6 +85,7 @@ export function missingForStart(p: ProductionRow): string | null {
   // An image carousel has no sound (ADR 0014).
   if (isCarouselFormat(p.format)) return null;
   if (!p.voice_key) return "Pick a voice.";
+  if (p.use_avatar && isMusicOnly(p.voice_key)) return NO_VOICE_WITH_AVATAR;
   if (!p.music_key) return "Pick a music track.";
   return null;
 }
@@ -178,6 +179,7 @@ function slugFor(p: ProductionRow): string {
 
 export { mintFactoryToken } from "./tokens";
 import { mintFactoryToken } from "./tokens";
+import { isMusicOnly, NO_VOICE_WITH_AVATAR } from "@/lib/domain/factory/voice";
 
 /** Runs one step: the fake runner in the Sandbox, else a routine fire (or a prompt to paste). */
 export async function fireStep(

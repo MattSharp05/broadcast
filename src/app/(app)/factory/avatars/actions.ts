@@ -30,6 +30,7 @@ import {
 import { checkBudget } from "@/lib/domain/factory/budget";
 import { assetPath, signAssetUpload, toRef } from "@/lib/factory/assets";
 import type { FactoryResult } from "../actions";
+import { NO_VOICE } from "@/lib/domain/factory/voice";
 
 /** The Avatar studio's actions (one avatar per account; references/avatar-profile.md). */
 
@@ -139,6 +140,7 @@ export async function runStudioStep(avatarId: unknown, step: unknown) {
         .from("factory_voices")
         .select("key, label, sample_url")
         .eq("paid", false)
+        .neq("key", NO_VOICE)
         .order("sort");
       if (voices.error) fail("reading the voices", voices.error);
       await saveStudio(ctx, aid, { ...a.studioData, voices: voices.data.slice(0, 3) });

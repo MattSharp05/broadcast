@@ -93,7 +93,8 @@ is the frame Matthew pointed at, as he saw it in the browser (JPEG).
 
 `voice.key` names a voice in video-editor's `lab/voice-picker/library/voices.json` (its reference
 clip and text); the session clones every line from that clip, so the video sounds like the sample.
-A new voice in `factory_voices` needs its reference clip added there under the same key.
+A new voice in `factory_voices` needs its reference clip added there under the same key. The key
+`none` is no voice at all: see Music only.
 
 `face_clips` lists the paid clips already made. **On any rework other than an avatar slot, reuse
 them and keep each avatar slot's audio exactly as it was**: the proxy returns the kept clip for a
@@ -133,6 +134,11 @@ film) and the optional `proxy` (a 720p MP4 ≤ 15 MB, also through `/assets`; a 
 version; `loudness_lufs` / `true_peak_db` come from `ffmpeg … ebur128` and feed the ready-to-post
 checks. Each render becomes a new numbered **version** (see below). Do **not** queue it: posting
 happens only from the dashboard.
+
+**Music only (ADR 0015).** When the brief's `video.voiceover` is `false` and `video.format` is `"video"`,
+nothing is spoken: `video.voice` is null, and the story is told by the picture and the on-screen text
+over `video.music`. In the script, each line's `text` is what the viewer reads. The render still needs
+its music, loudness fields and cover; there is no voice credit.
 
 **Carousels (ADR 0014).** When the brief's `video.format` is `"carousel"`, the result is images, not
 an MP4. `video.carousel` has the limits (2–20 JPEGs of one shape; make them 1080 × 1350). There is no
@@ -395,7 +401,8 @@ POST /api/routines/{id}/fail  {"message"} -> 204                       the routi
   `genre` from `genre_mix` when it has one (meet `genre_targets`, and spread genres out).
 - **Each slot's own rule wins** (ADR 0014): `format` (`video` or `carousel`), `styles` (the only ones
   allowed for that slot), `genre` when it isn't null, and `note`. A plan that breaks one is refused. A
-  carousel slot needs no `voice_key` or `music_key`; plan it as slides, one point each.
+  carousel slot needs no `voice_key` or `music_key`; plan it as slides, one point each. When the only
+  allowed voice is `none` (ADR 0015), use it: plan ideas that work with no one speaking.
 - **Never repeat an idea** from `past_videos` (made, or planned by another routine) or from
   another slot: the same title, or most words in common, is refused. `views_24h` shows what did
   well; lean on what worked without copying it.

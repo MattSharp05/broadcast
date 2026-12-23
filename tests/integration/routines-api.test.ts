@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { GET, POST } from "@/app/api/routines/route";
 import { createApiKey } from "@/lib/db/api-keys";
 import { WORKSPACE_IDS } from "@/lib/db/workspaces";
+import { buildBrief } from "@/lib/factory/brief";
 import { advanceRoutine } from "@/lib/routines/builder";
 import { approvePlan } from "@/lib/routines/planner";
 import { getSlots } from "@/lib/routines/store";
@@ -70,6 +71,46 @@ describe("POST /api/routines", () => {
     expect(body.schedule[0]).toMatchObject({ account: "@codingjourney", short_notice: true });
     expect(body.schedule.at(-1)).toMatchObject({ short_notice: false });
     expect(await count("routines")).toBe(before);
+  });
+
+  it("music only: every video has music and no voice, and the brief says so (ADR 0015)", async () => {
+    const res = await post({
+      ...FIVE,
+      days: 1,
+      voices: ["none"],
+      posts: [{}, { format: "carousel" }],
+    });
+    expect(res.status).toBe(201);
+    const { id } = (await res.json()) as Made;
+    const planned = await getSlots(admin, SANDBOX, id);
+    const videos = planned.filter((s) => s.postOfDay % 2 === 0);
+    expect(videos.length).toBeGreaterThan(0);
+    expect(new Set(videos.map((s) => s.brief?.voiceKey))).toEqual(new Set(["none"]));
+    expect(videos.every((s) => s.brief?.musicKey)).toBe(true);
+
+    await approvePlan(ctx, id);
+    await advanceRoutine(ctx, id);
+    const made = await admin
+      .from("productions")
+      .select("id, format, voice_key, music_key, status")
+      .eq("routine_id", id)
+      .eq("format", "video");
+    expect(made.data?.length).toBeGreaterThan(0);
+    for (const v of made.data ?? []) {
+      expect(v.voice_key).toBe("none");
+      expect(v.music_key).toBeTruthy();
+      expect(v.status).not.toBe("failed");
+    }
+    const brief = await buildBrief(ctx, made.data?.[0]?.id ?? "");
+    expect(brief.video).toMatchObject({ voiceover: false, voice: null });
+    expect(brief.video.music).toBeTruthy();
+  });
+
+  it("any voice never means no voice", async () => {
+    const res = await post({ ...FIVE, days: 1 });
+    const { id } = (await res.json()) as Made;
+    const slots = await getSlots(admin, SANDBOX, id);
+    expect(slots.some((s) => s.brief?.voiceKey === "none")).toBe(false);
   });
 
   it("makes the routine and plans it; nothing is made or posted before approval", async () => {

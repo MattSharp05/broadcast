@@ -115,6 +115,18 @@ export interface SocialProvider {
   refreshToken(account: ProviderAccount): Promise<TokenSet>;
   getProfile(account: ProviderAccount): Promise<Profile>;
   getPublishingQuota(account: ProviderAccount): Promise<PublishingQuota>;
+  /**
+   * An image carousel: one post of 2 to 20 slides, in order (ADR 0014). Like a Reel's container,
+   * nothing is public until publishContainer.
+   */
+  createCarouselContainer(
+    account: ProviderAccount,
+    input: {
+      slides: readonly { url: string; alt: string }[];
+      caption: string;
+      isAiGenerated?: boolean;
+    },
+  ): Promise<{ containerId: string }>;
   createReelContainer(
     account: ProviderAccount,
     input: {

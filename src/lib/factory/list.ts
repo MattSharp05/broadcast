@@ -3,6 +3,7 @@ import { nowFor } from "@/lib/clock";
 import { createAdminSupabase } from "@/lib/db/admin";
 import { fail } from "@/lib/db/factory";
 import { createServerSupabase } from "@/lib/db/server";
+import { parseSlides } from "@/lib/domain/carousel";
 import { VIDEOS_BUCKET } from "@/lib/db/videos";
 import { currentWorkspace } from "@/lib/db/workspace";
 import { STEP_LABELS } from "@/lib/domain/factory/steps";
@@ -28,6 +29,8 @@ export interface VideoCard {
   status: string;
   line: string;
   /** The newest version's proxy (or file), signed: its first frame is the thumbnail. */
+  /** An image carousel's thumbnail is an image, a video's its file. */
+  format: "video" | "carousel";
   thumbUrl: string | null;
   lastIntent: string | null;
   lastAgo: string;
@@ -93,7 +96,7 @@ export async function loadStudioList(): Promise<VideoCard[]> {
   const media = mediaIds.length
     ? await db
         .from("media_assets")
-        .select("id, storage_path")
+        .select("id, storage_path, slides")
         .eq("workspace_id", ws)
         .in("id", mediaIds)
     : { data: [], error: null };
@@ -113,7 +116,9 @@ export async function loadStudioList(): Promise<VideoCard[]> {
     return value.startsWith("/") || value.startsWith("https://") ? value : null;
   };
   const handle = new Map((accounts.data ?? []).map((a) => [a.id, a.handle]));
-  const mediaPath = new Map(media.data.map((m) => [m.id, m.storage_path]));
+  const mediaPath = new Map(
+    media.data.map((m) => [m.id, parseSlides(m.slides)?.[0]?.path ?? m.storage_path]),
+  );
   const postOf = new Map(posts.data.map((p) => [p.id, p]));
 
   const cards = await Promise.all(
@@ -151,6 +156,7 @@ export async function loadStudioList(): Promise<VideoCard[]> {
         handle: p.account_id ? (handle.get(p.account_id) ?? null) : null,
         status: p.status,
         line: cardLine(facts),
+        format: p.format === "carousel" ? ("carousel" as const) : ("video" as const),
         thumbUrl: newest
           ? await sign(
               newest.proxy_path ?? (newest.media_id ? mediaPath.get(newest.media_id) : null),

@@ -53,6 +53,11 @@ export interface FixtureContainer {
   isAiGenerated: string | null;
   /** `cover_url` as sent (BC-43), null when absent. */
   coverUrl: string | null;
+  /** A carousel slide's image; null for anything else. */
+  imageUrl: string | null;
+  altText: string | null;
+  /** A carousel's slides, in order. */
+  children: string[];
   checks: number;
   /** Set once published. */
   mediaId: string | null;
@@ -177,7 +182,20 @@ export function createPublishFixture(opts: PublishFixtureOptions = {}): PublishF
       const form = new URLSearchParams(await request.text());
       if (!token(request, form)) return unauthorized();
       calls.create += 1;
-      if (!form.get("video_url")) {
+      // A slide, or the carousel made from slides that exist (Instagram refuses unknown children).
+      const slide = form.get("is_carousel_item") === "true" && !!form.get("image_url");
+      const children = (form.get("children") ?? "").split(",").filter(Boolean);
+      const carousel =
+        form.get("media_type") === "CAROUSEL" &&
+        children.length >= 2 &&
+        children.every((c) => containers.get(c)?.imageUrl);
+      if (slide && form.get("is_ai_generated")) {
+        return HttpResponse.json(
+          { error: { message: "is_ai_generated isn't for carousel items", code: 100 } },
+          { status: 400 },
+        );
+      }
+      if (!slide && !carousel && !form.get("video_url")) {
         return HttpResponse.json(
           { error: { message: "video_url missing", code: 100 } },
           { status: 400 },
@@ -193,6 +211,9 @@ export function createPublishFixture(opts: PublishFixtureOptions = {}): PublishF
         shareToFeed: form.get("share_to_feed"),
         isAiGenerated: form.get("is_ai_generated"),
         coverUrl: form.get("cover_url"),
+        imageUrl: form.get("image_url"),
+        altText: form.get("alt_text"),
+        children,
         checks: 0,
         mediaId: null,
       });

@@ -14,6 +14,7 @@ import { faceModel, isSelectable } from "@/lib/domain/factory/models";
 import { isReworkTarget } from "@/lib/domain/factory/rework";
 import { isStep, parseModes } from "@/lib/domain/factory/steps";
 import { STYLE_PACKS, stylePack } from "@/lib/domain/factory/styles";
+import { type ContentFormat } from "@/lib/domain/carousel";
 import { cleanGenre } from "@/lib/domain/genres";
 import { cleanTags } from "@/lib/domain/tags";
 import {
@@ -229,6 +230,8 @@ export async function startFromPrompt(input: {
 }
 
 export interface VideoPatch {
+  /** A video or an image carousel; set before it starts. */
+  format?: ContentFormat;
   title?: string;
   idea?: string;
   style?: string;
@@ -271,6 +274,15 @@ export async function saveVideo(id: unknown, patch: VideoPatch) {
       // Picking a style decides it: nothing left to compare.
       update.compare_styles = false;
     }
+    if (typeof raw.format === "string") {
+      if (raw.format !== "video" && raw.format !== "carousel")
+        throw new FactoryError("bad_format", "Unknown kind of post.");
+      if (started && raw.format !== p.format)
+        throw new FactoryError("started", "The kind of post is set once production has started.");
+      update.format = raw.format;
+      // A carousel is silent and has no avatar.
+      if (raw.format === "carousel") Object.assign(update, { use_avatar: false, avatar_id: null });
+    }
     if (typeof raw.compareStyles === "boolean") {
       if (started && raw.compareStyles !== p.compare_styles)
         throw new FactoryError("started", "Comparing styles is set before the video starts.");
@@ -288,6 +300,8 @@ export async function saveVideo(id: unknown, patch: VideoPatch) {
     if (typeof raw.useAvatar === "boolean") {
       if (started && raw.useAvatar !== p.use_avatar)
         throw new FactoryError("started", "The avatar choice is set once the video has started.");
+      if (raw.useAvatar && p.format === "carousel")
+        throw new FactoryError("bad_format", "An image carousel has no avatar.");
       update.use_avatar = raw.useAvatar;
       if (!raw.useAvatar) update.avatar_id = null;
     }

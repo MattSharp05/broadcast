@@ -19,11 +19,13 @@ import {
   parseReview,
   isLate,
   postTimeFor,
+  ruleFor,
   routineFinished,
   slotsToStart,
   type SlotStatus,
 } from "@/lib/domain/routines";
 import { cleanTags } from "@/lib/domain/tags";
+import { isCarouselFormat } from "@/lib/domain/carousel";
 import { parseRef } from "@/lib/factory/assets";
 import { redoFrom, startProduction, type EngineContext } from "@/lib/factory/engine";
 import { scheduleVersion } from "@/lib/factory/schedule";
@@ -101,7 +103,11 @@ async function startSlot(
     return;
   }
   const config = parseConfig(r.config);
-  const brand = b.voiceKey ? null : await brandOfAccount(ctx.db, ws, slot.accountId);
+  const format = ruleFor(config, slot.postOfDay)?.format ?? "video";
+  // A carousel is silent and has no avatar.
+  const isVideo = format === "video";
+  const useAvatar = isVideo && config.useAvatar;
+  const brand = b.voiceKey || !isVideo ? null : await brandOfAccount(ctx.db, ws, slot.accountId);
   const { data, error } = await ctx.db
     .from("productions")
     .insert({
@@ -111,10 +117,11 @@ async function startSlot(
       genre: b.genre,
       style: b.style,
       compare_styles: false,
-      voice_key: defaultVoice(b.voiceKey, brand),
-      music_key: b.musicKey,
-      use_avatar: config.useAvatar,
-      avatar_id: config.useAvatar ? config.avatarId : null,
+      format,
+      voice_key: isVideo ? defaultVoice(b.voiceKey, brand) : null,
+      music_key: isVideo ? b.musicKey : null,
+      use_avatar: useAvatar,
+      avatar_id: useAvatar ? config.avatarId : null,
       account_id: slot.accountId,
       tags: cleanTags(r.tags),
       routine_id: r.id,
@@ -299,9 +306,11 @@ async function advanceBuild(
     const caption = withCredits(extras.caption ?? p.caption ?? p.title, credits);
     await savePack(ctx, p.id, version.id, { caption, hashtags: extras.hashtags });
     // No usable cover is no reason to hold the video back: Instagram then picks a frame.
-    const covered = await placeCover(ctx, p.id, version.id, extras.cover);
+    // A carousel's cover is its first image.
+    const carousel = isCarouselFormat(p.format);
+    const covered = !carousel && (await placeCover(ctx, p.id, version.id, extras.cover));
     if (covered) await saveCover(ctx, p.id, version.id, extras.coverTs);
-    else
+    else if (!carousel)
       await logEvent(ctx, p.id, {
         actor: "system",
         intent: "No cover came with the render: Instagram will pick the frame.",

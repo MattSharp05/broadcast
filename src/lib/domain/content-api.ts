@@ -1,4 +1,5 @@
 import { parseNowParam } from "@/lib/clock";
+import { slideSizesIssue } from "./carousel";
 import { MAX_CAPTION_LENGTH, localInputToUtc, type ContentTiming } from "./content";
 
 /**
@@ -59,13 +60,30 @@ export function parseJsonBody(text: string): Parsed<Record<string, unknown>> {
 }
 
 export interface UploadRequest {
+  /** An image carousel: each slide's size, in order. Null for a video. */
+  slides: number[] | null;
   fileName: string;
   contentType: string;
   bytes: number;
 }
 
-/** `POST /api/content/uploads`: `{ file_name, bytes, content_type? }`. */
+/** `POST /api/content/uploads`: `{ file_name, bytes, content_type? }` or `{ slides: [{ bytes }] }`. */
 export function parseUploadRequest(body: Record<string, unknown>): Parsed<UploadRequest> {
+  if (body.slides !== undefined) {
+    const list = Array.isArray(body.slides) ? (body.slides as unknown[]) : [];
+    const sizes = list.map((s) => (isRecord(s) ? s.bytes : s));
+    const issue = slideSizesIssue(sizes);
+    if (issue) return { ok: false, problem: problem(422, "invalid_slides", issue) };
+    return {
+      ok: true,
+      value: {
+        fileName: "carousel",
+        contentType: "image/jpeg",
+        bytes: 0,
+        slides: sizes as number[],
+      },
+    };
+  }
   const fileName = typeof body.file_name === "string" ? body.file_name.trim() : "";
   const bytes = body.bytes;
   if (!fileName || fileName.length > 255) {
@@ -79,7 +97,7 @@ export function parseUploadRequest(body: Record<string, unknown>): Parsed<Upload
   }
   return {
     ok: true,
-    value: { fileName, contentType: body.content_type ?? "", bytes },
+    value: { fileName, contentType: body.content_type ?? "", bytes, slides: null },
   };
 }
 
@@ -91,6 +109,8 @@ export interface ContentRequest {
   caption: string;
   accounts: AccountRef[];
   timing: ContentTiming;
+  /** A carousel's alt texts, in slide order ("" where there is none). */
+  altTexts: string[];
 }
 
 /** "trip.app", "@Trip.App" or an account id. Null when it's neither. */
@@ -130,6 +150,9 @@ export function parseContentRequest(
       ),
     };
   }
+  const altTexts = body.alt_texts ?? [];
+  if (!Array.isArray(altTexts) || altTexts.some((a) => typeof a !== "string"))
+    return bad("`alt_texts` must be a list of strings, one per slide.");
   const list = body.accounts;
   if (!Array.isArray(list) || list.length === 0) {
     return bad('Choose at least one account to post to: `accounts: ["handle"]`.');
@@ -162,7 +185,13 @@ export function parseContentRequest(
 
   return {
     ok: true,
-    value: { uploadId: uploadId.toLowerCase(), caption: caption.trim(), accounts, timing },
+    value: {
+      uploadId: uploadId.toLowerCase(),
+      caption: caption.trim(),
+      accounts,
+      timing,
+      altTexts: altTexts as string[],
+    },
   };
 }
 

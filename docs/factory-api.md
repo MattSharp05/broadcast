@@ -134,6 +134,13 @@ version; `loudness_lufs` / `true_peak_db` come from `ffmpeg … ebur128` and fee
 checks. Each render becomes a new numbered **version** (see below). Do **not** queue it: posting
 happens only from the dashboard.
 
+**Carousels (ADR 0014).** When the brief's `video.format` is `"carousel"`, the result is images, not
+an MP4. `video.carousel` has the limits (2–20 JPEGs of one shape; make them 1080 × 1350). There is no
+voice, music, avatar or cover. Upload each image through `/assets` (`image/jpeg`) and send the
+render checkpoint with `"slides": [{"url": "<path from /assets>", "alt": "what it shows"}]` in posting
+order, instead of `upload`, `proxy`, `duration_s` and the loudness fields; `git_sha` stays required.
+`POST /versions` takes the same `slides`. In the script, each line is one slide's text.
+
 ### Version reports (BC-54, playbook Ch 2, 6, 8, 9)
 The render checkpoint's `output` and `POST /versions` both take these optional fields. Broadcast
 keeps them **per version** (they never change after), shows pass/warn/fail chips on each version
@@ -370,7 +377,8 @@ GET  /api/routines/{id}/brief
                   "references":[{"url","note"}],"rules","use_avatar","genre_mix":[{"genre","weight"}],
                   "genre_targets":{"brainteaser":8,"explainer":12}},
       "accounts": [{"id","handle","description","tags"}],
-      "slots": [{"id","position","account","post_at"}],
+      "slots": [{"id","position","account","post_at",
+                 "post_of_day","format","styles":["…"],"genre","note"}],
       "allowed": {"styles":[{"key","label","suits"}],"voices":[{"key","label","description"}],
                   "music":[{"key","title","artist","mood","bpm"}],
                   "hook_techniques":[{"id","name","about"}],
@@ -385,6 +393,9 @@ POST /api/routines/{id}/fail  {"message"} -> 204                       the routi
 
 - One brief per slot, every slot. `style`, `voice_key` and `music_key` must come from `allowed`;
   `genre` from `genre_mix` when it has one (meet `genre_targets`, and spread genres out).
+- **Each slot's own rule wins** (ADR 0014): `format` (`video` or `carousel`), `styles` (the only ones
+  allowed for that slot), `genre` when it isn't null, and `note`. A plan that breaks one is refused. A
+  carousel slot needs no `voice_key` or `music_key`; plan it as slides, one point each.
 - **Never repeat an idea** from `past_videos` (made, or planned by another routine) or from
   another slot: the same title, or most words in common, is refused. `views_24h` shows what did
   well; lean on what worked without copying it.

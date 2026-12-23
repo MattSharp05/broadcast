@@ -386,3 +386,63 @@ describe("queue positions", () => {
     expect(data?.map((p) => p.queue_position)).toEqual([0, 1, 2, 3]);
   });
 });
+
+describe("image carousels (ADR 0014)", () => {
+  const image = (name: string) =>
+    new Uint8Array(readFileSync(join(process.cwd(), "tests/fixtures/image", name)));
+
+  async function uploadSlides(names: string[], put = names.length): Promise<string> {
+    const files = names.map(image);
+    const res = await askUpload(sandboxKey, { slides: files.map((f) => ({ bytes: f.length })) });
+    expect(res.status).toBe(201);
+    const ticket = (await res.json()) as { upload_id: string; upload_urls: string[] };
+    expect(ticket.upload_urls).toHaveLength(names.length);
+    for (const [i, file] of files.slice(0, put).entries()) {
+      const sent = await fetch(ticket.upload_urls[i] ?? "", {
+        method: "PUT",
+        body: file,
+        headers: { "content-type": "image/jpeg" },
+      });
+      expect(sent.status).toBe(200);
+    }
+    return ticket.upload_id;
+  }
+
+  it("queues a carousel with its slides in order, and publishes nothing", async () => {
+    const id = await uploadSlides(["slide-3.jpg", "slide-3.jpg", "slide-3.jpg"]);
+    const res = await queue(sandboxKey, {
+      upload_id: id,
+      accounts: [HANDLE],
+      caption: "Three slides",
+      alt_texts: ["First"],
+    });
+    expect(res.status).toBe(201);
+    const body = (await res.json()) as { media_id: string };
+    const media = await admin
+      .from("media_assets")
+      .select("storage_path, thumbnail_path, duration_s, width, height, slides")
+      .eq("id", body.media_id)
+      .single();
+    expect(media.data).toMatchObject({ duration_s: null, width: 1080, height: 1350 });
+    const slides = media.data?.slides as { path: string; alt: string }[];
+    expect(slides.map((s) => s.alt)).toEqual(["First", "", ""]);
+    expect(slides[0]?.path).toBe(media.data?.storage_path);
+    expect(slides.map((s) => s.path.slice(-6))).toEqual(["01.jpg", "02.jpg", "03.jpg"]);
+    expect(await fakeContainers()).toBe(0);
+    // One queue per upload.
+    expect((await queue(sandboxKey, { upload_id: id, accounts: [HANDLE] })).status).toBe(409);
+  });
+
+  it("a slide that hasn't arrived can be sent and tried again; mixed shapes are refused for good", async () => {
+    const id = await uploadSlides(["slide-3.jpg", "slide-3.jpg"], 1);
+    for (let i = 0; i < 2; i++) {
+      const res = await queue(sandboxKey, { upload_id: id, accounts: [HANDLE] });
+      expect(res.status).toBe(409);
+      expect(await res.json()).toMatchObject({ error: "upload_missing" });
+    }
+    const mixed = await uploadSlides(["slide-3.jpg", "square.jpg"]);
+    const res = await queue(sandboxKey, { upload_id: mixed, accounts: [HANDLE] });
+    expect(res.status).toBe(422);
+    expect(await res.json()).toMatchObject({ error: "invalid_slides" });
+  });
+});

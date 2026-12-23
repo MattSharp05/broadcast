@@ -4,6 +4,8 @@
  * anything is built; each slot's video starts `leadMinutes` before it posts.
  */
 import { cleanGenre } from "./genres";
+import { isCarouselFormat, type ContentFormat } from "./carousel";
+import { stylesWithLook, styleLook, type StyleLook } from "./factory/looks";
 import { hookLengthIssue, techniqueRotationIssues, techniquesFor } from "./factory/hook-types";
 import { STRUCTURE_IDS, structureRotationIssues } from "./factory/structures";
 import { parseSlotTime } from "./slot-time";
@@ -22,6 +24,26 @@ export interface GenreShare {
   weight: number;
 }
 
+/** What one post of the day must be ("the second video of the 5 is 2D"). */
+export interface PostRule {
+  format: ContentFormat;
+  look: StyleLook | "any";
+  /** Style keys for this post; empty: the routine's styles that have this look. */
+  styles: string[];
+  /** The genre of this post; null: from the routine's mix. */
+  genre: string | null;
+  /** Free text for the planner about this post only. */
+  note: string;
+}
+
+export const ANY_POST: PostRule = {
+  format: "video",
+  look: "any",
+  styles: [],
+  genre: null,
+  note: "",
+};
+
 /** The reusable part of a routine, saved as a template (routine_templates.config). */
 export interface RoutineConfig {
   references: RoutineReference[];
@@ -36,6 +58,11 @@ export interface RoutineConfig {
   avatarId: string | null;
   /** Free text for the planner: tone, topics, experiments ("test three hooks"). */
   rules: string;
+  /**
+   * A rule for each post of the day, in order; the day's posts go through it again when it is
+   * shorter than the day. Empty: every post is a video within the choices above.
+   */
+  pattern: PostRule[];
 }
 
 export const EMPTY_CONFIG: RoutineConfig = {
@@ -47,6 +74,7 @@ export const EMPTY_CONFIG: RoutineConfig = {
   useAvatar: false,
   avatarId: null,
   rules: "",
+  pattern: [],
 };
 
 export const RULES_MAX = 4000;
@@ -69,6 +97,57 @@ function isUrl(value: string): boolean {
   } catch {
     return false;
   }
+}
+
+function parseRule(value: unknown): PostRule {
+  if (!value || typeof value !== "object") return { ...ANY_POST };
+  const v = value as Record<string, unknown>;
+  const look = v.look === "2d" || v.look === "3d" ? v.look : "any";
+  return {
+    format: isCarouselFormat(v.format) ? "carousel" : "video",
+    look,
+    styles: strings(v.styles).filter((s) => look === "any" || styleLook(s) === look),
+    genre: cleanGenre(typeof v.genre === "string" ? v.genre : null),
+    note: typeof v.note === "string" ? v.note.trim().slice(0, NOTE_MAX) : "",
+  };
+}
+
+/** The rule for the `postOfDay`-th post (0-based) of a day, or null when the routine has none. */
+export function ruleFor(config: Pick<RoutineConfig, "pattern">, postOfDay: number) {
+  const n = config.pattern.length;
+  return n ? (config.pattern[postOfDay % n] ?? null) : null;
+}
+
+/** What a rule asks for, in a few words: "3D carousel, explainer". */
+export function ruleLabel(
+  rule: PostRule | null,
+  styleName: (key: string) => string = (k) => k,
+): string {
+  if (!rule) return "Any video";
+  const kind = rule.format === "carousel" ? "carousel" : "video";
+  const parts = [
+    rule.look === "any" ? `Any ${kind}` : `${rule.look.toUpperCase()} ${kind}`,
+    ...(rule.styles.length ? [rule.styles.map(styleName).join(" or ")] : []),
+    ...(rule.genre ? [rule.genre] : []),
+  ];
+  return parts.join(", ");
+}
+
+/**
+ * The styles a post may use: its rule's own list, else the routine's styles with the rule's look,
+ * else (the routine ticked none of that look) any style with it.
+ */
+export function allowedStyles(
+  config: Pick<RoutineConfig, "styles">,
+  rule: PostRule | null,
+  library: readonly string[],
+): string[] {
+  const own = (rule?.styles ?? []).filter((s) => library.includes(s));
+  if (own.length) return own;
+  const base = config.styles.length ? config.styles.filter((s) => library.includes(s)) : library;
+  if (!rule || rule.look === "any") return [...base];
+  const matching = stylesWithLook(base, rule.look);
+  return matching.length ? matching : stylesWithLook(library, rule.look);
 }
 
 /** A stored or submitted config, tidied: unknown fields dropped, every list bounded. */
@@ -112,6 +191,7 @@ export function parseConfig(value: unknown): RoutineConfig {
     useAvatar: v.useAvatar === true,
     avatarId: typeof v.avatarId === "string" && v.avatarId ? v.avatarId : null,
     rules: typeof v.rules === "string" ? v.rules.trim().slice(0, RULES_MAX) : "",
+    pattern: Array.isArray(v.pattern) ? v.pattern.slice(0, QUOTA_PER_DAY).map(parseRule) : [],
   };
 }
 
@@ -138,6 +218,8 @@ export interface PlannedSlot {
   position: number;
   postAt: Date;
   buildAt: Date;
+  /** Which post of its local day this is on its account; 0 is the day's first. */
+  postOfDay: number;
 }
 
 export const POSTS_PER_DAY_MAX = 48;
@@ -206,25 +288,26 @@ export function layoutSlots(input: ScheduleInput): PlannedSlot[] {
     const m = Math.round((w.from + i * step) / ROUND_MIN) * ROUND_MIN;
     if (m < w.to && !offsets.includes(m)) offsets.push(m);
   }
-  const times: Date[] = [];
+  const times: { t: Date; postOfDay: number }[] = [];
   let day: LocalDate = toLocalDate(input.startsAt, input.timezone);
   const lastDay = toLocalDate(input.endsAt, input.timezone);
   for (let guard = 0; guard < 400; guard++) {
-    for (const m of offsets) {
+    for (const [postOfDay, m] of offsets.entries()) {
       const t = zonedTimeToUtc(day, m, input.timezone);
-      if (t >= input.startsAt && t < input.endsAt) times.push(t);
+      if (t >= input.startsAt && t < input.endsAt) times.push({ t, postOfDay });
     }
     if (day.year === lastDay.year && day.month === lastDay.month && day.day === lastDay.day) break;
     day = addDays(day, 1);
   }
   const out: PlannedSlot[] = [];
-  for (const t of times) {
+  for (const { t, postOfDay } of times) {
     for (const accountId of input.accountIds) {
       out.push({
         accountId,
         position: out.length + 1,
         postAt: t,
         buildAt: new Date(t.getTime() - input.leadMinutes * 60_000),
+        postOfDay,
       });
     }
   }
@@ -415,7 +498,7 @@ export function parseBrief(value: unknown): SlotBrief | null {
 export function planIssues(input: {
   slotIds: readonly string[];
   /** Each slot's account and order, for the technique and structure rotation. */
-  slots?: readonly { id: string; accountId: string; position: number }[];
+  slots?: readonly { id: string; accountId: string; position: number; postOfDay?: number }[];
   briefs: readonly { slotId: string; brief: SlotBrief | null }[];
   config: RoutineConfig;
   libraries: PlanLibraries;
@@ -427,7 +510,9 @@ export function planIssues(input: {
   const accepted: PastIdea[] = [];
   const allowed = (list: readonly string[], library: readonly string[]) =>
     list.length ? list.filter((k) => library.includes(k)) : library;
-  const styles = allowed(input.config.styles, input.libraries.styles);
+  const ruleOf = new Map(
+    (input.slots ?? []).map((s) => [s.id, ruleFor(input.config, s.postOfDay ?? 0)]),
+  );
   const voices = allowed(input.config.voices, input.libraries.voices);
   const music = allowed(input.config.music, input.libraries.music);
   const techniques = techniquesFor(input.config.useAvatar).map((t) => t.id);
@@ -451,17 +536,21 @@ export function planIssues(input: {
         slotId,
         message: "idea must say what the video shows (20 characters or more).",
       });
+    const rule = ruleOf.get(slotId) ?? null;
+    // A carousel has no sound: its voice and music are ignored.
+    const silent = rule?.format === "carousel";
+    const styles = allowedStyles(input.config, rule, input.libraries.styles);
     if (!styles.includes(brief.style))
       issues.push({
         slotId,
-        message: `style "${brief.style}" isn't allowed. Use one of: ${styles.join(", ")}.`,
+        message: `style "${brief.style}" isn't allowed${rule ? " for this post of the day" : ""}. Use one of: ${styles.join(", ")}.`,
       });
-    if (!voices.includes(brief.voiceKey))
+    if (!silent && !voices.includes(brief.voiceKey))
       issues.push({
         slotId,
         message: `voice_key "${brief.voiceKey}" isn't allowed. Use one of: ${voices.join(", ")}.`,
       });
-    if (!music.includes(brief.musicKey))
+    if (!silent && !music.includes(brief.musicKey))
       issues.push({
         slotId,
         message: `music_key "${brief.musicKey}" isn't allowed. Use one of: ${music.join(", ")}.`,
@@ -488,7 +577,10 @@ export function planIssues(input: {
         slotId,
         message: `structure "${brief.structure}" isn't allowed. Use one of: ${STRUCTURE_IDS.join(", ")}.`,
       });
-    if (
+    if (rule?.genre) {
+      if (brief.genre !== rule.genre)
+        issues.push({ slotId, message: `genre must be "${rule.genre}" for this post of the day.` });
+    } else if (
       input.config.genreMix.length &&
       brief.genre &&
       !input.config.genreMix.some((g) => g.genre === brief.genre)
@@ -847,6 +939,8 @@ export function fakePlan(input: {
   slotIds: readonly string[];
   /** Each slot's account, in the same order as `slotIds` (so structures rotate per account). */
   slotAccounts?: readonly string[];
+  /** Each slot's post of the day, in the same order (for the routine's rule per post). */
+  slotPosts?: readonly number[];
   config: RoutineConfig;
   libraries: PlanLibraries;
   past: readonly PastIdea[];
@@ -855,10 +949,14 @@ export function fakePlan(input: {
     const l = list.length ? list.filter((k) => library.includes(k)) : library;
     return l.length ? l : library;
   };
-  const styles = pick(input.config.styles, input.libraries.styles);
+  const rules = input.slotIds.map((_, i) => ruleFor(input.config, input.slotPosts?.[i] ?? 0));
   const voices = pick(input.config.voices, input.libraries.voices);
   const music = pick(input.config.music, input.libraries.music);
-  const genres = genreSequence(input.config.genreMix, input.slotIds.length);
+  // Posts with a genre of their own don't count toward the mix.
+  const mixed = genreSequence(input.config.genreMix, rules.filter((r) => !r?.genre).length);
+  let nextMixed = 0;
+  const genres = rules.map((r) => r?.genre ?? mixed[nextMixed++] ?? null);
+  const styleTurns = new Map<string, number>();
   const used: PastIdea[] = [...input.past];
   const counters = new Map<string, number>();
   const structureTurns = new Map<string, number>();
@@ -873,6 +971,11 @@ export function fakePlan(input: {
       title = `${chosen.title} (part ${Math.floor(n / bank.length) + 2})`;
     }
     counters.set(genre ?? "", n + 1);
+    const rule = rules[i] ?? null;
+    const styles = allowedStyles(input.config, rule, input.libraries.styles);
+    const turn = styleTurns.get(styles.join()) ?? 0;
+    styleTurns.set(styles.join(), turn + 1);
+    const silent = rule?.format === "carousel";
     const brief: SlotBrief = {
       title: title ?? chosen.title,
       idea:
@@ -885,10 +988,10 @@ export function fakePlan(input: {
       // Consecutive slots get different structures; with the slots' accounts, each account's own
       // run never repeats one either.
       structure: fakeStructure(i, input.slotAccounts?.[i], structureTurns),
-      style: styles[i % styles.length] ?? "",
-      voiceKey: voices[i % voices.length] ?? "",
-      musicKey: music[i % music.length] ?? "",
-      notes: voices.length > 1 ? `Voice test: ${voices[i % voices.length]}.` : "",
+      style: styles[turn % styles.length] ?? "",
+      voiceKey: silent ? "" : (voices[i % voices.length] ?? ""),
+      musicKey: silent ? "" : (music[i % music.length] ?? ""),
+      notes: !silent && voices.length > 1 ? `Voice test: ${voices[i % voices.length]}.` : "",
     };
     used.push(brief);
     return { slotId, brief };
@@ -1048,4 +1151,10 @@ export function routineAbout(r: { templateDescription: string | null; rules: str
   if (out.trim()) return out.trim();
   const cut = rules.slice(0, ABOUT_MAX);
   return `${cut.slice(0, cut.lastIndexOf(" ") > 0 ? cut.lastIndexOf(" ") : ABOUT_MAX)}…`;
+}
+
+/** The same wall-clock time `days` local days later, whatever the clocks do in between. */
+export function daysLater(from: Date, days: number, timezone: string): Date {
+  const [h = 0, m = 0] = toLocalInput(from, timezone).slice(11).split(":").map(Number);
+  return zonedTimeToUtc(addDays(toLocalDate(from, timezone), days), h * 60 + m, timezone);
 }

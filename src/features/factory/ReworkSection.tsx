@@ -13,6 +13,7 @@ import {
   type ReworkTarget,
   type ScriptLine,
 } from "@/lib/domain/factory/rework";
+import { sectionTitle } from "./sections";
 import styles from "./factory.module.css";
 
 type Run = <T>(
@@ -34,7 +35,9 @@ export function ReworkSection({
   run: Run;
   pending: boolean;
 }) {
-  const [target, setTarget] = useState<ReworkTarget>("voice");
+  const [target, setTarget] = useState<ReworkTarget>(
+    video.format === "carousel" ? "script_line" : "voice",
+  );
   const [ref, setRef] = useState("");
   const [note, setNote] = useState("");
   const lines = (video.script as { lines?: ScriptLine[] } | null)?.lines ?? [];
@@ -48,14 +51,16 @@ export function ReworkSection({
   const started = video.status !== "draft";
   const canRework = started && video.status !== "scheduled";
   const targets = (Object.keys(REWORK_LABELS) as ReworkTarget[]).filter(
-    (t) => t !== "avatar_slot" || video.useAvatar,
+    (t) =>
+      (t !== "avatar_slot" || video.useAvatar) &&
+      (video.format === "video" || (t !== "voice" && t !== "music")),
   );
   const keptClips = video.jobs.filter((j) => j.status === "completed").length;
 
   return (
     <section id="rework" className={styles.section} aria-labelledby="rework-h">
       <div className={styles.sectionHead}>
-        <h2 id="rework-h">7. Rework</h2>
+        <h2 id="rework-h">{sectionTitle("rework", video.format)}</h2>
       </div>
       {!started ? (
         <p className={styles.help}>

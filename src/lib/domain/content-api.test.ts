@@ -35,7 +35,7 @@ describe("parseUploadRequest", () => {
   it("takes a name, a size and an optional type", () => {
     expect(parseUploadRequest({ file_name: " render.mp4 ", bytes: 1000 })).toEqual({
       ok: true,
-      value: { fileName: "render.mp4", contentType: "", bytes: 1000 },
+      value: { fileName: "render.mp4", contentType: "", bytes: 1000, slides: null },
     });
     expect(
       parseUploadRequest({ file_name: "a.mov", bytes: 5, content_type: "video/quicktime" }),
@@ -95,6 +95,7 @@ describe("parseContentRequest", () => {
         caption: "",
         accounts: [{ kind: "handle", handle: "trip.app" }],
         timing: { kind: "queue" },
+        altTexts: [],
       },
     });
   });
@@ -144,5 +145,28 @@ describe("parseContentRequest", () => {
     if (parsed.ok) return;
     expect(parsed.problem.status).toBe(400);
     expect(parsed.problem.message).toContain(words);
+  });
+});
+
+describe("carousel uploads", () => {
+  it("takes the slides' sizes, 2 to 20 of them", () => {
+    expect(parseUploadRequest({ slides: [{ bytes: 10 }, { bytes: 20 }] })).toEqual({
+      ok: true,
+      value: { fileName: "carousel", contentType: "image/jpeg", bytes: 0, slides: [10, 20] },
+    });
+    for (const slides of [[{ bytes: 10 }], "x", [{ bytes: 1 }, {}], [{ bytes: 1 }, { bytes: 9e9 }]])
+      expect(parseUploadRequest({ slides })).toMatchObject({
+        ok: false,
+        problem: { status: 422, error: "invalid_slides" },
+      });
+  });
+
+  it("takes alt texts as strings only", () => {
+    const body = { upload_id: UPLOAD, accounts: ["trip.app"] };
+    expect(content({ ...body, alt_texts: ["a", ""] })).toMatchObject({
+      ok: true,
+      value: { altTexts: ["a", ""] },
+    });
+    expect(content({ ...body, alt_texts: [1] }).ok).toBe(false);
   });
 });

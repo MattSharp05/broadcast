@@ -363,3 +363,9 @@ rect.missing {
   stroke: var(--line-2);
   stroke-dasharray: 3 4;
 }
+
+.routine {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}

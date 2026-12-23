@@ -12,6 +12,7 @@ import { Button } from "@/components/Button";
 import { TextArea } from "@/components/TextArea";
 import type { ProductionPage } from "@/lib/db/factory-page";
 import { STYLE_PACKS, stylePack } from "@/lib/domain/factory/styles";
+import { sectionTitle } from "./sections";
 import styles from "./factory.module.css";
 
 interface ComparedFrame {
@@ -49,7 +50,7 @@ export function StyleSection({
   return (
     <section id="style" className={styles.section} aria-labelledby="style-h">
       <div className={styles.sectionHead}>
-        <h2 id="style-h">2. Style</h2>
+        <h2 id="style-h">{sectionTitle("style", video.format)}</h2>
         <span className={styles.meta}>The animated-video style packs</span>
       </div>
 

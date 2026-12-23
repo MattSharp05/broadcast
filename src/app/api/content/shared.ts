@@ -23,6 +23,16 @@ export const SERVER_ERROR: ApiProblem = {
 };
 
 /**
+ * The key as `Authorization: Bearer <key>` or `X-Api-Key: <key>`. The second exists for keys kept as
+ * a network secret in a Claude environment, which adds the header to every request to this site: in
+ * `Authorization` it would replace the Content Factory sessions' own tokens (ADR 0014).
+ */
+export function apiKeyHeader(request: NextRequest): string | null {
+  const key = request.headers.get("x-api-key")?.trim();
+  return request.headers.get("authorization") ?? (key ? `Bearer ${key}` : null);
+}
+
+/**
  * The request's API key and JSON body, or the response that refuses it. The key is checked first,
  * so nothing about the body is revealed to a caller without one.
  */
@@ -33,7 +43,7 @@ export async function authorizedBody(
   | { ok: false; response: NextResponse }
 > {
   const admin = createAdminSupabase();
-  const auth = await authenticateApiKey(admin, request.headers.get("authorization"));
+  const auth = await authenticateApiKey(admin, apiKeyHeader(request));
   if (!auth) {
     return {
       ok: false,

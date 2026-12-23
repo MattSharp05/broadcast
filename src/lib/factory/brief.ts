@@ -11,10 +11,11 @@ import {
   loadFactorySettings,
   spendSoFar,
 } from "@/lib/db/factory";
+import { CAROUSEL, isCarouselFormat, parseSlides, type Slide } from "@/lib/domain/carousel";
 import { capsFor, checkBudget } from "@/lib/domain/factory/budget";
 import { faceModel } from "@/lib/domain/factory/models";
 import { STYLE_PACKS } from "@/lib/domain/factory/styles";
-import { parseConfig } from "@/lib/domain/routines";
+import { parseConfig, ruleFor } from "@/lib/domain/routines";
 import { VIDEOS_BUCKET } from "@/lib/db/videos";
 import { signedUrlFor } from "./assets";
 import type { EngineContext } from "./engine";
@@ -69,6 +70,7 @@ export async function buildBrief(ctx: EngineContext, id: string) {
         : Promise.resolve({ data: null }),
       brandOfAccount(ctx.db, ws, p.account_id),
     ]);
+  const carousel = isCarouselFormat(p.format);
   const caps = capsFor(settings.caps, avatarCap(avatar));
   const modelKey = p.use_avatar ? await faceModelFor(ctx, p) : null;
   const model = faceModel(modelKey);
@@ -89,20 +91,33 @@ export async function buildBrief(ctx: EngineContext, id: string) {
     return abs(value);
   };
   const mediaPaths = new Map<string, string>();
+  const slidesOf = new Map<string, Slide[]>();
   const mediaIds = versions.map((v) => v.media_id).filter((m): m is string => Boolean(m));
   if (mediaIds.length) {
     const { data } = await ctx.db
       .from("media_assets")
-      .select("id, storage_path")
+      .select("id, storage_path, slides")
       .eq("workspace_id", ws)
       .in("id", mediaIds);
-    for (const m of data ?? []) mediaPaths.set(m.id, m.storage_path);
+    for (const m of data ?? []) {
+      mediaPaths.set(m.id, m.storage_path);
+      const slides = parseSlides(m.slides);
+      if (slides) slidesOf.set(m.id, slides);
+    }
   }
+  const signSlides = async (mediaId: string | null) => {
+    const slides = mediaId ? slidesOf.get(mediaId) : undefined;
+    return slides
+      ? Promise.all(slides.map(async (s) => ({ url: await sign(s.path), alt: s.alt })))
+      : null;
+  };
   const versionList = await Promise.all(
     versions.map(async (v) => ({
       id: v.id,
       number: v.number,
       url: await sign(v.proxy_path ?? (v.media_id ? mediaPaths.get(v.media_id) : null)),
+      // A carousel's images, in order; null for a video.
+      slides: await signSlides(v.media_id),
       duration_s: v.duration_s,
       fps: v.fps,
       git_sha: v.git_sha,
@@ -116,6 +131,18 @@ export async function buildBrief(ctx: EngineContext, id: string) {
       id: p.id,
       title: p.title,
       idea: p.idea,
+      // "video", or "carousel": 2 to 20 JPEG slides instead of an MP4 (docs/factory-api.md).
+      format: p.format,
+      carousel: carousel
+        ? {
+            width: CAROUSEL.width,
+            height: CAROUSEL.height,
+            min_slides: CAROUSEL.minSlides,
+            max_slides: CAROUSEL.maxSlides,
+            max_bytes: CAROUSEL.maxBytes,
+            alt_max: CAROUSEL.altMax,
+          }
+        : null,
       style: p.style,
       project_slug: p.project_slug,
       account: account.data ? `@${account.data.handle}` : null,
@@ -254,13 +281,14 @@ async function routineBrief(ctx: EngineContext, productionId: string, routineId:
       .maybeSingle(),
     ctx.db
       .from("routine_slots")
-      .select("id, position, post_at, brief")
+      .select("id, position, post_at, post_of_day, brief")
       .eq("workspace_id", ws)
       .eq("production_id", productionId)
       .maybeSingle(),
   ]);
   if (!routine.data) return null;
   const config = parseConfig(routine.data.config);
+  const rule = slot.data ? ruleFor(config, slot.data.post_of_day) : null;
   return {
     id: routine.data.id,
     name: routine.data.name,
@@ -274,10 +302,14 @@ async function routineBrief(ctx: EngineContext, productionId: string, routineId:
           position: slot.data.position,
           post_at: slot.data.post_at,
           brief: slot.data.brief,
+          // The routine's rule for this post of the day (ADR 0014), if it has one.
+          rule,
         }
       : null,
     // What a routine's render checkpoint must carry, since no one approves the steps.
-    render_must_include: ["review", "cover", "cover_t_s", "caption", "hashtags"],
+    render_must_include: isCarouselFormat(rule?.format)
+      ? ["review", "slides", "caption", "hashtags"]
+      : ["review", "cover", "cover_t_s", "caption", "hashtags"],
     hero_assets: false,
   };
 }

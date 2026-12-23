@@ -22,6 +22,7 @@ import {
 import { cleanTags } from "@/lib/domain/tags";
 import type { FormOptions } from "@/lib/routines/page";
 import { ConfigEditor } from "./ConfigEditor";
+import { SchedulePreview } from "./SchedulePreview";
 import styles from "./routines.module.css";
 
 const LEADS = [
@@ -89,6 +90,7 @@ export function RoutineForm({
   const firstPost = schedule.slots[0]?.postAt ?? null;
   const firstBuild = schedule.slots[0]?.buildAt ?? null;
   const nowDate = new Date(now);
+  const soon = schedule.slots.filter((s) => s.buildAt < nowDate).length;
 
   // A new routine saves and starts planning in one go (the plan still waits for approval).
   const save = () => {
@@ -265,7 +267,7 @@ export function RoutineForm({
               <span className={styles.error}>{schedule.issues[0]?.message}</span>
             ) : (
               <>
-                <b>{schedule.slots.length} videos</b> (
+                <b>{schedule.slots.length} posts</b> (
                 {cadenceLabel(v.postsPerDay, v.windowStart, windowEnd)}, {timezone}). First post{" "}
                 {firstPost ? whenLabel(firstPost, nowDate, timezone) : ""}, its video starts{" "}
                 {firstBuild ? whenLabel(firstBuild, nowDate, timezone) : ""}.
@@ -374,7 +376,31 @@ export function RoutineForm({
           }}
           options={options}
           slotCount={schedule.slots.length || undefined}
+          postsPerDay={v.postsPerDay}
         />
+
+        {schedule.slots.length ? (
+          <section className={styles.section} aria-labelledby="schedule-h">
+            <div className={styles.sectionHead}>
+              <h2 id="schedule-h">The schedule</h2>
+            </div>
+            {soon ? (
+              <p className={styles.help} data-testid="soon-note">
+                {soon === 1 ? "1 post is" : `${soon} posts are`} sooner than the time you gave each
+                video to be made. {soon === 1 ? "It starts" : "They start"} as soon as you approve
+                the plan, and may post late or be missed.
+              </p>
+            ) : null}
+            <SchedulePreview
+              slots={schedule.slots}
+              config={v.config}
+              accounts={options.accounts}
+              styleOptions={options.styles}
+              now={nowDate}
+              timezone={timezone}
+            />
+          </section>
+        ) : null}
 
         <section className={styles.section}>
           <div className={styles.actions}>

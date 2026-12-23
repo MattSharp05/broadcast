@@ -22,7 +22,7 @@ export const REELS = {
 } as const;
 
 export type MediaIssueCode =
-  "type" | "size" | "aspect" | "too_short" | "too_long" | "width" | "codec";
+  "type" | "size" | "count" | "aspect" | "too_short" | "too_long" | "width" | "codec";
 
 export interface MediaIssue {
   code: MediaIssueCode;

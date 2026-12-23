@@ -13,6 +13,7 @@ import { PromptBox } from "../PipelineSection";
 import { QaChips } from "../reports/QaChips";
 import { ActivityFeed } from "./ActivityFeed";
 import { NotesList } from "./NotesList";
+import { SlideViewer } from "./SlideViewer";
 import { Player, type Gesture } from "./Player";
 import type { StudioTabProps } from "./tabs";
 import styles from "./studio.module.css";
@@ -36,6 +37,7 @@ export function VersionsTab({ video, studio, run, notify, pending }: StudioTabPr
   const newest = versions[0];
   const [selectedId, setSelectedId] = useState(newest?.id ?? null);
   const [time, setTime] = useState(0);
+  const [slide, setSlide] = useState(0);
   const [sameMoment, setSameMoment] = useState(true);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [text, setText] = useState("");
@@ -45,6 +47,8 @@ export function VersionsTab({ video, studio, run, notify, pending }: StudioTabPr
   const cropBlob = useRef<Blob | null>(null);
 
   const selected = versions.find((v) => v.id === selectedId) ?? newest;
+  const slideCount = selected?.slides?.length ?? 0;
+  const slideShown = Math.min(slide, Math.max(0, slideCount - 1));
   // A new version (the answer) arrives: show it.
   const newestId = newest?.id;
   const [seenNewest, setSeenNewest] = useState(newestId);
@@ -134,7 +138,10 @@ export function VersionsTab({ video, studio, run, notify, pending }: StudioTabPr
               onClick={() => {
                 setSelectedId(v.id);
                 setDraft(null);
-                if (!sameMoment) setTime(0);
+                if (!sameMoment) {
+                  setTime(0);
+                  setSlide(0);
+                }
               }}
               title={v.intent}
             >
@@ -154,7 +161,7 @@ export function VersionsTab({ video, studio, run, notify, pending }: StudioTabPr
               setSameMoment(e.target.checked);
             }}
           />
-          Same moment in other versions
+          Same {slideCount ? "slide" : "moment"} in other versions
         </label>
         {selected.intent ? (
           <p className={styles.help} data-testid="version-intent">
@@ -173,16 +180,20 @@ export function VersionsTab({ video, studio, run, notify, pending }: StudioTabPr
         ) : null}
 
         <div className={styles.review}>
-          <Player
-            key={selected.id}
-            version={selected}
-            notes={notes}
-            time={time}
-            onTime={onTime}
-            onGesture={startNote}
-            pendingBox={draft?.box ?? null}
-            videoRef={videoRef}
-          />
+          {slideCount ? (
+            <SlideViewer version={selected} index={slideShown} onIndex={setSlide} />
+          ) : (
+            <Player
+              key={selected.id}
+              version={selected}
+              notes={notes}
+              time={time}
+              onTime={onTime}
+              onGesture={startNote}
+              pendingBox={draft?.box ?? null}
+              videoRef={videoRef}
+            />
+          )}
 
           <section className={styles.notesPanel} aria-labelledby="notes-h">
             <div className={styles.sectionHead}>
@@ -193,10 +204,12 @@ export function VersionsTab({ video, studio, run, notify, pending }: StudioTabPr
                 disabled={pending || Boolean(draft)}
                 onClick={() => {
                   startNote({ kind: "general" });
+                  // Notes on a carousel say which image they mean.
+                  if (slideCount) setText(`Slide ${slideShown + 1}: `);
                 }}
               >
                 <MessageSquarePlus aria-hidden="true" />
-                General note
+                {slideCount ? "Note on this slide" : "General note"}
               </Button>
             </div>
 

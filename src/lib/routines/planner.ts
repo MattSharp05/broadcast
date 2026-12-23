@@ -7,12 +7,14 @@ import { FactoryError, fail, type Db } from "@/lib/db/factory";
 import { workspaceKindOf } from "@/lib/db/workspaces";
 import { STYLE_PACKS } from "@/lib/domain/factory/styles";
 import {
+  allowedStyles,
   cadenceLabel,
   fakePlan,
   mixCounts,
   parseBrief,
   parseConfig,
   planIssues,
+  ruleFor,
   type PastIdea,
   type PlanIssue,
   type PlanLibraries,
@@ -156,6 +158,10 @@ export async function plannerBrief(ctx: RoutineCtx, id: string) {
   const byId = new Map(accounts.data.map((a) => [a.id, a]));
   const pick = <T extends { key: string }>(rows: T[] | null, allowed: string[]) =>
     (rows ?? []).filter((x) => !allowed.length || allowed.includes(x.key));
+  // Every style some slot may use: a post's own rule can go beyond the routine's ticked styles.
+  const planned = new Set(
+    slots.flatMap((s) => allowedStyles(config, ruleFor(config, s.postOfDay), libraries.styles)),
+  );
   return {
     routine: {
       id: r.id,
@@ -171,7 +177,12 @@ export async function plannerBrief(ctx: RoutineCtx, id: string) {
       rules: config.rules,
       use_avatar: config.useAvatar,
       genre_mix: config.genreMix,
-      genre_targets: Object.fromEntries(mixCounts(config.genreMix, slots.length)),
+      genre_targets: Object.fromEntries(
+        mixCounts(
+          config.genreMix,
+          slots.filter((s) => !ruleFor(config, s.postOfDay)?.genre).length,
+        ),
+      ),
     },
     accounts: [...new Set(slots.map((s) => s.accountId))].map((aid) => {
       const a = byId.get(aid);
@@ -182,20 +193,28 @@ export async function plannerBrief(ctx: RoutineCtx, id: string) {
         tags: a?.tags ?? [],
       };
     }),
-    slots: slots.map((s) => ({
-      id: s.id,
-      position: s.position,
-      account: byId.has(s.accountId) ? `@${byId.get(s.accountId)?.handle ?? ""}` : null,
-      post_at: s.postAt.toISOString(),
-    })),
+    // `format`, `styles`, `genre` and `note` are the routine's rule for that post of the day
+    // (ADR 0014); a plan that breaks one is refused. A carousel needs no voice_key or music_key.
+    slots: slots.map((s) => {
+      const rule = ruleFor(config, s.postOfDay);
+      return {
+        id: s.id,
+        position: s.position,
+        account: byId.has(s.accountId) ? `@${byId.get(s.accountId)?.handle ?? ""}` : null,
+        post_at: s.postAt.toISOString(),
+        post_of_day: s.postOfDay + 1,
+        format: rule?.format ?? "video",
+        styles: allowedStyles(config, rule, libraries.styles),
+        genre: rule?.genre ?? null,
+        note: rule?.note ?? "",
+      };
+    }),
     allowed: {
-      styles: STYLE_PACKS.filter((s) => !config.styles.length || config.styles.includes(s.key)).map(
-        (s) => ({
-          key: s.key,
-          label: s.label,
-          suits: s.suits,
-        }),
-      ),
+      styles: STYLE_PACKS.filter((s) => planned.has(s.key)).map((s) => ({
+        key: s.key,
+        label: s.label,
+        suits: s.suits,
+      })),
       voices: pick(voices.data, config.voices).filter((v) => libraries.voices.includes(v.key)),
       music: pick(music.data, config.music),
       // The verbal hook techniques a slot may use (video-editor hook-types.json; creator formulas
@@ -245,6 +264,7 @@ export async function startPlanning(
     const plan = fakePlan({
       slotIds: slots.map((s) => s.id),
       slotAccounts: slots.map((s) => s.accountId),
+      slotPosts: slots.map((s) => s.postOfDay),
       config,
       libraries: await planLibraries(ctx.db),
       past: await pastIdeas(ctx.db, ws, id),
@@ -289,7 +309,7 @@ export async function savePlan(
   if (opts.validate ?? true) {
     const issues = planIssues({
       slotIds: slots.map((s) => s.id),
-      slots: slots.map((s) => ({ id: s.id, accountId: s.accountId, position: s.position })),
+      slots,
       briefs: plan,
       config: parseConfig(r.config),
       libraries: await planLibraries(ctx.db),

@@ -91,6 +91,7 @@ test("/dev lists every scenario and each link loads it", async ({ page }) => {
     "routine-planned",
     "routine-running",
     "routine-done",
+    "routine-rules",
     "factory-qa-checks",
     "factory-reports",
     "routine-skipped",

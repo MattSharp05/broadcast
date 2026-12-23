@@ -16,6 +16,7 @@ import { usd, type Estimate } from "@/lib/domain/factory/budget";
 import { STEP_HELP, isPaidStep } from "@/lib/domain/factory/steps";
 import type { StartOutcome } from "@/lib/factory/engine";
 import { STEP_TONE, STEP_WORD } from "./status";
+import { sectionTitle } from "./sections";
 import styles from "./factory.module.css";
 
 type Run = <T>(
@@ -48,11 +49,13 @@ export function PipelineSection({
       ? "Pick a style."
       : video.useAvatar && !video.avatarId
         ? "Pick an avatar, or switch the UGC avatar off."
-        : !video.voiceKey
-          ? "Pick a voice."
-          : !video.musicKey
-            ? "Pick a music track."
-            : null;
+        : video.format === "carousel"
+          ? null
+          : !video.voiceKey
+            ? "Pick a voice."
+            : !video.musicKey
+              ? "Pick a music track."
+              : null;
 
   const onOutcome = (o: StartOutcome | null): string | null => {
     if (!o) return null;
@@ -67,7 +70,7 @@ export function PipelineSection({
   return (
     <section id="render" className={styles.section} aria-labelledby="render-h">
       <div className={styles.sectionHead}>
-        <h2 id="render-h">6. Visuals and render</h2>
+        <h2 id="render-h">{sectionTitle("render", video.format)}</h2>
         <div className={styles.grow} />
         {draft ? (
           <Button
@@ -371,6 +374,12 @@ function StepOutput({ s }: { s: StepView }) {
       );
     }
     case "render":
+      if (Array.isArray(out.slides))
+        return (
+          <p className={styles.help}>
+            Made {out.slides.length} images. See them on the Versions tab.
+          </p>
+        );
       return typeof out.duration_s === "number" ? (
         <p className={styles.help}>
           Rendered {out.duration_s} s

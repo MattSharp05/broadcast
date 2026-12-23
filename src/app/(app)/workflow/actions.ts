@@ -10,7 +10,7 @@ import {
   replaceFailedVideo,
   retryFailedPost,
 } from "@/lib/db/failed-posts";
-import { ContentError, queueContent, type NewMedia } from "@/lib/db/posts";
+import { ContentError, carouselMedia, queueContent, type NewMedia } from "@/lib/db/posts";
 import {
   MoveError,
   QueueEditError,
@@ -21,9 +21,12 @@ import {
 } from "@/lib/db/queue-edit";
 import { createServerSupabase } from "@/lib/db/server";
 import {
+  SlidesError,
   StoredVideoError,
+  areSlidesOf,
   isUploadOf,
   probeStoredVideo,
+  readStoredSlides,
   removeUnusedUpload,
 } from "@/lib/db/videos";
 import { currentWorkspace } from "@/lib/db/workspace";
@@ -56,7 +59,7 @@ import { Mp4Error } from "@/lib/media/mp4";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const FAILED = "Couldn't add the video. Check your connection and try again.";
+const FAILED = "Couldn't add it. Check your connection and try again.";
 
 function invalid(error: string): ActionResult<never> {
   return { ok: false, error };
@@ -78,6 +81,12 @@ export async function addContent(input: AddContentInput): Promise<ActionResult<A
     typeof raw.fileName !== "string" ||
     !Array.isArray(raw.accountIds) ||
     raw.accountIds.some((id) => typeof id !== "string" || !UUID.test(id)) ||
+    (raw.slides !== undefined &&
+      (!Array.isArray(raw.slides) ||
+        raw.slides.some(
+          (s: Record<string, unknown> | null) =>
+            typeof s?.path !== "string" || typeof s.alt !== "string",
+        ))) ||
     (raw.thumbnailPath !== null && typeof raw.thumbnailPath !== "string") ||
     !rawTiming ||
     (rawTiming.kind !== "queue" &&
@@ -91,10 +100,16 @@ export async function addContent(input: AddContentInput): Promise<ActionResult<A
     const workspace = await currentWorkspace();
     const now = nowFor(workspace);
     const timezone = workspace.timezone ?? "UTC";
-    if (!isUploadOf(workspace.id, input.videoPath, input.thumbnailPath)) {
-      return invalid("That upload belongs to the other workspace. Upload the video again.");
+    const slidePaths = input.slides?.map((s) => s.path);
+    if (
+      slidePaths
+        ? !areSlidesOf(workspace.id, slidePaths)
+        : !isUploadOf(workspace.id, input.videoPath, input.thumbnailPath)
+    ) {
+      return invalid("That upload belongs to the other workspace. Upload it again.");
     }
-    const uploaded = [input.videoPath, input.thumbnailPath].filter((p): p is string => !!p);
+    const uploaded =
+      slidePaths ?? [input.videoPath, input.thumbnailPath].filter((p): p is string => !!p);
 
     const result = await queueUpload(db, input, { workspaceId: workspace.id, now, timezone });
     // Anything but success: the upload won't be used, so it doesn't stay in the bucket.
@@ -165,9 +180,14 @@ async function queueUpload(
       timing = { kind: "pinned", at };
     }
 
-    const checked = await checkStoredUpload(db, input.videoPath, input.fileName);
-    if (!checked.ok) return checked;
-    const media = { ...checked.value, thumbnailPath: input.thumbnailPath };
+    let media: NewMedia;
+    if (input.slides) {
+      media = carouselMedia(await readStoredSlides(db, input.slides));
+    } else {
+      const checked = await checkStoredUpload(db, input.videoPath, input.fileName);
+      if (!checked.ok) return checked;
+      media = { ...checked.value, thumbnailPath: input.thumbnailPath };
+    }
 
     const queued = await queueContent(db, {
       workspaceId: ctx.workspaceId,
@@ -191,7 +211,7 @@ async function queueUpload(
       },
     };
   } catch (err) {
-    if (err instanceof ContentError) return invalid(err.message);
+    if (err instanceof ContentError || err instanceof SlidesError) return invalid(err.message);
     console.error(err);
     return invalid(FAILED);
   }

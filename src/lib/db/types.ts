@@ -375,6 +375,7 @@ export type Database = {
           expires_at: string;
           file_name: string;
           id: string;
+          slides: number | null;
           storage_path: string;
           used_at: string | null;
           workspace_id: string;
@@ -387,6 +388,7 @@ export type Database = {
           expires_at: string;
           file_name: string;
           id: string;
+          slides?: number | null;
           storage_path: string;
           used_at?: string | null;
           workspace_id: string;
@@ -398,6 +400,7 @@ export type Database = {
           expires_at?: string;
           file_name?: string;
           id?: string;
+          slides?: number | null;
           storage_path?: string;
           used_at?: string | null;
           workspace_id?: string;
@@ -803,6 +806,7 @@ export type Database = {
           media_id: string | null;
           permalink: string | null;
           published_at: string | null;
+          slide_urls: string[] | null;
           status_checks: number;
           updated_at: string;
           video_url: string;
@@ -818,6 +822,7 @@ export type Database = {
           media_id?: string | null;
           permalink?: string | null;
           published_at?: string | null;
+          slide_urls?: string[] | null;
           status_checks?: number;
           updated_at?: string;
           video_url: string;
@@ -832,6 +837,7 @@ export type Database = {
           media_id?: string | null;
           permalink?: string | null;
           published_at?: string | null;
+          slide_urls?: string[] | null;
           status_checks?: number;
           updated_at?: string;
           video_url?: string;
@@ -1242,6 +1248,7 @@ export type Database = {
           height: number | null;
           id: string;
           recipe: Json | null;
+          slides: Json | null;
           storage_path: string;
           thumbnail_path: string | null;
           updated_at: string;
@@ -1258,6 +1265,7 @@ export type Database = {
           height?: number | null;
           id?: string;
           recipe?: Json | null;
+          slides?: Json | null;
           storage_path: string;
           thumbnail_path?: string | null;
           updated_at?: string;
@@ -1273,6 +1281,7 @@ export type Database = {
           height?: number | null;
           id?: string;
           recipe?: Json | null;
+          slides?: Json | null;
           storage_path?: string;
           thumbnail_path?: string | null;
           updated_at?: string;
@@ -2217,6 +2226,7 @@ export type Database = {
           compare_styles: boolean;
           created_at: string;
           face_model: string | null;
+          format: string;
           genre: string | null;
           id: string;
           idea: string;
@@ -2253,6 +2263,7 @@ export type Database = {
           compare_styles?: boolean;
           created_at?: string;
           face_model?: string | null;
+          format?: string;
           genre?: string | null;
           id?: string;
           idea?: string;
@@ -2288,6 +2299,7 @@ export type Database = {
           compare_styles?: boolean;
           created_at?: string;
           face_model?: string | null;
+          format?: string;
           genre?: string | null;
           id?: string;
           idea?: string;
@@ -2652,6 +2664,7 @@ export type Database = {
           position: number;
           post_at: string;
           post_id: string | null;
+          post_of_day: number;
           production_id: string | null;
           retries: number;
           routine_id: string;
@@ -2670,6 +2683,7 @@ export type Database = {
           position: number;
           post_at: string;
           post_id?: string | null;
+          post_of_day?: number;
           production_id?: string | null;
           retries?: number;
           routine_id: string;
@@ -2687,6 +2701,7 @@ export type Database = {
           position?: number;
           post_at?: string;
           post_id?: string | null;
+          post_of_day?: number;
           production_id?: string | null;
           retries?: number;
           routine_id?: string;

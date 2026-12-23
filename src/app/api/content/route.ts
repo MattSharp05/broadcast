@@ -1,8 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { nowFor } from "@/lib/clock";
 import { claimUpload, releaseUpload, resolveAccounts } from "@/lib/db/content-api";
-import { ContentError, queueContent } from "@/lib/db/posts";
-import { StoredVideoError, probeStoredVideo, removeUnusedUpload } from "@/lib/db/videos";
+import { ContentError, carouselMedia, queueContent, type NewMedia } from "@/lib/db/posts";
+import {
+  SlidesError,
+  StoredVideoError,
+  probeStoredVideo,
+  readStoredSlides,
+  removeUnusedUpload,
+  slidePaths,
+} from "@/lib/db/videos";
 import { loadWorkspace } from "@/lib/db/workspace";
 import { addedMessage, firstTime } from "@/lib/domain/content";
 import { parseContentRequest, problem, refLabel } from "@/lib/domain/content-api";
@@ -70,52 +77,78 @@ export async function POST(request: NextRequest) {
     claimed = { admin, ws, id: claim.upload.id };
     const { upload } = claim;
 
-    // The server's own read of the file (headers and moov only), then BC-14's Reels checks.
-    let stored;
-    try {
-      stored = await probeStoredVideo(admin, upload.storagePath);
-    } catch (err) {
-      if (err instanceof StoredVideoError) {
-        // Most likely the PUT hasn't finished: the client may try again with the same upload.
-        return problemResponse(
-          problem(
-            409,
-            "upload_missing",
-            "The video hasn't arrived in storage yet. PUT the file to upload_url first.",
+    const files = upload.slides ? slidePaths(ws, upload.id, upload.slides) : [upload.storagePath];
+    let media: NewMedia;
+    if (upload.slides) {
+      try {
+        media = carouselMedia(
+          await readStoredSlides(
+            admin,
+            files.map((path, i) => ({ path, alt: input.altTexts[i] ?? "" })),
           ),
         );
+      } catch (err) {
+        if (!(err instanceof SlidesError)) throw err;
+        if (err.missing)
+          return problemResponse(
+            problem(409, "upload_missing", `${err.message} PUT every slide to its URL first.`),
+          );
+        claimed = null; // rejected for good, like a bad video
+        await removeUnusedUpload(admin, ws, files);
+        return problemResponse(problem(422, "invalid_slides", err.message));
       }
-      if (err instanceof Mp4Error) {
-        claimed = null; // rejected for good: the file goes, the upload stays used
+    } else {
+      // The server's own read of the file (headers and moov only), then BC-14's Reels checks.
+      let stored;
+      try {
+        stored = await probeStoredVideo(admin, upload.storagePath);
+      } catch (err) {
+        if (err instanceof StoredVideoError) {
+          // Most likely the PUT hasn't finished: the client may try again with the same upload.
+          return problemResponse(
+            problem(
+              409,
+              "upload_missing",
+              "The video hasn't arrived in storage yet. PUT the file to upload_url first.",
+            ),
+          );
+        }
+        if (err instanceof Mp4Error) {
+          claimed = null; // rejected for good: the file goes, the upload stays used
+          await removeUnusedUpload(admin, ws, [upload.storagePath]);
+          return problemResponse(
+            problem(422, "invalid_video", `${err.message} Reels must be an MP4 or MOV video.`),
+          );
+        }
+        throw err;
+      }
+      const issues = checkReel(
+        { bytes: stored.bytes, fileName: upload.fileName, mimeType: upload.contentType },
+        stored.info,
+      );
+      if (issues.length > 0) {
+        claimed = null;
         await removeUnusedUpload(admin, ws, [upload.storagePath]);
         return problemResponse(
-          problem(422, "invalid_video", `${err.message} Reels must be an MP4 or MOV video.`),
+          problem(422, "invalid_video", issues.map((i) => i.message).join(" ")),
         );
       }
-      throw err;
-    }
-    const issues = checkReel(
-      { bytes: stored.bytes, fileName: upload.fileName, mimeType: upload.contentType },
-      stored.info,
-    );
-    if (issues.length > 0) {
-      claimed = null;
-      await removeUnusedUpload(admin, ws, [upload.storagePath]);
-      return problemResponse(problem(422, "invalid_video", issues.map((i) => i.message).join(" ")));
-    }
 
-    const queued = await queueContent(admin, {
-      workspaceId: ws,
-      timezone,
-      now,
-      media: {
+      media = {
         storagePath: upload.storagePath,
         thumbnailPath: null,
         durationS: Math.round(stored.info.durationS * 1000) / 1000,
         width: stored.info.width,
         height: stored.info.height,
         bytes: stored.bytes,
-      },
+      };
+    }
+
+    const queued = await queueContent(admin, {
+      workspaceId: ws,
+      timezone,
+      now,
+      media,
       caption: input.caption,
       accountIds: accounts.accountIds,
       timing: input.timing,

@@ -1,4 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { CAROUSEL, checkSlides, parseSlides, type Slide } from "@/lib/domain/carousel";
+import { JpegError, jpegSize } from "@/lib/media/jpeg";
 import { probeMp4, type Mp4Info } from "@/lib/media/mp4";
 import type { Database } from "./types";
 
@@ -18,6 +20,11 @@ export async function signVideoUrl(db: Db, storagePath: string): Promise<string>
     throw new Error(`Signing the video URL failed: ${error?.message ?? "no URL"}`);
   }
   return data.signedUrl;
+}
+
+/** Every file of a media row: the video, or each of a carousel's slides. */
+export function mediaFiles(storagePath: string, slides: unknown): string[] {
+  return parseSlides(slides)?.map((s) => s.path) ?? [storagePath];
 }
 
 /** Statuses of posts that may still need their video. */
@@ -46,8 +53,23 @@ export async function deletePublishedVideo(
   }
   if ((others.count ?? 0) > 0) return "in_use";
 
+  // A carousel's slides all go, except the one the cards keep as its thumbnail.
+  const media = await db
+    .from("media_assets")
+    .select("slides, thumbnail_path")
+    .eq("workspace_id", input.workspaceId)
+    .eq("id", input.mediaId)
+    .maybeSingle();
+  if (media.error) {
+    console.error(`Reading the published media failed: ${media.error.message}`);
+    return "skipped";
+  }
+  const paths = mediaFiles(input.storagePath, media.data?.slides).filter(
+    // Sample files ("/factory/fake/…", Sandbox) aren't in the bucket.
+    (p) => p !== media.data?.thumbnail_path && !p.startsWith("/"),
+  );
   try {
-    const removed = await db.storage.from(VIDEOS_BUCKET).remove([input.storagePath]);
+    const removed = await db.storage.from(VIDEOS_BUCKET).remove(paths);
     if (removed.error) {
       console.error(`Deleting the published video failed: ${removed.error.message}`);
       return "skipped";
@@ -76,6 +98,75 @@ export function uploadPaths(
     video: `${workspaceId}/videos/${uploadId}.${ext}`,
     thumbnail: `${workspaceId}/thumbnails/${uploadId}.jpg`,
   };
+}
+
+/** Where a carousel upload's slides live: `<ws>/slides/<upload>-01.jpg`, … in order. */
+export function slidePaths(workspaceId: string, uploadId: string, count: number): string[] {
+  return Array.from(
+    { length: count },
+    (_, i) => `${workspaceId}/slides/${uploadId}-${String(i + 1).padStart(2, "0")}.jpg`,
+  );
+}
+
+const SLIDE_PATH = /^([0-9a-f-]{36})\/slides\/([0-9a-f-]{36})-\d{2}\.jpg$/;
+
+/** True when every path is a slide of one carousel upload in this workspace, each once. */
+export function areSlidesOf(workspaceId: string, paths: readonly string[]): boolean {
+  const ids = new Set<string>();
+  for (const p of paths) {
+    const m = SLIDE_PATH.exec(p);
+    if (m?.[1] !== workspaceId || !m[2]) return false;
+    ids.add(m[2]);
+  }
+  return ids.size === 1 && new Set(paths).size === paths.length;
+}
+
+/** Thrown when stored slides can't be posted as a carousel. */
+export class SlidesError extends Error {
+  constructor(
+    message: string,
+    /** A slide isn't in storage (yet): the same upload can be tried again once it is. */
+    readonly missing = false,
+  ) {
+    super(message);
+    this.name = "SlidesError";
+  }
+}
+
+/**
+ * The server's own check of a carousel's stored slides: each is read from Storage, must be a JPEG,
+ * and the set must fit Instagram's limits. Throws SlidesError with what to fix.
+ */
+export async function readStoredSlides(
+  db: Db,
+  items: readonly { path: string; alt?: string }[],
+  bucket = VIDEOS_BUCKET,
+): Promise<Slide[]> {
+  if (items.length < CAROUSEL.minSlides || items.length > CAROUSEL.maxSlides)
+    throw new SlidesError(
+      `A carousel needs ${CAROUSEL.minSlides} to ${CAROUSEL.maxSlides} images; this has ${items.length}.`,
+    );
+  const slides = await Promise.all(
+    items.map(async ({ path, alt }, i): Promise<Slide> => {
+      const file = await db.storage.from(bucket).download(path);
+      if (file.error) throw new SlidesError(`Image ${i + 1} wasn't found. Upload it again.`, true);
+      const bytes = new Uint8Array(await file.data.arrayBuffer());
+      try {
+        return {
+          path,
+          ...jpegSize(bytes),
+          bytes: bytes.length,
+          alt: (alt ?? "").trim().slice(0, CAROUSEL.altMax),
+        };
+      } catch (err) {
+        if (err instanceof JpegError) throw new SlidesError(`Image ${i + 1}: ${err.message}`);
+        throw err;
+      }
+    }),
+  );
+  const issues = checkSlides(slides);
+  if (issues.length) throw new SlidesError(issues.map((i) => i.message).join(" "));
+  return slides;
 }
 
 const UPLOAD_PATH =
@@ -164,11 +255,13 @@ export async function removeUnusedUpload(
     const list = paths.map((p) => `"${p}"`).join(",");
     const used = await db
       .from("media_assets")
-      .select("storage_path, thumbnail_path")
+      .select("storage_path, thumbnail_path, slides")
       .eq("workspace_id", workspaceId)
       .or(`storage_path.in.(${list}),thumbnail_path.in.(${list})`);
     if (used.error) throw new Error(used.error.message);
-    const keep = new Set(used.data.flatMap((m) => [m.storage_path, m.thumbnail_path]));
+    const keep = new Set(
+      used.data.flatMap((m) => [...mediaFiles(m.storage_path, m.slides), m.thumbnail_path]),
+    );
     const unused = paths.filter((p) => !keep.has(p));
     if (unused.length === 0) return;
     const { error } = await db.storage.from(VIDEOS_BUCKET).remove(unused);
@@ -185,7 +278,7 @@ export async function removeUnusedUpload(
  */
 export async function clearWorkspaceUploads(db: Db, workspaceId: string): Promise<void> {
   const bucket = db.storage.from(VIDEOS_BUCKET);
-  for (const folder of ["videos", "thumbnails"]) {
+  for (const folder of ["videos", "thumbnails", "slides"]) {
     const prefix = `${workspaceId}/${folder}`;
     try {
       for (let round = 0; round < 20; round++) {

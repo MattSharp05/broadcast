@@ -64,7 +64,11 @@ interface Stored extends PublishPost {
 }
 
 function setup(
-  opts: PublishFixtureOptions & { aiGenerated?: boolean; coverUrl?: string | null } = {},
+  opts: PublishFixtureOptions & {
+    aiGenerated?: boolean;
+    coverUrl?: string | null;
+    slides?: { url: string; alt: string }[];
+  } = {},
 ) {
   let now = NOW;
   const ig: PublishFixture = createPublishFixture({ now: () => now, ...opts });
@@ -104,6 +108,7 @@ function setup(
       action,
       videoUrl: () => Promise.resolve(VIDEO_URL),
       coverUrl: () => Promise.resolve(opts.coverUrl ?? null),
+      slides: () => Promise.resolve(opts.slides ?? null),
       quotaWait: () => quotaWait({ slots: SLOTS, timezone: TIMEZONE, now }),
     });
     if (!outcome) return { outcome, result: null };
@@ -126,6 +131,55 @@ function setup(
 
   return { ig, post, tick, now: () => now };
 }
+
+describe("publishing an image carousel to Instagram (ADR 0014)", () => {
+  const slides = [
+    { url: "https://storage.test/videos/ws/slides/a-01.jpg?token=s", alt: "A chart" },
+    { url: "https://storage.test/videos/ws/slides/a-02.jpg?token=s", alt: "" },
+    { url: "https://storage.test/videos/ws/slides/a-03.jpg?token=s", alt: "The answer" },
+  ];
+
+  it("uploads every slide in order, then publishes one post", async () => {
+    const { ig, post, tick } = setup({ slides, aiGenerated: true, coverUrl: "https://x.test/c" });
+    expect((await tick()).outcome).toMatchObject({ kind: "container_created" });
+    const all = [...ig.containers.values()];
+    const parent = all.at(-1);
+    expect(all).toHaveLength(4);
+    expect(all.slice(0, 3).map((c) => [c.imageUrl, c.altText, c.isAiGenerated])).toEqual([
+      [slides[0]?.url, "A chart", null],
+      [slides[1]?.url, null, null],
+      [slides[2]?.url, "The answer", null],
+    ]);
+    // Reel-only fields stay off a carousel; the AI label goes on the post, not on its slides.
+    expect(parent).toMatchObject({
+      mediaType: "CAROUSEL",
+      caption: CAPTION,
+      children: all.slice(0, 3).map((c) => c.id),
+      isAiGenerated: "true",
+      shareToFeed: null,
+      coverUrl: null,
+      videoUrl: "",
+    });
+    expect(post.containerId).toBe(parent?.id);
+
+    expect((await tick()).outcome).toMatchObject({ kind: "published" });
+    expect(ig.calls.publish).toBe(1);
+    expect(ig.media).toHaveLength(1);
+    expect(ig.quota.usage).toBe(
+      (publishFixtures.contentPublishingLimit.data[0]?.quota_usage ?? 0) + 1,
+    );
+  });
+
+  it("a lost publish answer is recovered, not posted twice", async () => {
+    const { ig, post, tick } = setup({ slides });
+    await tick();
+    ig.loseNextPublishAnswer(2);
+    await tick();
+    for (let i = 0; i < 12 && post.status !== "published"; i++) await tick();
+    expect(post.status).toBe("published");
+    expect(ig.media).toHaveLength(1);
+  });
+});
 
 describe("publishing a Reel to Instagram", () => {
   it("sends the studio cover as cover_url (BC-43)", async () => {
